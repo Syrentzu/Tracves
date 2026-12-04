@@ -58,9 +58,9 @@ export default function AppShell({ children }) {
   };
 
   return (
-    <div className="w-full max-w-full min-h-screen flex flex-col bg-[#F6F7F5] text-[#18181B] overflow-x-hidden">
-      {/* Top Navbar Full-Width 1:1 Soft Alabaster */}
-      <header className="sticky top-0 z-30 w-full max-w-full border-b border-stone-200/80 bg-white/95 backdrop-blur-md">
+    <div className="w-full max-w-full min-h-screen flex flex-col bg-[#F4F9F9] text-[#1E293B] overflow-x-hidden">
+      {/* Top Navbar Full-Width 1:1 Soft Glacier */}
+      <header className="sticky top-0 z-30 w-full max-w-full border-b border-[#D5E5E5] bg-white/95 backdrop-blur-md">
         <div className="w-full max-w-full px-3 py-3 sm:px-6 lg:px-10 xl:px-12 sm:py-3.5 space-y-2.5 sm:space-y-3">
           {/* Baris Utama Header: Logo Kiri (Klik -> /home) & Navigasi Tab Kanan */}
           <div className="w-full flex flex-col md:flex-row md:items-center md:justify-between gap-2.5 md:gap-3.5">
@@ -70,16 +70,16 @@ export default function AppShell({ children }) {
                   href="/home"
                   onClick={() => setIsStepMenuOpen(false)}
                   title="Kembali ke Homepage tracves"
-                  className="inline-flex min-h-[44px] items-center rounded-xl py-1 pr-1 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#1B4332]/30 shrink-0"
+                  className="inline-flex min-h-[44px] items-center rounded-xl py-1 pr-1 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#0D7377]/30 shrink-0"
                 >
                   <BrandLogo size="md" />
                 </Link>
-                <div className="hidden border-l border-stone-300 pl-3.5 sm:block min-w-0">
-                  <div className="text-base font-bold text-[#18181B]">
+                <div className="hidden border-l border-[#D5E5E5] pl-3.5 sm:block min-w-0">
+                  <div className="text-base font-bold text-[#1E293B]">
                     Perencana Investasi Pintar
                   </div>
-                  <p className="text-sm sm:text-base text-zinc-600">
-                    v0.5.2 · 100% Client-Side &amp; Privat
+                  <p className="text-sm sm:text-base text-[#475569]">
+                    v0.5.3 · 100% Client-Side &amp; Privat
                   </p>
                 </div>
               </div>
@@ -89,7 +89,7 @@ export default function AppShell({ children }) {
                   type="button"
                   onClick={handleResetAndNavigate}
                   title="Reset seluruh data rencana"
-                  className="inline-flex md:hidden min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-stone-300 bg-white px-3.5 py-2 text-[14px] font-semibold text-[#18181B] transition hover:border-amber-300 hover:bg-[#FFFBEB] hover:text-[#B45309] cursor-pointer"
+                  className="inline-flex md:hidden min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#D5E5E5] bg-white px-3.5 py-2 text-[14px] font-semibold text-[#1E293B] transition hover:border-[#FAD2C8] hover:bg-[#FFF5F2] hover:text-[#C24B31] cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4 shrink-0" />
                   <span>Reset</span>
@@ -101,15 +101,15 @@ export default function AppShell({ children }) {
             <div className="flex flex-wrap items-center justify-between md:justify-end gap-2.5 w-full md:w-auto">
               <nav
                 aria-label="Navigasi Utama tracves"
-                className="grid grid-cols-3 md:inline-flex w-full md:w-auto gap-1 rounded-2xl border border-stone-200/80 bg-[#F6F7F5] p-1"
+                className="grid grid-cols-3 md:inline-flex w-full md:w-auto gap-1 rounded-2xl border border-[#D5E5E5] bg-[#F4F9F9] p-1"
               >
                 <Link
                   href="/home"
                   onClick={() => setIsStepMenuOpen(false)}
                   className={`min-h-[44px] md:flex-initial inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3.5 py-2 text-[13px] sm:text-base font-bold whitespace-nowrap transition ${
                     isHomeActive
-                      ? "bg-white text-[#1B4332] shadow-xs ring-1 ring-stone-200/80"
-                      : "text-zinc-600 hover:text-[#18181B]"
+                      ? "bg-white text-[#0D7377] shadow-xs ring-1 ring-[#B8DFDF]"
+                      : "text-[#475569] hover:text-[#1E293B]"
                   }`}
                 >
                   <HomeIcon className="h-4 w-4 shrink-0" />
@@ -120,8 +120,8 @@ export default function AppShell({ children }) {
                   onClick={() => setIsStepMenuOpen(false)}
                   className={`min-h-[44px] md:flex-initial inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3.5 py-2 text-[13px] sm:text-base font-bold whitespace-nowrap transition ${
                     isCalculatorActive
-                      ? "bg-white text-[#1B4332] shadow-xs ring-1 ring-stone-200/80"
-                      : "text-zinc-600 hover:text-[#18181B]"
+                      ? "bg-white text-[#0D7377] shadow-xs ring-1 ring-[#B8DFDF]"
+                      : "text-[#475569] hover:text-[#1E293B]"
                   }`}
                 >
                   <Calculator className="h-4 w-4 shrink-0" />
@@ -133,8 +133,8 @@ export default function AppShell({ children }) {
                   onClick={() => setIsStepMenuOpen(false)}
                   className={`min-h-[44px] md:flex-initial inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3.5 py-2 text-[13px] sm:text-base font-bold whitespace-nowrap transition ${
                     isEducationActive
-                      ? "bg-white text-[#1B4332] shadow-xs ring-1 ring-stone-200/80"
-                      : "text-zinc-600 hover:text-[#18181B]"
+                      ? "bg-white text-[#0D7377] shadow-xs ring-1 ring-[#B8DFDF]"
+                      : "text-[#475569] hover:text-[#1E293B]"
                   }`}
                 >
                   <BookOpen className="h-4 w-4 shrink-0" />
@@ -148,7 +148,7 @@ export default function AppShell({ children }) {
                   type="button"
                   onClick={handleResetAndNavigate}
                   title="Reset seluruh data rencana"
-                  className="hidden md:inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-2 text-base font-semibold text-zinc-700 transition hover:border-amber-300 hover:bg-[#FFFBEB] hover:text-[#B45309] cursor-pointer"
+                  className="hidden md:inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-full border border-[#D5E5E5] bg-white px-4 py-2 text-base font-semibold text-[#1E293B] transition hover:border-[#FAD2C8] hover:bg-[#FFF5F2] hover:text-[#C24B31] cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                   <span>Reset</span>
@@ -159,18 +159,18 @@ export default function AppShell({ children }) {
 
           {/* Centered Hamburger Menu 5 Langkah (Hanya saat rute /kalkulator/* aktif) */}
           {isCalculatorActive && (
-            <div className="w-full border-t border-stone-200/80 pt-2.5 sm:pt-3 flex flex-col items-center">
+            <div className="w-full border-t border-[#D5E5E5] pt-2.5 sm:pt-3 flex flex-col items-center">
               <button
                 type="button"
                 aria-expanded={isStepMenuOpen}
                 aria-controls="tracves-step-horizontal-menu"
                 onClick={() => setIsStepMenuOpen((prev) => !prev)}
-                className="w-full sm:w-auto max-w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-stone-300 bg-white px-3.5 sm:px-5 py-2 text-[14px] sm:text-base font-bold text-[#18181B] shadow-xs transition hover:border-[#1B4332] hover:bg-[#ECFDF5] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/30 cursor-pointer"
+                className="w-full sm:w-auto max-w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-[#D5E5E5] bg-white px-3.5 sm:px-5 py-2 text-[14px] sm:text-base font-bold text-[#1E293B] shadow-xs transition hover:border-[#0D7377] hover:bg-[#E6F4F4] focus:outline-none focus:ring-2 focus:ring-[#0D7377]/30 cursor-pointer"
               >
                 {isStepMenuOpen ? (
-                  <X className="h-5 w-5 shrink-0 text-[#1B4332]" />
+                  <X className="h-5 w-5 shrink-0 text-[#0D7377]" />
                 ) : (
-                  <Menu className="h-5 w-5 shrink-0 text-[#1B4332]" />
+                  <Menu className="h-5 w-5 shrink-0 text-[#0D7377]" />
                 )}
                 <span className="text-center leading-snug break-words">
                   <span className="sm:hidden">
@@ -181,7 +181,7 @@ export default function AppShell({ children }) {
                   </span>
                 </span>
                 <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-zinc-600 transition-transform duration-200 ${
+                  className={`h-4 w-4 shrink-0 text-[#475569] transition-transform duration-200 ${
                     isStepMenuOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -194,7 +194,7 @@ export default function AppShell({ children }) {
                   aria-label="Navigasi Horizontal 5 Langkah Investasi"
                   className="mt-2.5 w-full flex justify-center"
                 >
-                  <div className="w-full sm:w-auto max-w-full grid grid-cols-1 min-[330px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-2 rounded-2xl border border-stone-200/80 bg-white p-2 shadow-md">
+                  <div className="w-full sm:w-auto max-w-full grid grid-cols-1 min-[330px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-2 rounded-2xl border border-[#D5E5E5] bg-white p-2 shadow-[0_2px_12px_-4px_rgba(13,115,119,0.12)]">
                     {WIZARD_STEPS.map((step, index) => {
                       const Icon = STEP_ICONS[step.iconKey] || Target;
                       const isActive = pathname.startsWith(step.path);
@@ -213,20 +213,20 @@ export default function AppShell({ children }) {
                             isLastStep ? "min-[330px]:col-span-2 sm:col-span-1" : ""
                           } ${
                             isActive
-                              ? "border-[#1B4332] bg-[#1B4332] text-white shadow-xs"
+                              ? "border-[#0D7377] bg-[#0D7377] text-white shadow-xs"
                               : isStepFinalized
-                              ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#18181B] hover:border-[#1B4332]"
-                              : "border-stone-200/80 bg-[#F6F7F5] text-zinc-700 hover:bg-stone-100"
+                              ? "border-[#B8DFDF] bg-[#E6F4F4] text-[#1E293B] hover:border-[#0D7377]"
+                              : "border-[#D5E5E5] bg-[#F4F9F9] text-[#475569] hover:bg-[#E6F4F4]/60 hover:text-[#1E293B]"
                           }`}
                         >
                           <span className="inline-flex items-center gap-1.5 sm:gap-2 min-w-0">
                             <span
                               className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs sm:text-sm font-bold ${
                                 isActive
-                                  ? "bg-white text-[#1B4332]"
+                                  ? "bg-white text-[#0D7377]"
                                   : isStepFinalized
-                                  ? "bg-[#1B4332] text-white"
-                                  : "bg-stone-200 text-[#18181B]"
+                                  ? "bg-[#14B8A6] text-white"
+                                  : "bg-[#D5E5E5]/80 text-[#1E293B]"
                               }`}
                             >
                               {isStepFinalized ? (
@@ -242,7 +242,7 @@ export default function AppShell({ children }) {
                           {isStepFinalized && (
                             <Lock
                               className={`h-3.5 w-3.5 shrink-0 ${
-                                isActive ? "text-[#A7F3D0]" : "text-[#1B4332]"
+                                isActive ? "text-[#B8DFDF]" : "text-[#0D7377]"
                               }`}
                             />
                           )}
@@ -262,15 +262,15 @@ export default function AppShell({ children }) {
         {children}
       </main>
 
-      {/* Footer Full-Width & Kredit Resmi v0.5.2 */}
-      <footer className="w-full max-w-full border-t border-stone-200/80 bg-white py-5">
-        <div className="w-full max-w-full px-3 sm:px-6 lg:px-10 xl:px-12 flex flex-col gap-2 text-[14px] sm:text-base text-zinc-700 lg:flex-row lg:items-center lg:justify-between">
-          <p className="font-medium text-zinc-700 break-words">
-            <strong className="text-[#18181B]">tracves</strong> v0.5.2 —
+      {/* Footer Full-Width & Kredit Resmi v0.5.3 */}
+      <footer className="w-full max-w-full border-t border-[#D5E5E5] bg-white py-5">
+        <div className="w-full max-w-full px-3 sm:px-6 lg:px-10 xl:px-12 flex flex-col gap-2 text-[14px] sm:text-base text-[#475569] lg:flex-row lg:items-center lg:justify-between">
+          <p className="font-medium text-[#475569] break-words">
+            <strong className="text-[#1E293B]">tracves</strong> v0.5.3 —
             Perencana Investasi Pintar &amp; Edukasi Keuangan (100% Client-Side).
           </p>
-          <p className="leading-relaxed text-zinc-600 break-words">
-            Catatan &amp; Kredit: Proyek tracves (v0.5.2) ini dibuat hanya untuk
+          <p className="leading-relaxed text-[#475569] break-words">
+            Catatan &amp; Kredit: Proyek tracves (v0.5.3) ini dibuat hanya untuk
             iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial
             dan belum diseriusin. Seluruh perhitungan bersifat simulasi
             edukatif.

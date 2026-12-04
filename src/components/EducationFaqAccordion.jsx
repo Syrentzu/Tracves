@@ -101,21 +101,21 @@ export default function EducationFaqAccordion() {
   return (
     <section
       aria-labelledby="faq-edukasi-heading"
-      className="space-y-5 border-t border-stone-200/80 pt-7 sm:pt-8"
+      className="space-y-5 border-t border-[#D5E5E5] pt-7 sm:pt-8"
     >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-1 text-[14px] sm:text-base font-bold text-[#1B4332]">
-            <HelpCircle className="h-4 w-4 shrink-0 text-[#1B4332]" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-1 text-[14px] sm:text-base font-bold text-[#0D7377]">
+            <HelpCircle className="h-4 w-4 shrink-0 text-[#0D7377]" />
             <span>Bagian 3 · Tanya Jawab Populer (FAQ)</span>
           </span>
           <h2
             id="faq-edukasi-heading"
-            className="mt-2.5 text-2xl font-extrabold text-[#18181B] sm:text-3xl break-words"
+            className="mt-2.5 text-2xl font-extrabold text-[#1E293B] sm:text-3xl break-words"
           >
             Pertanyaan Umum Seputar Investasi &amp; Manajemen Risiko
           </h2>
-          <p className="mt-1 text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
+          <p className="mt-1 text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
             Klik pertanyaan di bawah untuk membaca jawaban ringkas mengenai
             jenis instrumen, pengendalian risiko, dan strategi perencanaan
             keuangan.
@@ -139,8 +139,8 @@ export default function EducationFaqAccordion() {
                 }}
                 className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-[14px] sm:text-base font-bold transition cursor-pointer ${
                   isActive
-                    ? "border-[#1B4332] bg-[#1B4332] text-white"
-                    : "border-stone-200/80 bg-white text-zinc-700 hover:bg-stone-100"
+                    ? "border-[#0D7377] bg-[#0D7377] text-white"
+                    : "border-[#D5E5E5] bg-white text-[#475569] hover:bg-[#E6F4F4] hover:text-[#1E293B]"
                 }`}
               >
                 {category}
@@ -161,8 +161,8 @@ export default function EducationFaqAccordion() {
               key={item.id}
               className={`rounded-2xl border transition ${
                 isOpen
-                  ? "border-[#1B4332] bg-[#ECFDF5] shadow-xs"
-                  : "border-stone-200/80 bg-white hover:border-stone-300"
+                  ? "border-[#0D7377] bg-[#E6F4F4] shadow-[0_2px_12px_-4px_rgba(13,115,119,0.06)]"
+                  : "border-[#D5E5E5] bg-white hover:border-[#B8DFDF]"
               }`}
             >
               <h3>
@@ -175,18 +175,18 @@ export default function EducationFaqAccordion() {
                   className="min-h-[44px] w-full flex items-center justify-between gap-3 sm:gap-4 p-4 sm:p-6 text-left cursor-pointer"
                 >
                   <div className="space-y-1.5 min-w-0">
-                    <span className="inline-block rounded-lg border border-stone-200/80 bg-[#F6F7F5] px-2.5 py-0.5 text-[13px] sm:text-base font-bold text-zinc-700">
+                    <span className="inline-block rounded-lg border border-[#D5E5E5] bg-[#F4F9F9] px-2.5 py-0.5 text-[13px] sm:text-base font-bold text-[#475569]">
                       {item.category}
                     </span>
-                    <div className="text-lg sm:text-xl font-extrabold text-[#18181B] leading-snug break-words">
+                    <div className="text-lg sm:text-xl font-extrabold text-[#1E293B] leading-snug break-words">
                       {item.question}
                     </div>
                   </div>
                   <span
                     className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border transition ${
                       isOpen
-                        ? "border-[#1B4332] bg-[#1B4332] text-white"
-                        : "border-stone-200/80 bg-[#F6F7F5] text-zinc-700"
+                        ? "border-[#0D7377] bg-[#0D7377] text-white"
+                        : "border-[#D5E5E5] bg-[#F4F9F9] text-[#475569]"
                     }`}
                   >
                     <ChevronDown
@@ -204,9 +204,9 @@ export default function EducationFaqAccordion() {
                   id={panelId}
                   role="region"
                   aria-labelledby={buttonId}
-                  className="border-t border-[#A7F3D0] px-4 pb-4 pt-3.5 sm:px-6 sm:pb-6 sm:pt-4"
+                  className="border-t border-[#B8DFDF] px-4 pb-4 pt-3.5 sm:px-6 sm:pb-6 sm:pt-4"
                 >
-                  <p className="text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
+                  <p className="text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
                     {item.answer}
                   </p>
                 </div>

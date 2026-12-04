@@ -14,27 +14,27 @@
   }
 
   body {
-    background-color: #f6f7f5;
-    color: #18181b;
+    background-color: #f4f9f9;
+    color: #1e293b;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 }
 
-/* Custom subtle Soft Alabaster scrollbars */
+/* Custom subtle Soft Glacier scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f6f7f5;
+  background: #f4f9f9;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d6d3d1;
+  background: #b8dfdf;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a8a29e;
+  background: #0d7377;
 }

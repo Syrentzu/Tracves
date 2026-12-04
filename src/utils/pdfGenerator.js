@@ -14,22 +14,22 @@ import {
   toSafeNumber,
 } from "@/utils/investmentMath";
 
-// Palet Warna Global v0.5.2: Soft Alabaster + Deep Forest Emerald + Warm Amber (WCAG 2.1 AA)
-const GRAPHITE = [24, 24, 27]; // #18181B Deep Obsidian
-const GRAPHITE_BODY = [63, 63, 70]; // #3F3F46 Obsidian Body
-const ZINC_MUTED = [82, 82, 91]; // #52525B Stone Muted
-const ZINC_BORDER = [231, 229, 228]; // #E7E5E4 Stone-200 Border
-const CLOUD_BG = [246, 247, 245]; // #F6F7F5 Soft Alabaster Gray
+// Palet Warna Global v0.5.3: Deep Aqua + Soft Glacier + Warm Coral (WCAG 2.1 AA)
+const GRAPHITE = [30, 41, 59]; // #1E293B Dark Slate
+const GRAPHITE_BODY = [71, 85, 105]; // #475569 Muted Slate Body
+const ZINC_MUTED = [71, 85, 105]; // #475569 Muted Slate
+const ZINC_BORDER = [213, 229, 229]; // #D5E5E5 Aqua-Slate Tint Border
+const CLOUD_BG = [244, 249, 249]; // #F4F9F9 Glacier White
 const PURE_WHITE = [255, 255, 255]; // #FFFFFF Pure White
-const STEEL = [27, 67, 50]; // #1B4332 Deep Forest Emerald
-const SEAFOAM = [5, 150, 105]; // #059669 Emerald Accent
-const SEAFOAM_DARK = [27, 67, 50]; // #1B4332 Deep Forest Emerald
-const MINT_FROST = [236, 253, 245]; // #ECFDF5 Light Emerald Tint
-const MINT_BORDER = [167, 243, 208]; // #A7F3D0 Emerald-200 Border
-const AMBER_STRESS = [180, 83, 9]; // #B45309 Warm Amber
-const AMBER_DOT = [217, 119, 6]; // #D97706 Warm Amber Accent Dot/Bar
-const AMBER_BG = [255, 251, 235]; // #FFFBEB Amber-50
-const AMBER_BORDER = [253, 230, 138]; // #FDE68A Amber-200
+const STEEL = [13, 115, 119]; // #0D7377 Deep Aqua
+const SEAFOAM = [20, 184, 166]; // #14B8A6 Bright Aqua Accent
+const SEAFOAM_DARK = [13, 115, 119]; // #0D7377 Deep Aqua
+const MINT_FROST = [230, 244, 244]; // #E6F4F4 Soft Glacier Tint
+const MINT_BORDER = [184, 223, 223]; // #B8DFDF Soft Glacier Border
+const AMBER_STRESS = [194, 75, 49]; // #C24B31 Warm Coral (WCAG AA on #FFF5F2)
+const AMBER_DOT = [224, 109, 83]; // #E06D53 Soft Coral Accent Dot/Bar
+const AMBER_BG = [255, 245, 242]; // #FFF5F2 Warm Coral Tint
+const AMBER_BORDER = [250, 210, 200]; // #FAD2C8 Soft Coral Border
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
 
@@ -45,7 +45,7 @@ function slugifyFileName(text) {
 
 /**
  * Menghasilkan dan mengunduh dokumen PDF Laporan Rencana Investasi komprehensif (5 Halaman Presisi)
- * 100% di sisi browser (client-side) dengan palet Soft Alabaster + Deep Forest Emerald + Warm Amber + Anti-Overflow.
+ * 100% di sisi browser (client-side) dengan palet Deep Aqua + Soft Glacier + Warm Coral + Anti-Overflow.
  */
 export async function generateInvestmentPlanPDF({
   goalData,
@@ -128,7 +128,7 @@ export async function generateInvestmentPlanPDF({
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.2);
     doc.setTextColor(...ZINC_MUTED);
-    doc.text("v0.5.2 · Client-Side Planner", logoX, topY + 20.5);
+    doc.text("v0.5.3 · Client-Side Planner", logoX, topY + 20.5);
 
     const rightMaxW = 102;
     doc.setFont("helvetica", "bold");
@@ -1027,9 +1027,9 @@ export async function generateInvestmentPlanPDF({
     y += needed;
   });
 
-  // Kotak Disclaimer & Kredit Resmi v0.5.2 di bagian bawah Halaman 5
+  // Kotak Disclaimer & Kredit Resmi v0.5.3 di bagian bawah Halaman 5
   const creditText =
-    "Catatan & Kredit: Proyek tracves (v0.5.2) ini dibuat hanya untuk iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial dan belum diseriusin. Seluruh perhitungan bersifat simulasi edukatif.";
+    "Catatan & Kredit: Proyek tracves (v0.5.3) ini dibuat hanya untuk iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial dan belum diseriusin. Seluruh perhitungan bersifat simulasi edukatif.";
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.6);
   const creditLines = doc.splitTextToSize(creditText, contentWidth - 10);
@@ -1043,7 +1043,7 @@ export async function generateInvestmentPlanPDF({
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.8);
   doc.setTextColor(...STEEL);
-  doc.text("Disclaimer & Kredit Aplikasi (tracves v0.5.2)", marginX + 5, creditY + 5.2);
+  doc.text("Disclaimer & Kredit Aplikasi (tracves v0.5.3)", marginX + 5, creditY + 5.2);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
@@ -1064,7 +1064,7 @@ export async function generateInvestmentPlanPDF({
     doc.setFontSize(8.8);
     doc.setTextColor(...ZINC_MUTED);
     doc.text(
-      "tracves v0.5.2 — Simulasi edukatif perencanaan investasi pribadi (100% Client-Side).",
+      "tracves v0.5.3 — Simulasi edukatif perencanaan investasi pribadi (100% Client-Side).",
       marginX,
       pageHeight - 8.5
     );

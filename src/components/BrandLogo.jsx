@@ -2,9 +2,9 @@
 
 /**
  * BrandLogo — Wordmark tipografi murni "tracves"
- * Palet Soft Alabaster + Deep Forest Emerald + Warm Amber:
- * Deep Obsidian (#18181B) untuk "trac", Deep Forest Emerald (#1B4332) untuk "ves",
- * dan titik/aksen geometris Warm Amber (#D97706).
+ * Palet Deep Aqua + Soft Glacier + Warm Coral:
+ * Dark Slate (#1E293B) untuk "trac", Deep Aqua (#0D7377) untuk "ves",
+ * dan titik/aksen geometris Soft Coral (#E06D53).
  */
 export default function BrandLogo({
   size = "md",
@@ -44,25 +44,25 @@ export default function BrandLogo({
           className={`font-extrabold tracking-tight leading-none ${current.text}`}
           aria-label="tracves"
         >
-          <span className="text-[#18181B]">trac</span>
-          <span className="text-[#1B4332]">ves</span>
+          <span className="text-[#1E293B]">trac</span>
+          <span className="text-[#0D7377]">ves</span>
         </span>
         <span
           aria-hidden="true"
-          className={`inline-block rounded-full bg-[#D97706] ${current.dot}`}
+          className={`inline-block rounded-full bg-[#E06D53] ${current.dot}`}
         />
       </div>
 
-      {/* Garis aksen tipografi Deep Obsidian, Deep Forest Emerald & Warm Amber */}
+      {/* Garis aksen tipografi Dark Slate, Deep Aqua & Soft Coral */}
       <div aria-hidden="true" className="mt-1.5 flex items-center gap-1">
-        <span className={`h-[3px] ${current.barLeft} rounded-full bg-[#18181B]`} />
-        <span className={`h-[3px] ${current.barMid} rounded-full bg-[#1B4332]`} />
-        <span className="h-[3px] w-2.5 rounded-full bg-[#D97706]" />
+        <span className={`h-[3px] ${current.barLeft} rounded-full bg-[#1E293B]`} />
+        <span className={`h-[3px] ${current.barMid} rounded-full bg-[#0D7377]`} />
+        <span className="h-[3px] w-2.5 rounded-full bg-[#E06D53]" />
       </div>
 
       {showSublabel && (
         <span
-          className={`mt-1.5 font-semibold tracking-wide text-zinc-600 ${current.sub}`}
+          className={`mt-1.5 font-semibold tracking-wide text-[#475569] ${current.sub}`}
         >
           Perencana Investasi Pintar
         </span>

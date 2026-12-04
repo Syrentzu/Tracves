@@ -254,14 +254,14 @@ export const RISK_PROFILES = {
     description:
       "Anda mengutamakan keamanan nilai pokok investasi dan ketenangan pikiran dibandingkan mengejar imbal hasil tinggi. Portofolio diarahkan pada instrumen berisiko rendah, stabil, dan mudah dicairkan.",
     colorScheme: {
-      badgeBg: "bg-[#ECFDF5]",
-      badgeText: "text-[#1B4332]",
-      badgeBorder: "border-[#A7F3D0]",
-      accentBar: "bg-[#1B4332]",
+      badgeBg: "bg-[#E6F4F4]",
+      badgeText: "text-[#0D7377]",
+      badgeBorder: "border-[#B8DFDF]",
+      accentBar: "bg-[#0D7377]",
     },
     allocation: [
-      { label: "Pasar Uang / Deposito", percentage: 70, color: "#1B4332" },
-      { label: "SBN Ritel / Obligasi Pendek", percentage: 30, color: "#059669" },
+      { label: "Pasar Uang / Deposito", percentage: 70, color: "#0D7377" },
+      { label: "SBN Ritel / Obligasi Pendek", percentage: 30, color: "#14B8A6" },
     ],
   },
   moderat: {
@@ -274,15 +274,15 @@ export const RISK_PROFILES = {
     description:
       "Anda bersedia menerima fluktuasi nilai portofolio dalam batas wajar demi mendapatkan imbal hasil yang mampu melampaui inflasi secara konsisten untuk tujuan jangka menengah.",
     colorScheme: {
-      badgeBg: "bg-[#F6F7F5]",
-      badgeText: "text-[#1B4332]",
-      badgeBorder: "border-stone-300",
-      accentBar: "bg-[#1B4332]",
+      badgeBg: "bg-[#F4F9F9]",
+      badgeText: "text-[#0D7377]",
+      badgeBorder: "border-[#B8DFDF]",
+      accentBar: "bg-[#0D7377]",
     },
     allocation: [
-      { label: "Obligasi / RDPT", percentage: 50, color: "#18181B" },
-      { label: "Reksa Dana Campuran / Emas", percentage: 30, color: "#1B4332" },
-      { label: "Pasar Uang", percentage: 20, color: "#D97706" },
+      { label: "Obligasi / RDPT", percentage: 50, color: "#1E293B" },
+      { label: "Reksa Dana Campuran / Emas", percentage: 30, color: "#0D7377" },
+      { label: "Pasar Uang", percentage: 20, color: "#14B8A6" },
     ],
   },
   agresif: {
@@ -295,14 +295,14 @@ export const RISK_PROFILES = {
     description:
       "Anda memiliki toleransi risiko tinggi, pemahaman pasar yang baik, serta kesiapan mental menghadapi gejolak pasar jangka pendek demi memaksimalkan efek compounding jangka panjang.",
     colorScheme: {
-      badgeBg: "bg-[#FFFBEB]",
-      badgeText: "text-[#B45309]",
-      badgeBorder: "border-amber-200",
-      accentBar: "bg-[#B45309]",
+      badgeBg: "bg-[#FFF5F2]",
+      badgeText: "text-[#C24B31]",
+      badgeBorder: "border-[#FAD2C8]",
+      accentBar: "bg-[#E06D53]",
     },
     allocation: [
-      { label: "Saham / Reksa Dana Saham", percentage: 75, color: "#1B4332" },
-      { label: "Obligasi / Pasar Uang", percentage: 25, color: "#D97706" },
+      { label: "Saham / Reksa Dana Saham", percentage: 75, color: "#0D7377" },
+      { label: "Obligasi / Pasar Uang", percentage: 25, color: "#E06D53" },
     ],
   },
 };
