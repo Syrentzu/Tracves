@@ -1,9 +1,9 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "tracves — Perencana Investasi Pintar",
+  title: "tracves v0.3.0 — Perencana Investasi Pintar & Edukasi Keuangan",
   description:
-    "Aplikasi perencana investasi interaktif tracves untuk menentukan target dana berbasis inflasi, profil risiko, rekomendasi instrumen Indonesia, dan simulasi stress test.",
+    "Aplikasi perencana investasi 5 langkah & pusat edukasi interaktif tracves untuk menentukan target dana berbasis inflasi, profil risiko, simulasi stress test, pemilihan produk resmi Indonesia, dan laporan PDF.",
 };
 
 export default function RootLayout({ children }) {

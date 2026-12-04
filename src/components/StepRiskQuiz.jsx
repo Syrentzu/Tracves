@@ -66,9 +66,9 @@ export default function StepRiskQuiz({
       <div className="border-b border-slate-100 pb-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1 text-sm font-semibold text-rose-700">
+            <div className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-3.5 py-1.5 text-base font-semibold text-rose-700">
               <ShieldCheck className="h-4 w-4" />
-              Langkah 2 dari 3 — Profil Risiko Investor
+              Langkah 2 dari 5 — Profil Risiko Investor
             </div>
             <h2 className="mt-3 text-2xl font-extrabold text-slate-800 sm:text-3xl">
               Kuesioner Profil Risiko
@@ -84,26 +84,26 @@ export default function StepRiskQuiz({
 
           <div className="flex flex-col sm:items-end gap-2.5 shrink-0">
             {isFinalized ? (
-              <span className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-4 py-2 text-sm font-bold text-slate-800">
+              <span className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-slate-100 px-4 py-2 text-base font-bold text-slate-800">
                 <CheckCircle2 className="h-4 w-4 text-rose-700" />
                 Sudah Difinalisasi
               </span>
             ) : (
-              <span className="inline-flex items-center justify-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-bold text-amber-800">
+              <span className="inline-flex items-center justify-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-base font-bold text-amber-800">
                 <AlertTriangle className="h-4 w-4" />
                 Belum Difinalisasi
               </span>
             )}
 
             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 sm:text-right">
-              <div className="text-sm font-medium text-slate-600">
+              <div className="text-base font-medium text-slate-600">
                 Progres Draft:{" "}
                 <strong className="tabular-nums text-slate-800">
                   {answeredCount} / {totalQuestions}
                 </strong>{" "}
                 Pertanyaan
               </div>
-              <div className="mt-1.5 h-2 w-full sm:w-44 overflow-hidden rounded-full bg-slate-200">
+              <div className="mt-1.5 h-2 w-full sm:w-48 overflow-hidden rounded-full bg-slate-200">
                 <div
                   className="h-full rounded-full bg-rose-700 transition-all duration-300"
                   style={{ width: `${progressPercent}%` }}
@@ -132,16 +132,16 @@ export default function StepRiskQuiz({
               }`}
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1 text-sm font-bold text-slate-700">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1 text-base font-bold text-slate-700">
                   Pertanyaan {index + 1} · {q.category}
                 </span>
                 {selectedScore ? (
-                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-slate-700">
+                  <span className="inline-flex items-center gap-1.5 text-base font-bold text-slate-700">
                     <CheckCircle2 className="h-4 w-4 text-rose-700" />
                     Dipilih
                   </span>
                 ) : isUnanswered ? (
-                  <span className="inline-flex items-center gap-1.5 text-sm font-bold text-rose-700">
+                  <span className="inline-flex items-center gap-1.5 text-base font-bold text-rose-700">
                     <AlertCircle className="h-4 w-4" />
                     Wajib dipilih
                   </span>
@@ -169,7 +169,7 @@ export default function StepRiskQuiz({
                       }`}
                     >
                       <span
-                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm font-extrabold transition ${
+                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-base font-extrabold transition ${
                           isSelected
                             ? "bg-rose-700 text-white"
                             : "bg-slate-200/80 text-slate-700"
@@ -199,7 +199,7 @@ export default function StepRiskQuiz({
       {isFinalized && finalizedRiskSummary ? (
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-rose-50/60 border border-rose-200 p-5 sm:p-6 rounded-2xl">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-rose-700">
+            <div className="inline-flex items-center gap-2 text-base font-bold uppercase tracking-wider text-rose-700">
               <Gauge className="h-4 w-4" />
               Data langkah ini telah difinalisasi &amp; terkunci
             </div>
@@ -207,7 +207,7 @@ export default function StepRiskQuiz({
               <span className="text-2xl font-extrabold text-slate-800">
                 Profil Risiko: {finalizedRiskSummary.profile.name}
               </span>
-              <span className="rounded-full border border-rose-200 bg-white px-3 py-1 text-sm font-bold tabular-nums text-rose-700">
+              <span className="rounded-full border border-rose-200 bg-white px-3.5 py-1 text-base font-bold tabular-nums text-rose-700">
                 Skor {finalizedRiskSummary.totalScore} /{" "}
                 {finalizedRiskSummary.maxScore}
               </span>
@@ -221,7 +221,7 @@ export default function StepRiskQuiz({
             {finalizedRiskSummary.profile.allocation.map((alloc) => (
               <div
                 key={alloc.label}
-                className="rounded-xl border border-rose-200/80 bg-white px-4 py-2.5 text-sm shadow-xs"
+                className="rounded-xl border border-rose-200/80 bg-white px-4 py-2.5 text-base shadow-xs"
               >
                 <div className="text-lg font-extrabold tabular-nums text-rose-700">
                   {alloc.percentage}%
@@ -238,7 +238,7 @@ export default function StepRiskQuiz({
             <div className="font-bold">
               Perubahan belum difinalisasi — Skor profil risiko belum dikunci
             </div>
-            <p className="text-sm sm:text-base leading-relaxed">
+            <p className="text-base leading-relaxed">
               Setelah menjawab seluruh {totalQuestions} pertanyaan, tekan tombol{" "}
               <strong>&ldquo;Finalisasi Jawaban Kuesioner&rdquo;</strong> di
               tengah bawah untuk mengunci jawaban dan menghitung profil risiko
@@ -278,7 +278,7 @@ export default function StepRiskQuiz({
             Finalisasi Jawaban Kuesioner
           </button>
           <span
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-bold ${
+            className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-base font-bold ${
               isFinalized
                 ? "border-slate-200 bg-slate-100 text-slate-800"
                 : "border-amber-200 bg-amber-50 text-amber-800"

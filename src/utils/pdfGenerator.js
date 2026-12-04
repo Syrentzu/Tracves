@@ -33,7 +33,7 @@ function slugifyFileName(text) {
 }
 
 /**
- * Menghasilkan dan mengunduh dokumen PDF Laporan Rencana Investasi 3 Halaman penuh
+ * Menghasilkan dan mengunduh dokumen PDF Laporan Rencana Investasi komprehensif (5 Langkah)
  * 100% di sisi browser (client-side) dengan kop wordmark "tracves".
  */
 export function generateInvestmentPlanPDF({
@@ -59,6 +59,7 @@ export function generateInvestmentPlanPDF({
   const pageHeight = doc.internal.pageSize.getHeight(); // 297mm
   const marginX = 16;
   const contentWidth = pageWidth - marginX * 2; // 178mm
+  const maxContentY = pageHeight - 22;
   const generatedDate = new Date().toLocaleDateString("id-ID", {
     day: "2-digit",
     month: "long",
@@ -99,17 +100,14 @@ export function generateInvestmentPlanPDF({
     doc.text("ves", logoX + tracWidth, logoY);
     const vesWidth = doc.getTextWidth("ves");
 
-    // Titik aksen Ruby (#BE123C)
     doc.setFillColor(...RUBY_CRIMSON);
     doc.circle(logoX + tracWidth + vesWidth + 1.8, logoY - 1, 1.0, "F");
 
-    // Garis aksen dua warna di bawah wordmark
     doc.setFillColor(...SLATE_DARK);
     doc.rect(logoX, logoY + 2.5, 9, 1.0, "F");
     doc.setFillColor(...RUBY_CRIMSON);
     doc.rect(logoX + 10.5, logoY + 2.5, 11, 1.0, "F");
 
-    // Identitas Dokumen di Sisi Kanan Kop
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
     doc.setTextColor(...SLATE_DARK);
@@ -133,7 +131,15 @@ export function generateInvestmentPlanPDF({
       { align: "right" }
     );
 
-    return topY + 30; // initial cursorY below header
+    return topY + 30;
+  };
+
+  const ensureSpace = (cursorY, neededHeight, pageTitle, pageLabel) => {
+    if (cursorY + neededHeight > maxContentY) {
+      doc.addPage();
+      return drawPageHeader(pageTitle, pageLabel);
+    }
+    return cursorY;
   };
 
   const drawSectionHeading = (cursorY, title) => {
@@ -156,32 +162,34 @@ export function generateInvestmentPlanPDF({
 
   const drawKeyValueRow = (cursorY, label, value, valueColor = SLATE_DARK) => {
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(11);
+    doc.setFontSize(10.5);
     doc.setTextColor(...SLATE_BODY);
     doc.text(String(label), marginX + 3, cursorY);
 
     doc.setFont("helvetica", "bold");
     doc.setTextColor(...valueColor);
-    doc.text(String(value), pageWidth - marginX - 3, cursorY, {
+    const maxValWidth = 96;
+    const valLines = doc.splitTextToSize(String(value), maxValWidth);
+    doc.text(valLines, pageWidth - marginX - 3, cursorY, {
       align: "right",
     });
 
+    const rowBottom = cursorY + (valLines.length - 1) * 4.5 + 2.3;
     doc.setDrawColor(241, 245, 249);
     doc.setLineWidth(0.25);
-    doc.line(marginX + 3, cursorY + 2.3, pageWidth - marginX - 3, cursorY + 2.3);
+    doc.line(marginX + 3, rowBottom, pageWidth - marginX - 3, rowBottom);
 
-    return cursorY + 7.2;
+    return rowBottom + 4.8;
   };
 
   // =========================================================================
-  // HALAMAN 1 — RINGKASAN EKSEKUTIF, TUJUAN & PROFIL RISIKO
+  // HALAMAN 1 — RINGKASAN EKSEKUTIF, TUJUAN (LANGKAH 1) & PROFIL RISIKO (LANGKAH 2)
   // =========================================================================
   let y = drawPageHeader(
     "Laporan Perencana Investasi Pintar",
-    "Ringkasan Eksekutif"
+    "Ringkasan Eksekutif (v0.3.0)"
   );
 
-  // Banner Eksekutif Setoran Bulanan & Target FV
   doc.setFillColor(...RUBY_SOFT_BG);
   doc.setDrawColor(...RUBY_BORDER);
   doc.roundedRect(marginX, y, contentWidth, 29, 3, 3, "FD");
@@ -226,8 +234,8 @@ export function generateInvestmentPlanPDF({
 
   y += 38;
 
-  // Bagian 1: Identitas & Parameter Tujuan Investasi
-  y = drawSectionHeading(y, "1. Identitas Rencana & Parameter Tujuan Investasi");
+  // Bagian 1: Identitas & Parameter Tujuan Investasi (Langkah 1)
+  y = drawSectionHeading(y, "1. Tujuan Investasi & Jadwal Evaluasi (Langkah 1)");
   y = drawKeyValueRow(y, "Nama Tujuan Investasi", goalData?.goalName || "-");
   y = drawKeyValueRow(
     y,
@@ -266,10 +274,10 @@ export function generateInvestmentPlanPDF({
     `${evaluationSchedule.label} (${evaluationSchedule.intervalLabel})`
   );
 
-  y += 6;
+  y += 5;
 
-  // Bagian 2: Profil Risiko & Alokasi Aset yang Disarankan
-  y = drawSectionHeading(y, "2. Hasil Kuesioner & Profil Risiko Investor");
+  // Bagian 2: Profil Risiko & Alokasi Aset (Langkah 2)
+  y = drawSectionHeading(y, "2. Profil Risiko & Alokasi Aset Ideal (Langkah 2)");
   y = drawKeyValueRow(
     y,
     "Kategori Profil Risiko",
@@ -284,36 +292,35 @@ export function generateInvestmentPlanPDF({
 
   y += 2;
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
+  doc.setFontSize(10.5);
   doc.setTextColor(...SLATE_DARK);
   doc.text("Karakteristik Profil:", marginX + 3, y);
-  y += 5.5;
+  y += 5;
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(10.5);
+  doc.setFontSize(10);
   doc.setTextColor(...SLATE_BODY);
   const descLines = doc.splitTextToSize(
     riskSummary.profile.description,
     contentWidth - 6
   );
   doc.text(descLines, marginX + 3, y);
-  y += descLines.length * 5.2 + 5;
+  y += descLines.length * 4.8 + 4;
 
-  // Kotak Alokasi Aset Ideal
   doc.setFillColor(...SLATE_BG);
   doc.setDrawColor(...SLATE_BORDER);
-  const allocBoxHeight = 14 + riskSummary.profile.allocation.length * 7;
+  const allocBoxHeight = 13 + riskSummary.profile.allocation.length * 6.8;
   doc.roundedRect(marginX, y, contentWidth, allocBoxHeight, 2.5, 2.5, "FD");
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
+  doc.setFontSize(10.5);
   doc.setTextColor(...SLATE_DARK);
-  doc.text("Saran Persentase Alokasi Aset Ideal:", marginX + 5, y + 7);
+  doc.text("Saran Persentase Alokasi Aset Ideal:", marginX + 5, y + 6.5);
 
-  let allocY = y + 14;
+  let allocY = y + 13;
   riskSummary.profile.allocation.forEach((alloc) => {
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(10.5);
+    doc.setFontSize(10);
     doc.setTextColor(...SLATE_BODY);
     doc.text(`• ${alloc.label}`, marginX + 6, allocY);
 
@@ -322,21 +329,27 @@ export function generateInvestmentPlanPDF({
     doc.text(`${alloc.percentage}%`, pageWidth - marginX - 6, allocY, {
       align: "right",
     });
-    allocY += 6.8;
+    allocY += 6.5;
   });
 
   // =========================================================================
-  // HALAMAN 2 — ANALISIS INSTRUMEN, PERHITUNGAN RETURN & PROYEKSI TAHUNAN
+  // HALAMAN 2 — DETAIL PRODUK TERPILIH (LANGKAH 4) & PROYEKSI TAHUNAN
   // =========================================================================
   doc.addPage();
   y = drawPageHeader(
-    "Analisis Instrumen & Proyeksi Tahunan",
-    "Detail Perhitungan"
+    "Produk Terpilih & Proyeksi Tahunan",
+    "Detail Perhitungan (v0.3.0)"
   );
 
-  // Bagian 3: Detail Instrumen, Pajak, Return & Akumulasi
-  y = drawSectionHeading(y, "3. Analisis Instrumen Investasi Terpilih");
-  y = drawKeyValueRow(y, "Instrumen Dipilih", activeInstrument.name);
+  y = drawSectionHeading(y, "3. Detail Produk Investasi Terpilih (Langkah 4)");
+  y = drawKeyValueRow(y, "Nama Produk Investasi", activeInstrument.name);
+  if (activeInstrument.exampleProducts?.length) {
+    y = drawKeyValueRow(
+      y,
+      "Contoh Produk di Indonesia",
+      activeInstrument.exampleProducts.join(", ")
+    );
+  }
   y = drawKeyValueRow(
     y,
     "Kategori / Tingkat Risiko",
@@ -344,42 +357,36 @@ export function generateInvestmentPlanPDF({
   );
   y = drawKeyValueRow(
     y,
-    "Estimasi Return Kotor Tahunan",
-    formatPercent(returnBreakdown.grossReturnPct, 2)
+    "Minimal Modal Investasi",
+    activeInstrument.minInvestment || "-"
   );
   y = drawKeyValueRow(
     y,
-    "Tarif Pajak",
-    `${activeInstrument.taxLabel} (-${formatPercent(
+    "Masa Pencairan (Likuiditas)",
+    activeInstrument.liquidity || "-"
+  );
+  y = drawKeyValueRow(
+    y,
+    "Return Kotor / Pajak / Biaya",
+    `${formatPercent(returnBreakdown.grossReturnPct, 2)} | Pajak -${formatPercent(
       returnBreakdown.taxDragPct,
       2
-    )})`
+    )} | Biaya -${formatPercent(returnBreakdown.feeRatePct, 2)}`
   );
   y = drawKeyValueRow(
     y,
-    "Estimasi Biaya Transaksi / Manajemen",
-    `${activeInstrument.feeLabel} (-${formatPercent(
-      returnBreakdown.feeRatePct,
-      2
-    )})`
-  );
-  y = drawKeyValueRow(
-    y,
-    "Return Bersih Tahunan (Net)",
-    formatPercent(returnBreakdown.netReturnPct, 2),
+    "Return Bersih & Return Riil",
+    `${formatPercent(returnBreakdown.netReturnPct, 2)} bersih · ${
+      realReturnPct >= 0 ? "+" : ""
+    }${formatPercent(realReturnPct, 2)} riil`,
     RUBY_CRIMSON
   );
   y = drawKeyValueRow(
     y,
-    "Return Riil Tahunan (Net - Inflasi)",
-    `${realReturnPct >= 0 ? "+" : ""}${formatPercent(realReturnPct, 2)}`
-  );
-  y = drawKeyValueRow(y, "Total Pokok Disetor", formatIDR(plan.totalPrincipal));
-  y = drawKeyValueRow(
-    y,
-    "Estimasi Keuntungan Bersih",
-    formatIDR(plan.estimatedNetProfit),
-    RUBY_CRIMSON
+    "Total Pokok Disetor & Profit Bersih",
+    `${formatIDR(plan.totalPrincipal)} + Profit ${formatIDR(
+      plan.estimatedNetProfit
+    )}`
   );
   y = drawKeyValueRow(
     y,
@@ -388,31 +395,30 @@ export function generateInvestmentPlanPDF({
     SLATE_DARK
   );
 
-  y += 6;
+  y += 4;
 
-  // Bagian 4: Tabel Proyeksi Pertumbuhan Dana per Tahun (Tahun 1 s.d. Tahun Target)
+  // Bagian 4: Tabel Proyeksi Pertumbuhan Dana per Tahun
   y = drawSectionHeading(
     y,
     `4. Tabel Proyeksi Pertumbuhan Dana per Tahun (Tahun 1 – ${safeYears})`
   );
 
-  if (yearlyRows.length <= 18) {
-    // Tabel tunggal lebar penuh dengan font 10pt agar sangat lega & terbaca jelas
+  if (yearlyRows.length <= 16) {
     doc.setFillColor(...SLATE_DARK);
-    doc.rect(marginX, y, contentWidth, 8, "F");
+    doc.rect(marginX, y, contentWidth, 7.5, "F");
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
+    doc.setFontSize(9.8);
     doc.setTextColor(255, 255, 255);
-    doc.text("Tahun", marginX + 4, y + 5.5);
-    doc.text("Total Pokok Disetor", marginX + 68, y + 5.5, { align: "right" });
-    doc.text("Akumulasi Profit", marginX + 120, y + 5.5, { align: "right" });
-    doc.text("Proyeksi Saldo Akhir", pageWidth - marginX - 4, y + 5.5, {
+    doc.text("Tahun", marginX + 4, y + 5.2);
+    doc.text("Total Pokok Disetor", marginX + 68, y + 5.2, { align: "right" });
+    doc.text("Akumulasi Profit", marginX + 120, y + 5.2, { align: "right" });
+    doc.text("Proyeksi Saldo Akhir", pageWidth - marginX - 4, y + 5.2, {
       align: "right",
     });
-    y += 8;
+    y += 7.5;
 
     yearlyRows.forEach((row, idx) => {
-      const rowH = 6.6;
+      const rowH = 6.3;
       if (idx % 2 === 0) {
         doc.setFillColor(...SLATE_BG);
         doc.rect(marginX, y, contentWidth, rowH, "F");
@@ -422,29 +428,28 @@ export function generateInvestmentPlanPDF({
       doc.line(marginX, y + rowH, pageWidth - marginX, y + rowH);
 
       doc.setFont("helvetica", "bold");
-      doc.setFontSize(9.8);
+      doc.setFontSize(9.5);
       doc.setTextColor(...SLATE_DARK);
-      doc.text(`Tahun ${row.year}`, marginX + 4, y + 4.6);
+      doc.text(`Tahun ${row.year}`, marginX + 4, y + 4.4);
 
       doc.setFont("helvetica", "normal");
       doc.setTextColor(...SLATE_BODY);
-      doc.text(formatIDR(row.totalPrincipal), marginX + 68, y + 4.6, {
+      doc.text(formatIDR(row.totalPrincipal), marginX + 68, y + 4.4, {
         align: "right",
       });
       doc.setTextColor(...RUBY_CRIMSON);
-      doc.text(formatIDR(row.totalProfit), marginX + 120, y + 4.6, {
+      doc.text(formatIDR(row.totalProfit), marginX + 120, y + 4.4, {
         align: "right",
       });
       doc.setFont("helvetica", "bold");
       doc.setTextColor(...SLATE_DARK);
-      doc.text(formatIDR(row.balance), pageWidth - marginX - 4, y + 4.6, {
+      doc.text(formatIDR(row.balance), pageWidth - marginX - 4, y + 4.4, {
         align: "right",
       });
 
       y += rowH;
     });
   } else {
-    // Untuk jangka waktu 19-40 tahun: 2 tabel berdampingan agar seluruh tahun termuat rapi di Halaman 2
     const halfCount = Math.ceil(yearlyRows.length / 2);
     const leftRows = yearlyRows.slice(0, halfCount);
     const rightRows = yearlyRows.slice(halfCount);
@@ -454,19 +459,19 @@ export function generateInvestmentPlanPDF({
     const drawCompactSubTable = (rows, startX, startY) => {
       let cy = startY;
       doc.setFillColor(...SLATE_DARK);
-      doc.rect(startX, cy, subWidth, 7, "F");
+      doc.rect(startX, cy, subWidth, 6.8, "F");
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8.8);
       doc.setTextColor(255, 255, 255);
-      doc.text("Thn", startX + 3, cy + 4.8);
-      doc.text("Pokok", startX + 44, cy + 4.8, { align: "right" });
-      doc.text("Saldo Proyeksi", startX + subWidth - 3, cy + 4.8, {
+      doc.text("Thn", startX + 3, cy + 4.6);
+      doc.text("Pokok", startX + 44, cy + 4.6, { align: "right" });
+      doc.text("Saldo Proyeksi", startX + subWidth - 3, cy + 4.6, {
         align: "right",
       });
-      cy += 7;
+      cy += 6.8;
 
       rows.forEach((row, idx) => {
-        const rowH = 5.4;
+        const rowH = 5.2;
         if (idx % 2 === 0) {
           doc.setFillColor(...SLATE_BG);
           doc.rect(startX, cy, subWidth, rowH, "F");
@@ -478,11 +483,11 @@ export function generateInvestmentPlanPDF({
         doc.setFont("helvetica", "bold");
         doc.setFontSize(8.5);
         doc.setTextColor(...SLATE_DARK);
-        doc.text(`${row.year}`, startX + 3, cy + 3.8);
+        doc.text(`${row.year}`, startX + 3, cy + 3.7);
 
         doc.setFont("helvetica", "normal");
         doc.setTextColor(...SLATE_BODY);
-        doc.text(formatIDRCompact(row.totalPrincipal), startX + 44, cy + 3.8, {
+        doc.text(formatIDRCompact(row.totalPrincipal), startX + 44, cy + 3.7, {
           align: "right",
         });
 
@@ -491,7 +496,7 @@ export function generateInvestmentPlanPDF({
         doc.text(
           formatIDRCompact(row.balance),
           startX + subWidth - 3,
-          cy + 3.8,
+          cy + 3.7,
           { align: "right" }
         );
 
@@ -504,16 +509,14 @@ export function generateInvestmentPlanPDF({
   }
 
   // =========================================================================
-  // HALAMAN 3 — SIMULASI STRESS TEST, PLATFORM RESMI, ATURAN & CHECKLIST
+  // HALAMAN 3 — STRESS TEST (LANGKAH 3), SYARAT & KETENTUAN, CHECKLIST EVALUASI
   // =========================================================================
   doc.addPage();
-  y = drawPageHeader(
-    "Stress Test, Aturan & Evaluasi",
-    "Mitigasi Risiko & Panduan"
-  );
+  const page3Title = "Stress Test, Syarat & Evaluasi";
+  const page3Label = "Mitigasi Risiko & Panduan (v0.3.0)";
+  y = drawPageHeader(page3Title, page3Label);
 
-  // Bagian 5: Simulasi Skenario Pesimis (Stress Test)
-  y = drawSectionHeading(y, "5. Simulasi Skenario Pesimis (Stress Test)");
+  y = drawSectionHeading(y, "5. Simulasi Skenario Pesimis / Stress Test (Langkah 3)");
 
   doc.setFillColor(...AMBER_BG);
   doc.setDrawColor(...AMBER_BORDER);
@@ -521,7 +524,7 @@ export function generateInvestmentPlanPDF({
 
   let stY = y + 8;
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
+  doc.setFontSize(10.5);
   doc.setTextColor(...AMBER_TEXT);
   doc.text(
     `Parameter Uji: Return Turun ${formatPercent(
@@ -540,7 +543,7 @@ export function generateInvestmentPlanPDF({
   stY += 8;
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(10.5);
+  doc.setFontSize(10);
   doc.setTextColor(...SLATE_BODY);
   doc.text("Target Dana Masa Depan Stres:", marginX + 5, stY);
   doc.setFont("helvetica", "bold");
@@ -577,7 +580,7 @@ export function generateInvestmentPlanPDF({
   stY += 9;
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(10.5);
+  doc.setFontSize(10);
   doc.setTextColor(...RUBY_CRIMSON);
   const solutionText =
     stressResult.extraMonthlyNeeded > 0
@@ -592,72 +595,77 @@ export function generateInvestmentPlanPDF({
 
   y += 62;
 
-  // Bagian 6: Daftar Platform Resmi & Aturan Penting Instrumen
+  // Bagian 6: Platform Resmi, Syarat & Ketentuan Penting
+  y = ensureSpace(y, 48, page3Title, page3Label);
   y = drawSectionHeading(
     y,
-    `6. Platform Resmi & Aturan Penting (${activeInstrument.shortName})`
+    `6. Platform Resmi & Syarat Ketentuan (${activeInstrument.shortName})`
   );
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
+  doc.setFontSize(10.5);
   doc.setTextColor(...SLATE_DARK);
   doc.text("Platform Resmi yang Dapat Digunakan:", marginX + 3, y);
-  y += 5.5;
+  y += 5;
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(10.5);
+  doc.setFontSize(10);
   doc.setTextColor(...SLATE_BODY);
   const platformLines = doc.splitTextToSize(
     activeInstrument.platforms.join("  ·  "),
     contentWidth - 6
   );
   doc.text(platformLines, marginX + 3, y);
-  y += platformLines.length * 5.2 + 4;
+  y += platformLines.length * 4.8 + 4;
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(11);
-  doc.setTextColor(...SLATE_DARK);
-  doc.text("Aturan & Catatan Penting Investasi:", marginX + 3, y);
-  y += 6;
-
-  doc.setFont("helvetica", "normal");
   doc.setFontSize(10.5);
+  doc.setTextColor(...SLATE_DARK);
+  doc.text("Syarat, Ketentuan & Aturan Penting Investasi:", marginX + 3, y);
+  y += 5.5;
+
+  const termsList = activeInstrument.requirements || activeInstrument.rules;
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(10);
   doc.setTextColor(...SLATE_BODY);
-  activeInstrument.rules.forEach((rule) => {
+  termsList.forEach((rule) => {
     const lines = doc.splitTextToSize(`•  ${rule}`, contentWidth - 8);
+    y = ensureSpace(y, lines.length * 4.8 + 4, page3Title, page3Label);
     doc.text(lines, marginX + 4, y);
-    y += lines.length * 5 + 2.5;
+    y += lines.length * 4.8 + 2.2;
   });
 
-  y += 5;
+  y += 4;
 
   // Bagian 7: Jadwal & Checklist Evaluasi Berkala
+  y = ensureSpace(y, 40, page3Title, page3Label);
   y = drawSectionHeading(
     y,
     `7. Jadwal & Checklist Evaluasi: ${evaluationSchedule.label}`
   );
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(10.5);
+  doc.setFontSize(10);
   doc.setTextColor(...SLATE_MUTED);
-  doc.text(
+  const schedDescLines = doc.splitTextToSize(
     `Frekuensi Evaluasi: ${evaluationSchedule.intervalLabel} — ${evaluationSchedule.description}`,
-    marginX + 3,
-    y
+    contentWidth - 6
   );
-  y += 7;
+  doc.text(schedDescLines, marginX + 3, y);
+  y += schedDescLines.length * 4.8 + 3;
 
   evaluationSchedule.checklist.forEach((item) => {
     const lines = doc.splitTextToSize(`[   ]  ${item}`, contentWidth - 8);
+    y = ensureSpace(y, lines.length * 4.8 + 4, page3Title, page3Label);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(10.5);
+    doc.setFontSize(10);
     doc.setTextColor(...SLATE_DARK);
     doc.text(lines, marginX + 4, y);
-    y += lines.length * 5.2 + 2.5;
+    y += lines.length * 4.8 + 2.2;
   });
 
   // =========================================================================
-  // FOOTER DI SELURUH 3 HALAMAN
+  // FOOTER DI SELURUH HALAMAN
   // =========================================================================
   const totalPages = doc.internal.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
@@ -670,7 +678,7 @@ export function generateInvestmentPlanPDF({
     doc.setFontSize(9);
     doc.setTextColor(...SLATE_MUTED);
     doc.text(
-      "tracves v0.2.1 — Simulasi edukatif perencanaan investasi pribadi (100% Client-Side).",
+      "tracves v0.3.0 — Simulasi edukatif perencanaan investasi pribadi (100% Client-Side).",
       marginX,
       pageHeight - 8.5
     );
