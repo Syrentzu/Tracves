@@ -14,21 +14,22 @@ import {
   toSafeNumber,
 } from "@/utils/investmentMath";
 
-// Palet Warna Global v0.4.1: Nordic Mist + Steel Slate + Seafoam + Muted Amber (WCAG 2.1 AA)
-const GRAPHITE = [31, 31, 35]; // #1F1F23 (15.7:1)
-const GRAPHITE_BODY = [63, 63, 70]; // #3F3F46 (10.0:1)
-const ZINC_MUTED = [82, 82, 91]; // #52525B (7.4:1)
-const ZINC_BORDER = [228, 228, 231]; // #E4E4E7
-const CLOUD_BG = [249, 250, 251]; // #F9FAFB
-const PURE_WHITE = [255, 255, 255]; // #FFFFFF
-const STEEL = [51, 92, 103]; // #335C67 (7.0:1)
-const SEAFOAM = [37, 122, 97]; // #257A61 (5.0:1)
-const SEAFOAM_DARK = [31, 94, 75]; // #1F5E4B (7.3:1)
-const MINT_FROST = [240, 253, 249]; // #F0FDF9
-const MINT_BORDER = [167, 243, 208]; // #A7F3D0
-const AMBER_STRESS = [146, 64, 14]; // #92400E (6.8:1)
-const AMBER_BG = [255, 251, 235]; // #FFFBEB
-const AMBER_BORDER = [253, 230, 138]; // #FDE68A
+// Palet Warna Global v0.5.2: Soft Alabaster + Deep Forest Emerald + Warm Amber (WCAG 2.1 AA)
+const GRAPHITE = [24, 24, 27]; // #18181B Deep Obsidian
+const GRAPHITE_BODY = [63, 63, 70]; // #3F3F46 Obsidian Body
+const ZINC_MUTED = [82, 82, 91]; // #52525B Stone Muted
+const ZINC_BORDER = [231, 229, 228]; // #E7E5E4 Stone-200 Border
+const CLOUD_BG = [246, 247, 245]; // #F6F7F5 Soft Alabaster Gray
+const PURE_WHITE = [255, 255, 255]; // #FFFFFF Pure White
+const STEEL = [27, 67, 50]; // #1B4332 Deep Forest Emerald
+const SEAFOAM = [5, 150, 105]; // #059669 Emerald Accent
+const SEAFOAM_DARK = [27, 67, 50]; // #1B4332 Deep Forest Emerald
+const MINT_FROST = [236, 253, 245]; // #ECFDF5 Light Emerald Tint
+const MINT_BORDER = [167, 243, 208]; // #A7F3D0 Emerald-200 Border
+const AMBER_STRESS = [180, 83, 9]; // #B45309 Warm Amber
+const AMBER_DOT = [217, 119, 6]; // #D97706 Warm Amber Accent Dot/Bar
+const AMBER_BG = [255, 251, 235]; // #FFFBEB Amber-50
+const AMBER_BORDER = [253, 230, 138]; // #FDE68A Amber-200
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
 
@@ -44,7 +45,7 @@ function slugifyFileName(text) {
 
 /**
  * Menghasilkan dan mengunduh dokumen PDF Laporan Rencana Investasi komprehensif (5 Halaman Presisi)
- * 100% di sisi browser (client-side) dengan palet Nordic Mist + Steel Slate + Seafoam + Anti-Overflow.
+ * 100% di sisi browser (client-side) dengan palet Soft Alabaster + Deep Forest Emerald + Warm Amber + Anti-Overflow.
  */
 export async function generateInvestmentPlanPDF({
   goalData,
@@ -114,20 +115,20 @@ export async function generateInvestmentPlanPDF({
     doc.text("ves", logoX + tracWidth, logoY);
     const vesWidth = doc.getTextWidth("ves");
 
-    doc.setFillColor(...SEAFOAM);
+    doc.setFillColor(...AMBER_DOT);
     doc.circle(logoX + tracWidth + vesWidth + 1.8, logoY - 1, 1.0, "F");
 
     doc.setFillColor(...GRAPHITE);
     doc.rect(logoX, logoY + 2.6, 8, 1.0, "F");
     doc.setFillColor(...STEEL);
     doc.rect(logoX + 9.2, logoY + 2.6, 8, 1.0, "F");
-    doc.setFillColor(...SEAFOAM);
+    doc.setFillColor(...AMBER_DOT);
     doc.rect(logoX + 18.4, logoY + 2.6, 5, 1.0, "F");
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.2);
     doc.setTextColor(...ZINC_MUTED);
-    doc.text("v0.5.1 · Client-Side Planner", logoX, topY + 20.5);
+    doc.text("v0.5.2 · Client-Side Planner", logoX, topY + 20.5);
 
     const rightMaxW = 102;
     doc.setFont("helvetica", "bold");
@@ -436,7 +437,7 @@ export async function generateInvestmentPlanPDF({
   const barY = y + 9;
   const barTotalW = contentWidth - 10;
   let segX = barX;
-  const segPalette = [STEEL, SEAFOAM, ZINC_MUTED, GRAPHITE];
+  const segPalette = [STEEL, SEAFOAM, AMBER_DOT, GRAPHITE];
   allocList.forEach((alloc, idx) => {
     const segW = (barTotalW * alloc.percentage) / 100;
     const col = segPalette[idx % segPalette.length];
@@ -1026,9 +1027,9 @@ export async function generateInvestmentPlanPDF({
     y += needed;
   });
 
-  // Kotak Disclaimer & Kredit Resmi v0.5.1 di bagian bawah Halaman 5
+  // Kotak Disclaimer & Kredit Resmi v0.5.2 di bagian bawah Halaman 5
   const creditText =
-    "Catatan & Kredit: Proyek tracves (v0.5.1) ini dibuat hanya untuk iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial dan belum diseriusin. Seluruh perhitungan bersifat simulasi edukatif.";
+    "Catatan & Kredit: Proyek tracves (v0.5.2) ini dibuat hanya untuk iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial dan belum diseriusin. Seluruh perhitungan bersifat simulasi edukatif.";
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.6);
   const creditLines = doc.splitTextToSize(creditText, contentWidth - 10);
@@ -1042,7 +1043,7 @@ export async function generateInvestmentPlanPDF({
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.8);
   doc.setTextColor(...STEEL);
-  doc.text("Disclaimer & Kredit Aplikasi (tracves v0.5.1)", marginX + 5, creditY + 5.2);
+  doc.text("Disclaimer & Kredit Aplikasi (tracves v0.5.2)", marginX + 5, creditY + 5.2);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
@@ -1063,7 +1064,7 @@ export async function generateInvestmentPlanPDF({
     doc.setFontSize(8.8);
     doc.setTextColor(...ZINC_MUTED);
     doc.text(
-      "tracves v0.5.1 — Simulasi edukatif perencanaan investasi pribadi (100% Client-Side).",
+      "tracves v0.5.2 — Simulasi edukatif perencanaan investasi pribadi (100% Client-Side).",
       marginX,
       pageHeight - 8.5
     );

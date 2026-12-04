@@ -32,30 +32,30 @@ export default function ToastNotification() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-5 right-4 left-4 sm:left-auto sm:w-full sm:max-w-md z-50"
+      className="fixed bottom-3 right-3 left-3 sm:bottom-5 sm:right-4 sm:left-auto sm:w-full sm:max-w-md z-50"
     >
-      <div className="rounded-2xl border border-[#257A61] bg-[#1F1F23] p-4 sm:p-5 text-white shadow-xl">
+      <div className="rounded-2xl border border-[#1B4332] bg-[#18181B] p-4 sm:p-5 text-white shadow-xl">
         <div className="flex items-start gap-3">
-          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#257A61] text-white">
+          <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#1B4332] text-[#A7F3D0]">
             <CheckCircle2 className="h-5 w-5" />
           </span>
 
           <div className="flex-1 min-w-0 space-y-2">
             <div className="flex items-start justify-between gap-2">
-              <p className="text-base font-extrabold text-[#CCFBF1]">
+              <p className="text-[15px] sm:text-base font-extrabold text-[#A7F3D0] break-words">
                 {activeToast.title}
               </p>
               <button
                 type="button"
                 onClick={dismissToast}
                 aria-label="Tutup notifikasi"
-                className="rounded-lg p-1 text-zinc-200 transition hover:bg-zinc-700 hover:text-white cursor-pointer"
+                className="min-h-[44px] min-w-[44px] -mt-2 -mr-2 inline-flex items-center justify-center rounded-lg text-zinc-200 transition hover:bg-zinc-800 hover:text-white cursor-pointer shrink-0"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="text-base leading-relaxed text-zinc-100">
+            <p className="text-[15px] sm:text-base leading-relaxed text-zinc-100 break-words">
               {activeToast.message}
             </p>
 
@@ -64,7 +64,7 @@ export default function ToastNotification() {
                 <Link
                   href={activeToast.nextStepPath}
                   onClick={dismissToast}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#335C67] px-4 py-2.5 text-base font-bold text-white transition hover:bg-[#257A61]"
+                  className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-4 py-2.5 text-[15px] sm:text-base font-bold text-white transition hover:bg-[#143326]"
                 >
                   <span>{activeToast.ctaLabel}</span>
                   <ArrowRight className="h-4 w-4 shrink-0" />
@@ -73,7 +73,7 @@ export default function ToastNotification() {
                 <button
                   type="button"
                   onClick={handleScrollToPdf}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[#335C67] px-4 py-2.5 text-base font-bold text-white transition hover:bg-[#257A61] cursor-pointer"
+                  className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-4 py-2.5 text-[15px] sm:text-base font-bold text-white transition hover:bg-[#143326] cursor-pointer"
                 >
                   <FileDown className="h-4 w-4 shrink-0" />
                   <span>{activeToast.ctaLabel}</span>

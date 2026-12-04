@@ -332,38 +332,38 @@ export default function EducationPage() {
   const showFaq = sectionFilter === "semua" || sectionFilter === "faq";
 
   return (
-    <div className="space-y-8">
+    <div className="w-full max-w-full space-y-6 sm:space-y-8">
       {/* Hero Banner Edukasi */}
-      <section className="rounded-3xl border border-[#274750] bg-[#335C67] p-6 sm:p-8 text-white shadow-sm">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-3 max-w-3xl">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#A7F3D0]/40 bg-[#43AA8B]/25 px-4 py-1.5 text-base font-semibold text-[#F0FDF9]">
-              <BookOpen className="h-4 w-4 text-[#CCFBF1]" />
-              Pusat Edukasi Investasi tracves
+      <section className="rounded-3xl border border-[#143326] bg-[#1B4332] p-4 sm:p-8 text-white shadow-sm">
+        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-3 max-w-3xl min-w-0">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#A7F3D0]/40 bg-white/10 px-3.5 py-1.5 text-[14px] sm:text-base font-semibold text-[#ECFDF5]">
+              <BookOpen className="h-4 w-4 shrink-0 text-[#A7F3D0]" />
+              <span>Pusat Edukasi Investasi tracves</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white break-words">
               Pahami Dasar Investasi &amp; Karakter Tiap Instrumen di Indonesia
             </h1>
-            <p className="text-base sm:text-lg leading-relaxed text-zinc-100">
+            <p className="text-[15px] sm:text-base leading-relaxed text-zinc-100 break-words">
               Pelajari bagaimana inflasi memengaruhi daya beli, cara kerja efek
               bunga majemuk, hingga perbandingan pajak, risiko, dan pencairan
               dari 9 instrumen investasi resmi sebelum menyusun rencana Anda.
             </p>
           </div>
 
-          <div className="shrink-0">
+          <div className="shrink-0 w-full sm:w-auto">
             <Link
               href="/kalkulator"
-              className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-white px-6 py-4 text-base font-bold text-[#335C67] shadow-sm transition hover:bg-[#F0FDF9] focus:outline-none focus:ring-2 focus:ring-[#A7F3D0]"
+              className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-white px-5 sm:px-6 py-3.5 text-[15px] sm:text-base font-bold text-[#1B4332] shadow-sm transition hover:bg-[#ECFDF5] focus:outline-none focus:ring-2 focus:ring-[#A7F3D0]"
             >
-              Buka Kalkulator Rencana
-              <ArrowRight className="h-5 w-5" />
+              <span>Buka Kalkulator Rencana</span>
+              <ArrowRight className="h-5 w-5 shrink-0" />
             </Link>
           </div>
         </div>
 
         {/* Filter Kategori Materi */}
-        <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-white/20 pt-5">
+        <div className="mt-5 sm:mt-6 flex flex-wrap items-center gap-2.5 border-t border-white/20 pt-4 sm:pt-5">
           {[
             { id: "semua", label: "Semua Materi (Konsep, Instrumen & FAQ)" },
             { id: "konsep", label: "Konsep Dasar Investasi (5 Topik)" },
@@ -376,9 +376,9 @@ export default function EducationPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setSectionFilter(tab.id)}
-                className={`rounded-xl px-4 py-2.5 text-base font-bold transition cursor-pointer ${
+                className={`min-h-[44px] w-full sm:w-auto rounded-xl px-4 py-2.5 text-[14px] sm:text-base font-bold text-left sm:text-center transition cursor-pointer ${
                   active
-                    ? "bg-white text-[#1F1F23] shadow-xs"
+                    ? "bg-white text-[#18181B] shadow-xs"
                     : "border border-white/25 bg-white/10 text-white hover:bg-white/20"
                 }`}
               >
@@ -394,62 +394,62 @@ export default function EducationPage() {
         <section className="space-y-5">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#CCFBF1] bg-[#F0FDF9] px-3.5 py-1 text-base font-bold text-[#1F5E4B]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-1 text-[14px] sm:text-base font-bold text-[#1B4332]">
                 Bagian 1 · Fondasi Keuangan
               </span>
-              <h2 className="mt-2.5 text-2xl font-extrabold text-[#1F1F23] sm:text-3xl">
+              <h2 className="mt-2.5 text-2xl font-extrabold text-[#18181B] sm:text-3xl break-words">
                 5 Konsep Dasar Investasi yang Wajib Dipahami
               </h2>
             </div>
-            <p className="text-base text-zinc-700">
+            <p className="text-[15px] sm:text-base text-zinc-600 break-words">
               Pilar utama sebelum memilih produk investasi apa pun
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             {FUNDAMENTAL_CONCEPTS.map((concept, index) => {
               const Icon = concept.icon;
               return (
                 <article
                   key={concept.id}
-                  className={`flex flex-col justify-between rounded-2xl border border-zinc-200 bg-white p-6 shadow-xs transition hover:border-zinc-300 ${
+                  className={`flex flex-col justify-between rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-6 shadow-xs transition hover:border-stone-300 min-w-0 ${
                     index === FUNDAMENTAL_CONCEPTS.length - 1
                       ? "md:col-span-2"
                       : ""
                   }`}
                 >
                   <div className="space-y-4">
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#F0FDF9] text-[#335C67] border border-[#CCFBF1]">
+                    <div className="flex flex-wrap items-start justify-between gap-2.5">
+                      <div className="flex items-start gap-3 min-w-0">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#ECFDF5] text-[#1B4332] border border-[#A7F3D0]">
                           <Icon className="h-5 w-5" />
                         </span>
-                        <div>
-                          <h3 className="text-xl font-extrabold text-[#1F1F23]">
+                        <div className="min-w-0">
+                          <h3 className="text-lg sm:text-xl font-extrabold text-[#18181B] break-words">
                             {index + 1}. {concept.title}
                           </h3>
-                          <p className="text-base font-medium text-zinc-700">
+                          <p className="text-[15px] sm:text-base font-medium text-zinc-600 break-words">
                             {concept.subtitle}
                           </p>
                         </div>
                       </div>
-                      <span className="rounded-full border border-zinc-200 bg-gray-50 px-3.5 py-1 text-base font-bold text-zinc-700">
+                      <span className="rounded-full border border-stone-200/80 bg-[#F6F7F5] px-3 py-1 text-[13px] sm:text-base font-bold text-zinc-700 break-words">
                         {concept.highlight}
                       </span>
                     </div>
 
-                    <p className="text-base leading-relaxed text-zinc-700">
+                    <p className="text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
                       {concept.summary}
                     </p>
 
-                    <div className="rounded-xl border border-zinc-200 bg-gray-50 p-4 text-base leading-relaxed text-zinc-700">
+                    <div className="rounded-xl border border-stone-200/80 bg-[#F6F7F5] p-3.5 sm:p-4 text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
                       {concept.example}
                     </div>
                   </div>
 
-                  <div className="mt-4 flex items-start gap-2.5 border-t border-zinc-200 pt-4 text-base font-semibold text-[#1F5E4B]">
-                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#257A61]" />
-                    <span>{concept.keyTakeaway}</span>
+                  <div className="mt-4 flex items-start gap-2.5 border-t border-stone-200/80 pt-4 text-[15px] sm:text-base font-semibold text-[#1B4332]">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-[#1B4332]" />
+                    <span className="break-words">{concept.keyTakeaway}</span>
                   </div>
                 </article>
               );
@@ -461,15 +461,15 @@ export default function EducationPage() {
       {/* Bagian 2: Penjelasan Lengkap 9 Jenis Instrumen Investasi */}
       {showInstruments && (
         <section className="space-y-5">
-          <div className="flex flex-col gap-3 border-t border-zinc-200 pt-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="flex flex-col gap-3 border-t border-stone-200/80 pt-6 lg:flex-row lg:items-end lg:justify-between">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#CCFBF1] bg-[#F0FDF9] px-3.5 py-1 text-base font-bold text-[#1F5E4B]">
+              <span className="inline-flex items-center gap-2 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-1 text-[14px] sm:text-base font-bold text-[#1B4332]">
                 Bagian 2 · Ensiklopedia Produk Investasi
               </span>
-              <h2 className="mt-2.5 text-2xl font-extrabold text-[#1F1F23] sm:text-3xl">
+              <h2 className="mt-2.5 text-2xl font-extrabold text-[#18181B] sm:text-3xl break-words">
                 Panduan Lengkap 9 Jenis Instrumen Investasi
               </h2>
-              <p className="mt-1 text-base text-zinc-700">
+              <p className="mt-1 text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
                 Klik salah satu instrumen atau filter berdasarkan profil risiko
                 untuk membaca pengertian, cara kerja keuntungan, risiko, dan
                 ketentuan pajaknya.
@@ -478,8 +478,8 @@ export default function EducationPage() {
           </div>
 
           {/* Filter Profil Risiko & Kotak Pencarian */}
-          <div className="flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-4 sm:p-5 shadow-xs lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-col gap-3 rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-5 shadow-xs lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex flex-wrap items-center gap-2.5">
               {RISK_FILTER_TABS.map((tab) => {
                 const isActive = riskFilter === tab.id;
                 return (
@@ -487,10 +487,10 @@ export default function EducationPage() {
                     key={tab.id}
                     type="button"
                     onClick={() => setRiskFilter(tab.id)}
-                    className={`rounded-xl border px-4 py-2 text-base font-bold transition cursor-pointer ${
+                    className={`min-h-[44px] rounded-xl border px-3.5 sm:px-4 py-2 text-[14px] sm:text-base font-bold transition cursor-pointer ${
                       isActive
-                        ? "border-[#335C67] bg-[#335C67] text-white"
-                        : "border-zinc-200 bg-gray-50 text-zinc-700 hover:bg-zinc-100"
+                        ? "border-[#1B4332] bg-[#1B4332] text-white"
+                        : "border-stone-200/80 bg-[#F6F7F5] text-zinc-700 hover:bg-stone-200/60"
                     }`}
                   >
                     {tab.label}
@@ -507,25 +507,25 @@ export default function EducationPage() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari instrumen (misal: SBN, Emas)..."
                 aria-label="Cari instrumen investasi"
-                className="w-full rounded-xl border border-zinc-300 bg-gray-50 py-2.5 pl-11 pr-4 text-base font-medium text-[#1F1F23] placeholder:text-zinc-600 focus:border-[#335C67] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#335C67]/20"
+                className="min-h-[44px] w-full rounded-xl border border-stone-300 bg-[#F6F7F5] py-2.5 pl-11 pr-4 text-[15px] sm:text-base font-medium text-[#18181B] placeholder:text-zinc-600 focus:border-[#1B4332] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#1B4332]/20"
               />
             </div>
           </div>
 
           {filteredInstruments.length === 0 ? (
-            <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center shadow-xs">
-              <p className="text-lg font-bold text-[#1F1F23]">
+            <div className="rounded-2xl border border-stone-200/80 bg-white p-6 sm:p-8 text-center shadow-xs">
+              <p className="text-lg font-bold text-[#18181B]">
                 Instrumen tidak ditemukan
               </p>
-              <p className="mt-1 text-base text-zinc-700">
+              <p className="mt-1 text-[15px] sm:text-base text-zinc-700">
                 Coba ubah kata kunci pencarian atau pilih filter &ldquo;Semua
                 Profil&rdquo;.
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
               {/* Daftar Pilihan Instrumen (Kiri 5/12) */}
-              <div className="lg:col-span-5 space-y-3">
+              <div className="lg:col-span-5 space-y-2.5 sm:space-y-3 min-w-0">
                 {filteredInstruments.map((item) => {
                   const Icon = item.icon;
                   const isSelected = activeInstrument.id === item.id;
@@ -534,38 +534,38 @@ export default function EducationPage() {
                       key={item.id}
                       type="button"
                       onClick={() => setSelectedInstrumentId(item.id)}
-                      className={`w-full flex items-start justify-between gap-3 rounded-2xl border p-4 sm:p-5 text-left transition cursor-pointer ${
+                      className={`min-h-[56px] w-full flex items-start justify-between gap-3 rounded-2xl border p-4 sm:p-5 text-left transition cursor-pointer ${
                         isSelected
-                          ? "border-[#257A61] bg-[#F0FDF9] ring-2 ring-[#A7F3D0] shadow-xs"
-                          : "border-zinc-200 bg-white hover:border-zinc-300 hover:bg-gray-50"
+                          ? "border-[#1B4332] bg-[#ECFDF5] ring-2 ring-[#A7F3D0] shadow-xs"
+                          : "border-stone-200/80 bg-white hover:border-stone-300 hover:bg-[#F6F7F5]"
                       }`}
                     >
-                      <div className="flex items-start gap-3.5">
+                      <div className="flex items-start gap-3 min-w-0">
                         <span
                           className={`mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border ${
                             isSelected
-                              ? "border-[#335C67] bg-[#335C67] text-white"
-                              : "border-zinc-200 bg-gray-50 text-zinc-700"
+                              ? "border-[#1B4332] bg-[#1B4332] text-white"
+                              : "border-stone-200/80 bg-[#F6F7F5] text-zinc-700"
                           }`}
                         >
                           <Icon className="h-5 w-5" />
                         </span>
-                        <div>
-                          <div className="text-lg font-extrabold text-[#1F1F23]">
+                        <div className="min-w-0">
+                          <div className="text-base sm:text-lg font-extrabold text-[#18181B] break-words">
                             {item.name}
                           </div>
-                          <div className="mt-1 flex flex-wrap items-center gap-2 text-base">
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-[14px] sm:text-base">
                             <span className="font-semibold text-zinc-700">
                               {item.shortTag}
                             </span>
-                            <span className="text-zinc-600">·</span>
+                            <span className="text-zinc-500">·</span>
                             <span
                               className={`font-bold ${
                                 item.riskProfile === "Agresif"
-                                  ? "text-[#92400E]"
+                                  ? "text-[#B45309]"
                                   : item.riskProfile === "Moderat"
-                                  ? "text-[#335C67]"
-                                  : "text-[#1F5E4B]"
+                                  ? "text-[#1B4332]"
+                                  : "text-[#1B4332]"
                               }`}
                             >
                               Profil {item.riskProfile}
@@ -575,7 +575,7 @@ export default function EducationPage() {
                       </div>
                       <ArrowRight
                         className={`mt-2 h-5 w-5 shrink-0 transition ${
-                          isSelected ? "text-[#335C67]" : "text-zinc-600"
+                          isSelected ? "text-[#1B4332]" : "text-zinc-600"
                         }`}
                       />
                     </button>
@@ -584,82 +584,82 @@ export default function EducationPage() {
               </div>
 
               {/* Detail Lengkap Instrumen Terpilih (Kanan 7/12) */}
-              <div className="lg:col-span-7 rounded-2xl border border-zinc-200 bg-white p-6 sm:p-7 shadow-xs space-y-6">
-                <div className="border-b border-zinc-200 pb-5">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="rounded-full border border-[#A7F3D0] bg-[#F0FDF9] px-3.5 py-1 text-base font-bold text-[#1F5E4B]">
+              <div className="lg:col-span-7 rounded-2xl border border-stone-200/80 bg-white p-4 sm:p-7 shadow-xs space-y-5 sm:space-y-6 min-w-0">
+                <div className="border-b border-stone-200/80 pb-4 sm:pb-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-1 text-[14px] sm:text-base font-bold text-[#1B4332]">
                       Profil {activeInstrument.riskProfile}
                     </span>
-                    <span className="rounded-full border border-zinc-200 bg-gray-50 px-3.5 py-1 text-base font-bold text-zinc-700">
+                    <span className="rounded-full border border-stone-200/80 bg-[#F6F7F5] px-3.5 py-1 text-[14px] sm:text-base font-bold text-zinc-700">
                       Risiko: {activeInstrument.riskLevel}
                     </span>
                   </div>
-                  <h3 className="mt-3 text-2xl font-extrabold text-[#1F1F23]">
+                  <h3 className="mt-3 text-xl sm:text-2xl font-extrabold text-[#18181B] break-words">
                     {activeInstrument.name}
                   </h3>
-                  <p className="mt-1 text-base font-semibold text-zinc-700">
+                  <p className="mt-1 text-[15px] sm:text-base font-semibold text-zinc-700 break-words">
                     Estimasi Return: {activeInstrument.estimatedReturn}
                   </p>
                 </div>
 
                 {/* Ringkasan Cepat 3 Metrik */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                  <div className="rounded-xl border border-zinc-200 bg-gray-50 p-4">
-                    <div className="flex items-center gap-1.5 text-base font-bold text-zinc-700">
-                      <Wallet className="h-4 w-4 text-[#335C67]" />
-                      Minimal Modal
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="rounded-xl border border-stone-200/80 bg-[#F6F7F5] p-3.5 sm:p-4 min-w-0">
+                    <div className="flex items-center gap-1.5 text-[14px] sm:text-base font-bold text-zinc-700">
+                      <Wallet className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                      <span>Minimal Modal</span>
                     </div>
-                    <div className="mt-1 text-base font-extrabold text-[#1F1F23]">
+                    <div className="mt-1 text-[15px] sm:text-base font-extrabold text-[#18181B] break-words">
                       {activeInstrument.minCapital}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-zinc-200 bg-gray-50 p-4">
-                    <div className="flex items-center gap-1.5 text-base font-bold text-zinc-700">
-                      <Clock className="h-4 w-4 text-[#335C67]" />
-                      Pencairan
+                  <div className="rounded-xl border border-stone-200/80 bg-[#F6F7F5] p-3.5 sm:p-4 min-w-0">
+                    <div className="flex items-center gap-1.5 text-[14px] sm:text-base font-bold text-zinc-700">
+                      <Clock className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                      <span>Pencairan</span>
                     </div>
-                    <div className="mt-1 text-base font-extrabold text-[#1F1F23]">
+                    <div className="mt-1 text-[15px] sm:text-base font-extrabold text-[#18181B] break-words">
                       {activeInstrument.liquidity}
                     </div>
                   </div>
-                  <div className="rounded-xl border border-zinc-200 bg-gray-50 p-4">
-                    <div className="flex items-center gap-1.5 text-base font-bold text-zinc-700">
-                      <Building2 className="h-4 w-4 text-[#335C67]" />
-                      Platform Resmi
+                  <div className="rounded-xl border border-stone-200/80 bg-[#F6F7F5] p-3.5 sm:p-4 min-w-0">
+                    <div className="flex items-center gap-1.5 text-[14px] sm:text-base font-bold text-zinc-700">
+                      <Building2 className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                      <span>Platform Resmi</span>
                     </div>
-                    <div className="mt-1 text-base font-bold text-[#1F1F23]">
+                    <div className="mt-1 text-[15px] sm:text-base font-bold text-[#18181B] break-words">
                       {activeInstrument.platforms}
                     </div>
                   </div>
                 </div>
 
                 {/* 5 Poin Penjelasan Wajib */}
-                <div className="space-y-4">
-                  <div className="rounded-xl border border-zinc-200 bg-gray-50 p-4 sm:p-5">
-                    <h4 className="text-lg font-extrabold text-[#1F1F23]">
+                <div className="space-y-3.5 sm:space-y-4">
+                  <div className="rounded-xl border border-stone-200/80 bg-[#F6F7F5] p-4 sm:p-5">
+                    <h4 className="text-lg font-extrabold text-[#18181B]">
                       1. Pengertian
                     </h4>
-                    <p className="mt-1.5 text-base leading-relaxed text-zinc-700">
+                    <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
                       {activeInstrument.definition}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-zinc-200 bg-gray-50 p-4 sm:p-5">
-                    <h4 className="text-lg font-extrabold text-[#1F1F23]">
+                  <div className="rounded-xl border border-stone-200/80 bg-[#F6F7F5] p-4 sm:p-5">
+                    <h4 className="text-lg font-extrabold text-[#18181B]">
                       2. Cara Kerja Keuntungan
                     </h4>
-                    <p className="mt-1.5 text-base leading-relaxed text-zinc-700">
+                    <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
                       {activeInstrument.profitMechanism}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-zinc-200 bg-gray-50 p-4 sm:p-5">
-                    <h4 className="text-lg font-extrabold text-[#1F1F23]">
+                  <div className="rounded-xl border border-stone-200/80 bg-[#F6F7F5] p-4 sm:p-5">
+                    <h4 className="text-lg font-extrabold text-[#18181B]">
                       3. Tingkat Risiko &amp; Hal yang Perlu Diperhatikan
                     </h4>
-                    <p className="mt-1.5 text-base leading-relaxed text-zinc-700">
+                    <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
                       Tingkat Risiko:{" "}
-                      <strong className="text-[#1F1F23]">
+                      <strong className="text-[#18181B]">
                         {activeInstrument.riskLevel}
                       </strong>
                       . Selalu sesuaikan instrumen dengan jangka waktu tujuan
@@ -668,20 +668,20 @@ export default function EducationPage() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#CCFBF1] bg-[#F0FDF9] p-4 sm:p-5">
-                    <h4 className="text-lg font-extrabold text-[#1F5E4B]">
+                  <div className="rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 sm:p-5">
+                    <h4 className="text-lg font-extrabold text-[#1B4332]">
                       4. Ketentuan Pajak di Indonesia
                     </h4>
-                    <p className="mt-1.5 text-base leading-relaxed text-[#1F1F23]">
+                    <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-[#18181B] break-words">
                       {activeInstrument.taxRule}
                     </p>
                   </div>
 
-                  <div className="rounded-xl border border-[#335C67] bg-[#335C67] p-4 sm:p-5 text-white">
-                    <h4 className="text-lg font-extrabold text-[#CCFBF1]">
+                  <div className="rounded-xl border border-[#143326] bg-[#1B4332] p-4 sm:p-5 text-white">
+                    <h4 className="text-lg font-extrabold text-[#A7F3D0]">
                       5. Cocok untuk Profil Risiko Apa?
                     </h4>
-                    <p className="mt-1.5 text-base leading-relaxed text-zinc-50">
+                    <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-zinc-50 break-words">
                       {activeInstrument.suitableFor}
                     </p>
                   </div>
@@ -691,15 +691,15 @@ export default function EducationPage() {
           )}
 
           {/* Kotak Panduan Cek Legalitas Resmi OJK */}
-          <div className="rounded-2xl border border-[#A7F3D0] bg-[#F0FDF9] p-5 sm:p-6 flex flex-col sm:flex-row items-start gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#257A61] text-white">
+          <div className="rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 sm:p-6 flex flex-col sm:flex-row items-start gap-3.5 sm:gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#1B4332] text-white">
               <ShieldCheck className="h-6 w-6" />
             </span>
-            <div className="space-y-1.5">
-              <h3 className="text-lg font-extrabold text-[#1F1F23]">
+            <div className="space-y-1.5 min-w-0">
+              <h3 className="text-lg font-extrabold text-[#18181B] break-words">
                 Cara Mengecek Legalitas Platform Investasi Secara Mandiri (OJK)
               </h3>
-              <p className="text-base leading-relaxed text-zinc-700">
+              <p className="text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
                 {OJK_VERIFICATION_NOTE}
               </p>
             </div>

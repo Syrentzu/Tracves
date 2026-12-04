@@ -153,19 +153,19 @@ export default function StepSimulation({
   return (
     <form onSubmit={handleFinalizeSubmit} className="space-y-6" noValidate>
       {/* Header Section */}
-      <div className="flex flex-col gap-3 border-b border-zinc-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#CCFBF1] bg-[#F0FDF9] px-3.5 py-1.5 text-base font-semibold text-[#1F5E4B]">
-            <SlidersHorizontal className="h-4 w-4 text-[#335C67]" />
-            Langkah 3 dari 5 — Simulasi &amp; Parameter Stress Test
+      <div className="flex flex-col gap-3 border-b border-stone-200/80 pb-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-1.5 text-[14px] sm:text-base font-semibold text-[#1B4332]">
+            <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#1B4332]" />
+            <span>Langkah 3 dari 5 — Simulasi &amp; Parameter Stress Test</span>
           </div>
-          <h2 className="mt-3 text-2xl font-extrabold text-[#1F1F23] sm:text-3xl">
+          <h2 className="mt-3 text-2xl font-extrabold text-[#18181B] sm:text-3xl lg:text-4xl break-words">
             Uji Ketahanan Rencana (Normal vs Skenario Pesimis)
           </h2>
-          <p className="mt-1.5 text-base leading-relaxed text-zinc-700">
+          <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
             Atur skenario penurunan imbal hasil dan lonjakan inflasi sebelum
             memilih produk investasi, lalu tekan{" "}
-            <strong className="text-[#1F1F23]">
+            <strong className="text-[#18181B]">
               Finalisasi Parameter Simulasi
             </strong>
             .
@@ -174,65 +174,65 @@ export default function StepSimulation({
 
         <div className="shrink-0">
           {isFinalized ? (
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#A7F3D0] bg-[#F0FDF9] px-4 py-2 text-base font-bold text-[#1F5E4B]">
-              <CheckCircle2 className="h-4 w-4 text-[#257A61]" />
-              Sudah Difinalisasi
+            <span className="min-h-[44px] inline-flex items-center gap-2 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2 text-[14px] sm:text-base font-bold text-[#1B4332]">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4332]" />
+              <span>Sudah Difinalisasi</span>
             </span>
           ) : (
-            <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-base font-bold text-[#92400E]">
-              <AlertTriangle className="h-4 w-4" />
-              Belum Difinalisasi
+            <span className="min-h-[44px] inline-flex items-center gap-2 rounded-full border border-amber-200 bg-[#FFFBEB] px-4 py-2 text-[14px] sm:text-base font-bold text-[#B45309]">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span>Belum Difinalisasi</span>
             </span>
           )}
         </div>
       </div>
 
       {/* Ringkasan Input Terkunci dari Langkah 1 & 2 */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 rounded-2xl border border-zinc-200 bg-gray-50 p-4 sm:p-5">
-        <div>
-          <div className="text-base font-semibold text-zinc-700">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 rounded-2xl border border-stone-200/80 bg-[#F6F7F5] p-4 sm:p-5">
+        <div className="min-w-0">
+          <div className="text-[14px] sm:text-base font-semibold text-zinc-700">
             Tujuan &amp; Jangka Waktu
           </div>
-          <div className="mt-1 text-base font-extrabold text-[#1F1F23]">
+          <div className="mt-1 text-[15px] sm:text-base font-extrabold text-[#18181B] break-words">
             {finalizedGoalData?.goalName || "Tujuan Anda"} ({safeYears} thn)
           </div>
         </div>
-        <div>
-          <div className="text-base font-semibold text-zinc-700">
+        <div className="min-w-0">
+          <div className="text-[14px] sm:text-base font-semibold text-zinc-700">
             Target FV Normal (Inflasi {formatPercent(safeInflation, 1)})
           </div>
-          <div className="mt-1 text-base font-extrabold tabular-nums text-[#335C67]">
+          <div className="mt-1 text-[15px] sm:text-base font-extrabold tabular-nums text-[#1B4332] break-words">
             {formatIDR(normalTargetFV)}
           </div>
         </div>
-        <div>
-          <div className="text-base font-semibold text-zinc-700">
+        <div className="min-w-0">
+          <div className="text-[14px] sm:text-base font-semibold text-zinc-700">
             Profil Risiko (Langkah 2)
           </div>
-          <div className="mt-1 inline-flex items-center gap-1.5 text-base font-extrabold text-[#1F1F23]">
-            <Shield className="h-4 w-4 text-[#257A61]" />
-            {riskSummary.profile.name}
+          <div className="mt-1 inline-flex items-center gap-1.5 text-[15px] sm:text-base font-extrabold text-[#18181B]">
+            <Shield className="h-4 w-4 shrink-0 text-[#1B4332]" />
+            <span>{riskSummary.profile.name}</span>
           </div>
         </div>
-        <div>
-          <div className="text-base font-semibold text-zinc-700">
+        <div className="min-w-0">
+          <div className="text-[14px] sm:text-base font-semibold text-zinc-700">
             Return Acuan Profil
           </div>
-          <div className="mt-1 text-base font-extrabold tabular-nums text-[#1F1F23]">
+          <div className="mt-1 text-[15px] sm:text-base font-extrabold tabular-nums text-[#18181B]">
             {formatPercent(benchmarkNetReturnPct, 1)} bersih / thn
           </div>
         </div>
       </div>
 
       {/* Panel 2 Kolom: Kiri Kontrol Slider Stress Test, Kanan Hasil Simulasi Terkunci */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-stretch">
         {/* Kiri: Kontrol Pengaturan Stress Test (Draft) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-amber-200 bg-amber-50/75 p-5 sm:p-6 space-y-5">
+        <div className="flex flex-col justify-between rounded-2xl border border-amber-200 bg-[#FFFBEB]/85 p-4 sm:p-6 space-y-4 sm:space-y-5 min-w-0">
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white px-3.5 py-1 text-base font-bold text-[#92400E]">
-                <AlertTriangle className="h-4 w-4" />
-                Pengaturan Parameter Uji (Draft)
+            <div className="flex flex-wrap items-center justify-between gap-2.5">
+              <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-white px-3.5 py-1 text-[14px] sm:text-base font-bold text-[#B45309]">
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>Pengaturan Parameter Uji (Draft)</span>
               </span>
               <button
                 type="button"
@@ -242,19 +242,19 @@ export default function StepSimulation({
                     inflationDeltaPct: 1.5,
                   })
                 }
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-3.5 py-2 text-base font-semibold text-[#92400E] transition hover:bg-amber-100/60 cursor-pointer"
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-3.5 py-2 text-[14px] sm:text-base font-semibold text-[#B45309] transition hover:bg-amber-100/60 cursor-pointer"
               >
-                <RotateCcw className="h-4 w-4" />
-                Reset Default
+                <RotateCcw className="h-4 w-4 shrink-0" />
+                <span>Reset Default</span>
               </button>
             </div>
 
             {/* Preset Skenario Cepat */}
             <div className="space-y-2">
-              <div className="text-base font-bold text-[#1F1F23]">
+              <div className="text-[15px] sm:text-base font-bold text-[#18181B]">
                 Pilih Preset Skenario Cepat:
               </div>
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2.5">
                 {STRESS_PRESETS.map((preset) => {
                   const isActive =
                     draftReturnDelta === preset.returnDeltaPct &&
@@ -269,10 +269,10 @@ export default function StepSimulation({
                           inflationDeltaPct: preset.inflationDeltaPct,
                         })
                       }
-                      className={`rounded-xl border px-3.5 py-2 text-base font-semibold transition cursor-pointer ${
+                      className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-[14px] sm:text-base font-semibold transition cursor-pointer ${
                         isActive
-                          ? "border-[#335C67] bg-[#335C67] text-white"
-                          : "border-amber-200 bg-white text-zinc-700 hover:bg-gray-50"
+                          ? "border-[#1B4332] bg-[#1B4332] text-white"
+                          : "border-amber-200 bg-white text-zinc-700 hover:bg-[#F6F7F5]"
                       }`}
                     >
                       {preset.label}
@@ -283,32 +283,34 @@ export default function StepSimulation({
             </div>
 
             {/* Slider 1: Penurunan Return */}
-            <div className="space-y-2.5 rounded-xl border border-amber-200 bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-base">
-                <span className="flex items-center gap-2 font-bold text-[#1F1F23]">
-                  <SlidersHorizontal className="h-4 w-4 text-[#92400E]" />
-                  Penurunan Return Bersih
+            <div className="space-y-2.5 rounded-xl border border-amber-200 bg-white p-3.5 sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[15px] sm:text-base">
+                <span className="flex items-center gap-2 font-bold text-[#18181B]">
+                  <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#B45309]" />
+                  <span>Penurunan Return Bersih</span>
                 </span>
-                <span className="rounded-md border border-amber-200 bg-amber-50 px-3 py-1 font-extrabold tabular-nums text-[#92400E]">
+                <span className="rounded-md border border-amber-200 bg-[#FFFBEB] px-3 py-1 font-extrabold tabular-nums text-[#B45309]">
                   {formatPercent(draftReturnDelta, 1)}
                 </span>
               </div>
-              <input
-                type="range"
-                aria-label="Slider penurunan return bersih"
-                min={-6}
-                max={0}
-                step={0.5}
-                value={draftReturnDelta}
-                onChange={(e) =>
-                  onDraftChange({
-                    ...draftStressConfig,
-                    returnDeltaPct: Number(e.target.value),
-                  })
-                }
-                className="h-2.5 w-full cursor-pointer accent-[#92400E]"
-              />
-              <div className="flex justify-between text-base text-zinc-700">
+              <div className="min-h-[44px] flex items-center">
+                <input
+                  type="range"
+                  aria-label="Slider penurunan return bersih"
+                  min={-6}
+                  max={0}
+                  step={0.5}
+                  value={draftReturnDelta}
+                  onChange={(e) =>
+                    onDraftChange({
+                      ...draftStressConfig,
+                      returnDeltaPct: Number(e.target.value),
+                    })
+                  }
+                  className="h-2.5 w-full cursor-pointer accent-[#B45309]"
+                />
+              </div>
+              <div className="flex justify-between text-[13px] sm:text-base text-zinc-700">
                 <span>-6,0% (Pesimis)</span>
                 <span>-2,0%</span>
                 <span>0% (Normal)</span>
@@ -316,32 +318,34 @@ export default function StepSimulation({
             </div>
 
             {/* Slider 2: Kenaikan Inflasi */}
-            <div className="space-y-2.5 rounded-xl border border-amber-200 bg-white p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-base">
-                <span className="flex items-center gap-2 font-bold text-[#1F1F23]">
-                  <TrendingUp className="h-4 w-4 text-[#335C67]" />
-                  Kenaikan Inflasi Tahunan
+            <div className="space-y-2.5 rounded-xl border border-amber-200 bg-white p-3.5 sm:p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[15px] sm:text-base">
+                <span className="flex items-center gap-2 font-bold text-[#18181B]">
+                  <TrendingUp className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                  <span>Kenaikan Inflasi Tahunan</span>
                 </span>
-                <span className="rounded-md border border-[#CCFBF1] bg-[#F0FDF9] px-3 py-1 font-extrabold tabular-nums text-[#1F5E4B]">
+                <span className="rounded-md border border-[#A7F3D0] bg-[#ECFDF5] px-3 py-1 font-extrabold tabular-nums text-[#1B4332]">
                   +{formatPercent(draftInflationDelta, 1)}
                 </span>
               </div>
-              <input
-                type="range"
-                aria-label="Slider kenaikan inflasi tahunan"
-                min={0}
-                max={5}
-                step={0.5}
-                value={draftInflationDelta}
-                onChange={(e) =>
-                  onDraftChange({
-                    ...draftStressConfig,
-                    inflationDeltaPct: Number(e.target.value),
-                  })
-                }
-                className="h-2.5 w-full cursor-pointer accent-[#335C67]"
-              />
-              <div className="flex justify-between text-base text-zinc-700">
+              <div className="min-h-[44px] flex items-center">
+                <input
+                  type="range"
+                  aria-label="Slider kenaikan inflasi tahunan"
+                  min={0}
+                  max={5}
+                  step={0.5}
+                  value={draftInflationDelta}
+                  onChange={(e) =>
+                    onDraftChange({
+                      ...draftStressConfig,
+                      inflationDeltaPct: Number(e.target.value),
+                    })
+                  }
+                  className="h-2.5 w-full cursor-pointer accent-[#1B4332]"
+                />
+              </div>
+              <div className="flex justify-between text-[13px] sm:text-base text-zinc-700">
                 <span>+0% (Normal)</span>
                 <span>+1,5%</span>
                 <span>+5,0% (Tinggi)</span>
@@ -349,14 +353,14 @@ export default function StepSimulation({
             </div>
 
             {/* Ringkasan Asumsi Draft */}
-            <div className="rounded-xl border border-amber-200 bg-white p-4 text-base">
-              <div className="font-bold text-[#1F1F23]">
+            <div className="rounded-xl border border-amber-200 bg-white p-3.5 sm:p-4 text-[15px] sm:text-base">
+              <div className="font-bold text-[#18181B]">
                 Pratinjau Parameter Asumsi (Draft):
               </div>
-              <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-base text-zinc-700">
+              <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[15px] sm:text-base text-zinc-700">
                 <div>
                   Return Stres:{" "}
-                  <strong className="tabular-nums text-[#92400E]">
+                  <strong className="tabular-nums text-[#B45309]">
                     {formatPercent(
                       Math.max(-20, benchmarkNetReturnPct + draftReturnDelta),
                       1
@@ -366,7 +370,7 @@ export default function StepSimulation({
                 </div>
                 <div>
                   Inflasi Stres:{" "}
-                  <strong className="tabular-nums text-[#335C67]">
+                  <strong className="tabular-nums text-[#1B4332]">
                     {formatPercent(safeInflation + draftInflationDelta, 1)}/thn
                   </strong>
                 </div>
@@ -377,60 +381,60 @@ export default function StepSimulation({
 
         {/* Kanan: Hasil Resmi Simulasi Normal vs Stress Test (Setelah Finalisasi) */}
         {isFinalized && finalizedStressConfig ? (
-          <div className="flex flex-col justify-between rounded-2xl border border-[#A7F3D0] bg-[#F0FDF9] p-5 sm:p-6 text-[#1F1F23] space-y-5 shadow-xs">
+          <div className="flex flex-col justify-between rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] p-4 sm:p-6 text-[#18181B] space-y-5 shadow-xs min-w-0">
             <div className="space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2 text-base font-bold uppercase tracking-wider text-[#1F5E4B]">
-                  <CheckCircle2 className="h-4 w-4 text-[#257A61]" />
-                  Simulasi Terkunci (Acuan {riskSummary.profile.name})
+                <div className="inline-flex items-center gap-2 text-[14px] sm:text-base font-bold uppercase tracking-wider text-[#1B4332]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                  <span>Simulasi Terkunci (Acuan {riskSummary.profile.name})</span>
                 </div>
-                <span className="rounded-full border border-[#CCFBF1] bg-white px-3 py-1 text-base font-bold tabular-nums text-[#335C67]">
+                <span className="rounded-full border border-[#A7F3D0] bg-white px-3 py-1 text-[13px] sm:text-base font-bold tabular-nums text-[#1B4332]">
                   {formatPercent(officialStressResult.stressedNetReturnPct, 1)}{" "}
                   · Inflasi{" "}
                   {formatPercent(officialStressResult.stressedInflationPct, 1)}
                 </span>
               </div>
 
-              <div className="rounded-xl border border-zinc-200 bg-white p-4 space-y-3 text-base">
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-200 pb-2.5">
+              <div className="rounded-xl border border-stone-200/80 bg-white p-3.5 sm:p-4 space-y-3 text-[15px] sm:text-base">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-stone-200/80 pb-2.5">
                   <span className="text-zinc-700">Target Normal (FV)</span>
-                  <span className="font-bold tabular-nums text-[#1F1F23]">
+                  <span className="font-bold tabular-nums text-[#18181B] break-words">
                     {formatIDR(normalTargetFV)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-200 pb-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-stone-200/80 pb-2.5">
                   <span className="text-zinc-700">Target Stress Test</span>
-                  <span className="text-lg font-extrabold tabular-nums text-[#92400E]">
+                  <span className="text-base sm:text-lg font-extrabold tabular-nums text-[#B45309] break-words">
                     {formatIDR(officialStressResult.stressedTargetFV)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-200 pb-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-stone-200/80 pb-2.5">
                   <span className="text-zinc-700">
                     Setoran Acuan Normal / Bln
                   </span>
-                  <span className="font-bold tabular-nums text-[#1F1F23]">
+                  <span className="font-bold tabular-nums text-[#18181B] break-words">
                     {formatIDR(benchmarkPlan.monthlyContribution)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2 border-b border-zinc-200 pb-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-stone-200/80 pb-2.5">
                   <span className="flex items-center gap-1.5 text-zinc-700">
-                    <Clock className="h-4 w-4 text-[#335C67]" />
-                    Waktu Tercapai Saat Stres
+                    <Clock className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                    <span>Waktu Tercapai Saat Stres</span>
                   </span>
-                  <span className="font-extrabold text-[#1F1F23]">
+                  <span className="font-extrabold text-[#18181B]">
                     {officialStressResult.isUnreachableWithinCap
                       ? "> 100 tahun"
                       : formatDurationMonths(officialStressResult.reachedMonths)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-1.5">
                   <span className="text-zinc-700">Dampak Keterlambatan</span>
                   <span
                     className={`font-bold ${
                       officialStressResult.isUnreachableWithinCap ||
                       officialStressResult.delayMonths > 0
-                        ? "text-[#92400E]"
-                        : "text-[#1F5E4B]"
+                        ? "text-[#B45309]"
+                        : "text-[#1B4332]"
                     }`}
                   >
                     {officialStressResult.isUnreachableWithinCap
@@ -445,76 +449,74 @@ export default function StepSimulation({
               </div>
             </div>
 
-            <div className="rounded-xl border border-[#274750] bg-[#335C67] p-4 text-base text-white">
-              <div className="font-bold text-white">
+            <div className="rounded-xl border border-[#143326] bg-[#1B4332] p-4 text-[15px] sm:text-base text-white">
+              <div className="font-bold text-white break-words">
                 {officialStressResult.extraMonthlyNeeded > 0
                   ? `Buffer Keamanan Acuan: +${formatIDR(
                       officialStressResult.extraMonthlyNeeded
                     )} / bulan`
                   : "Modal Awal & Setoran Acuan Cukup Tangguh"}
               </div>
-              <p className="mt-1.5 text-base leading-relaxed text-[#F0FDF9]">
+              <p className="mt-1.5 text-[14px] sm:text-base leading-relaxed text-[#ECFDF5] break-words">
                 Parameter ini telah terkunci dan akan diterapkan secara presisi
                 pada produk investasi pilihan Anda di Langkah 4.
               </p>
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-[#CCFBF1] bg-[#F0FDF9] p-6 sm:p-8 text-center">
-            <Sparkles className="h-10 w-10 text-[#335C67]" />
-            <h3 className="mt-3 text-xl font-bold text-[#1F1F23]">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5] p-5 sm:p-8 text-center">
+            <Sparkles className="h-10 w-10 text-[#1B4332]" />
+            <h3 className="mt-3 text-lg sm:text-xl font-bold text-[#18181B]">
               Parameter Simulasi Belum Difinalisasi
             </h3>
-            <p className="mt-2 max-w-md text-base leading-relaxed text-zinc-700">
-              Geser slider atau pilih preset skenario di sebelah kiri, lalu
-              tekan{" "}
-              <strong className="text-[#1F1F23]">
+            <p className="mt-2 max-w-md text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
+              Geser slider atau pilih preset skenario, lalu tekan{" "}
+              <strong className="text-[#18181B]">
                 &ldquo;Finalisasi Parameter Simulasi&rdquo;
               </strong>{" "}
-              di bagian tengah bawah untuk mengunci asumsi Stress Test sebelum
-              memilih produk di Langkah 4.
+              untuk mengunci asumsi Stress Test sebelum memilih produk di Langkah 4.
             </p>
           </div>
         )}
       </div>
 
       {/* Action Footer 3 Posisi (Kiri - Tengah - Kanan) */}
-      <div className="w-full flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pt-6 border-t border-zinc-200">
+      <div className="w-full flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 pt-6 border-t border-stone-200/80">
         {/* Kiri: Kembali */}
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-3.5 text-base font-semibold text-zinc-700 transition hover:bg-gray-100 cursor-pointer"
+          className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-5 py-3 text-[15px] sm:text-base font-semibold text-zinc-700 transition hover:bg-[#F6F7F5] cursor-pointer"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Kembali
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          <span>Kembali</span>
         </button>
 
         {/* Tengah: Finalisasi Parameter Simulasi + Badge */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full sm:w-auto">
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#335C67] px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#274750] focus:outline-none focus:ring-2 focus:ring-[#335C67]/30 cursor-pointer"
+            className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-5 sm:px-6 py-3 text-[15px] sm:text-base font-bold text-white shadow-sm transition hover:bg-[#143326] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/30 cursor-pointer"
           >
-            <Lock className="h-4 w-4" />
-            Finalisasi Parameter Simulasi
+            <Lock className="h-4 w-4 shrink-0" />
+            <span>Finalisasi Parameter Simulasi</span>
           </button>
           <span
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-base font-bold ${
+            className={`min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[14px] sm:text-base font-bold ${
               isFinalized
-                ? "border-[#A7F3D0] bg-[#F0FDF9] text-[#1F5E4B]"
-                : "border-amber-200 bg-amber-50 text-[#92400E]"
+                ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#1B4332]"
+                : "border-amber-200 bg-[#FFFBEB] text-[#B45309]"
             }`}
           >
             {isFinalized ? (
               <>
-                <CheckCircle2 className="h-4 w-4 text-[#257A61]" />
-                Terkunci
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                <span>Terkunci</span>
               </>
             ) : (
               <>
-                <AlertTriangle className="h-4 w-4" />
-                Belum Terkunci
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>Belum Terkunci</span>
               </>
             )}
           </span>
@@ -525,14 +527,14 @@ export default function StepSimulation({
           type="button"
           disabled={!isFinalized}
           onClick={onNext}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base font-bold transition ${
+          className={`min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl px-5 sm:px-6 py-3 text-[15px] sm:text-base font-bold transition ${
             isFinalized
-              ? "bg-[#1F1F23] text-white shadow-sm hover:bg-zinc-700 cursor-pointer"
-              : "border border-zinc-300 bg-zinc-100 text-zinc-600 cursor-not-allowed"
+              ? "bg-[#18181B] text-white shadow-sm hover:bg-zinc-800 cursor-pointer"
+              : "border border-stone-300 bg-stone-100 text-zinc-600 cursor-not-allowed"
           }`}
         >
-          Lanjut ke Langkah Berikutnya
-          <ArrowRight className="h-4 w-4" />
+          <span>Lanjut ke Langkah Berikutnya</span>
+          <ArrowRight className="h-4 w-4 shrink-0" />
         </button>
       </div>
     </form>

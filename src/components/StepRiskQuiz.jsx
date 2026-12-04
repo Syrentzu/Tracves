@@ -147,37 +147,37 @@ export default function StepRiskQuiz({
   return (
     <form onSubmit={handleFinalizeClick} className="space-y-6" noValidate>
       {/* Header Section + Finalization Status Badge */}
-      <div className="border-b border-zinc-200 pb-5">
+      <div className="border-b border-stone-200/80 pb-5">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#CCFBF1] bg-[#F0FDF9] px-3.5 py-1.5 text-base font-semibold text-[#1F5E4B]">
-              <ShieldCheck className="h-4 w-4 text-[#335C67]" />
-              Langkah 2 dari 5 — Profil Risiko Investor
+          <div className="min-w-0">
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-3.5 py-1.5 text-[14px] sm:text-base font-semibold text-[#1B4332]">
+              <ShieldCheck className="h-4 w-4 shrink-0 text-[#1B4332]" />
+              <span>Langkah 2 dari 5 — Profil Risiko Investor</span>
             </div>
-            <h2 className="mt-3 text-2xl font-extrabold text-[#1F1F23] sm:text-3xl">
+            <h2 className="mt-3 text-2xl font-extrabold text-[#18181B] sm:text-3xl lg:text-4xl break-words">
               Kuesioner Profil Risiko
             </h2>
-            <p className="mt-1.5 text-base leading-relaxed text-zinc-700">
+            <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
               Urutan pilihan A–D diacak secara objektif tiap sesi. Pilih jawaban
               yang paling sesuai, lalu tekan{" "}
-              <strong className="text-[#1F1F23]">
+              <strong className="text-[#18181B]">
                 Finalisasi Jawaban Kuesioner
               </strong>{" "}
               untuk menghitung skor dan mengunci profil risiko Anda.
             </p>
           </div>
 
-          <div className="flex flex-col sm:items-end gap-2.5 shrink-0">
-            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+          <div className="flex flex-col sm:items-end gap-2.5 shrink-0 w-full sm:w-auto">
+            <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
               {isFinalized ? (
-                <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#A7F3D0] bg-[#F0FDF9] px-4 py-2 text-base font-bold text-[#1F5E4B]">
-                  <CheckCircle2 className="h-4 w-4 text-[#257A61]" />
-                  Sudah Difinalisasi
+                <span className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-[#A7F3D0] bg-[#ECFDF5] px-4 py-2 text-[14px] sm:text-base font-bold text-[#1B4332]">
+                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                  <span>Sudah Difinalisasi</span>
                 </span>
               ) : (
-                <span className="inline-flex items-center justify-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-base font-bold text-[#92400E]">
-                  <AlertTriangle className="h-4 w-4" />
-                  Belum Difinalisasi
+                <span className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-amber-200 bg-[#FFFBEB] px-4 py-2 text-[14px] sm:text-base font-bold text-[#B45309]">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  <span>Belum Difinalisasi</span>
                 </span>
               )}
 
@@ -185,24 +185,24 @@ export default function StepRiskQuiz({
                 type="button"
                 onClick={handleResetAndShuffle}
                 title="Reset jawaban kuesioner dan acak ulang posisi pilihan"
-                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-4 py-2 text-base font-semibold text-zinc-700 transition hover:border-[#335C67] hover:bg-[#F0FDF9] hover:text-[#1F1F23] cursor-pointer"
+                className="min-h-[44px] inline-flex items-center justify-center gap-1.5 rounded-full border border-stone-300 bg-white px-4 py-2 text-[14px] sm:text-base font-semibold text-zinc-700 transition hover:border-[#1B4332] hover:bg-[#ECFDF5] hover:text-[#18181B] cursor-pointer"
               >
-                <Shuffle className="h-4 w-4 text-[#335C67]" />
-                Reset Kuesioner
+                <Shuffle className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                <span>Reset Kuesioner</span>
               </button>
             </div>
 
-            <div className="rounded-xl border border-zinc-200 bg-gray-50 px-4 py-2.5 sm:text-right">
-              <div className="text-base font-medium text-zinc-700">
+            <div className="rounded-xl border border-stone-200/80 bg-[#F6F7F5] px-4 py-2.5 sm:text-right">
+              <div className="text-[14px] sm:text-base font-medium text-zinc-700">
                 Progres Draft:{" "}
-                <strong className="tabular-nums text-[#1F1F23]">
+                <strong className="tabular-nums text-[#18181B]">
                   {answeredCount} / {totalQuestions}
                 </strong>{" "}
                 Pertanyaan
               </div>
-              <div className="mt-1.5 h-2 w-full sm:w-48 overflow-hidden rounded-full bg-zinc-200">
+              <div className="mt-1.5 h-2 w-full sm:w-48 overflow-hidden rounded-full bg-stone-200">
                 <div
-                  className="h-full rounded-full bg-[#257A61] transition-all duration-300"
+                  className="h-full rounded-full bg-[#1B4332] transition-all duration-300"
                   style={{ width: `${progressPercent}%` }}
                 />
               </div>
@@ -212,7 +212,7 @@ export default function StepRiskQuiz({
       </div>
 
       {/* Questions List */}
-      <div className="space-y-5">
+      <div className="space-y-4 sm:space-y-5">
         {RISK_QUESTIONS.map((q, index) => {
           const selectedScore = draftAnswers[q.id];
           const isUnanswered = showValidationError && !selectedScore;
@@ -221,37 +221,37 @@ export default function StepRiskQuiz({
           return (
             <div
               key={q.id}
-              className={`p-5 sm:p-6 rounded-2xl border shadow-xs transition ${
+              className={`p-4 sm:p-6 rounded-2xl border shadow-xs transition ${
                 isUnanswered
-                  ? "border-amber-300 bg-amber-50/50"
+                  ? "border-amber-300 bg-[#FFFBEB]/60"
                   : selectedScore
-                  ? "border-zinc-300 bg-gray-50 ring-1 ring-zinc-200"
-                  : "border-zinc-200 bg-gray-50"
+                  ? "border-stone-300 bg-[#F6F7F5] ring-1 ring-stone-200"
+                  : "border-stone-200/80 bg-[#F6F7F5]"
               }`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-200/70 px-3 py-1 text-base font-bold text-[#1F1F23]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-stone-200/75 px-3 py-1 text-[13px] sm:text-base font-bold text-[#18181B]">
                   Pertanyaan {index + 1} · {q.category}
                 </span>
                 {selectedScore ? (
-                  <span className="inline-flex items-center gap-1.5 text-base font-bold text-[#1F5E4B]">
-                    <CheckCircle2 className="h-4 w-4 text-[#257A61]" />
-                    Dipilih
+                  <span className="inline-flex items-center gap-1.5 text-[14px] sm:text-base font-bold text-[#1B4332]">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                    <span>Dipilih</span>
                   </span>
                 ) : isUnanswered ? (
-                  <span className="inline-flex items-center gap-1.5 text-base font-bold text-[#92400E]">
-                    <AlertCircle className="h-4 w-4" />
-                    Wajib dipilih
+                  <span className="inline-flex items-center gap-1.5 text-[14px] sm:text-base font-bold text-[#B45309]">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>Wajib dipilih</span>
                   </span>
                 ) : null}
               </div>
 
-              <h3 className="mt-3.5 text-lg font-bold leading-relaxed text-[#1F1F23]">
+              <h3 className="mt-3 text-lg sm:text-xl font-bold leading-relaxed text-[#18181B] break-words">
                 {q.question}
               </h3>
 
-              {/* Tata Letak Khusus Opsi A (Kiri Atas), B (Kiri Bawah), C (Kanan Atas), D (Kanan Bawah) */}
-              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 sm:grid-rows-2 sm:grid-flow-col gap-3.5">
+              {/* Mobile: 1 kolom bersih; sm+: Tata letak 2x2 vertikal A (kiri atas), B (kiri bawah), C (kanan atas), D (kanan bawah) */}
+              <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 sm:grid-rows-2 sm:grid-flow-col gap-2.5 sm:gap-3.5">
                 {orderedOptions.map((opt, optIndex) => {
                   const isSelected = Number(selectedScore) === opt.score;
                   const optionLetter = ["A", "B", "C", "D"][optIndex] || "";
@@ -260,25 +260,25 @@ export default function StepRiskQuiz({
                       key={`${q.id}-${opt.score}`}
                       type="button"
                       onClick={() => handleSelectOption(q.id, opt.score)}
-                      className={`flex items-start gap-3.5 p-4 rounded-xl border text-left transition-all cursor-pointer ${
+                      className={`min-h-[44px] flex items-start gap-3 p-3.5 sm:p-4 rounded-xl border text-left transition-all cursor-pointer ${
                         isSelected
-                          ? "border-[#257A61] bg-[#F0FDF9] ring-2 ring-[#A7F3D0]"
-                          : "border-zinc-200 bg-white hover:border-zinc-300 hover:bg-gray-50"
+                          ? "border-[#1B4332] bg-[#ECFDF5] ring-2 ring-[#A7F3D0]"
+                          : "border-stone-200/80 bg-white hover:border-stone-300 hover:bg-[#F6F7F5]"
                       }`}
                     >
                       <span
-                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-base font-extrabold transition ${
+                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-sm sm:text-base font-extrabold transition ${
                           isSelected
-                            ? "bg-[#335C67] text-white"
-                            : "bg-zinc-200 text-[#1F1F23]"
+                            ? "bg-[#1B4332] text-white"
+                            : "bg-stone-200 text-[#18181B]"
                         }`}
                       >
                         {optionLetter}
                       </span>
                       <span
-                        className={`text-base leading-relaxed ${
+                        className={`text-[15px] sm:text-base leading-relaxed break-words ${
                           isSelected
-                            ? "font-semibold text-[#1F1F23]"
+                            ? "font-semibold text-[#18181B]"
                             : "font-medium text-zinc-700"
                         }`}
                       >
@@ -295,102 +295,105 @@ export default function StepRiskQuiz({
 
       {/* Hasil Resmi Profil Risiko (Hanya muncul setelah difinalisasi) */}
       {isFinalized && finalizedRiskSummary ? (
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[#F0FDF9] border border-[#A7F3D0] p-5 sm:p-6 rounded-2xl">
-          <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 text-base font-bold uppercase tracking-wider text-[#1F5E4B]">
-              <Gauge className="h-4 w-4 text-[#257A61]" />
-              Data langkah ini telah difinalisasi &amp; terkunci
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-[#ECFDF5] border border-[#A7F3D0] p-4 sm:p-6 rounded-2xl">
+          <div className="space-y-2 min-w-0">
+            <div className="inline-flex flex-wrap items-center gap-2 text-[14px] sm:text-base font-bold uppercase tracking-wider text-[#1B4332]">
+              <Gauge className="h-4 w-4 shrink-0 text-[#1B4332]" />
+              <span>Data langkah ini telah difinalisasi &amp; terkunci</span>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <span className="text-2xl font-extrabold text-[#1F1F23]">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <span className="text-xl sm:text-2xl font-extrabold text-[#18181B]">
                 Profil Risiko: {finalizedRiskSummary.profile.name}
               </span>
-              <span className="rounded-full border border-[#CCFBF1] bg-white px-3.5 py-1 text-base font-bold tabular-nums text-[#335C67]">
+              <span className="rounded-full border border-[#A7F3D0] bg-white px-3.5 py-1 text-[14px] sm:text-base font-bold tabular-nums text-[#1B4332]">
                 Skor {finalizedRiskSummary.totalScore} /{" "}
                 {finalizedRiskSummary.maxScore}
               </span>
             </div>
-            <p className="text-base leading-relaxed text-zinc-700">
+            <p className="text-[15px] sm:text-base leading-relaxed text-zinc-700 break-words">
               {finalizedRiskSummary.profile.tagline}
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-2.5 w-full md:w-auto">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2.5 w-full md:w-auto">
             {finalizedRiskSummary.profile.allocation.map((alloc) => (
               <div
                 key={alloc.label}
-                className="rounded-xl border border-[#CCFBF1] bg-white px-4 py-2.5 text-base shadow-xs"
+                className="rounded-xl border border-[#A7F3D0] bg-white px-3.5 py-2.5 text-[14px] sm:text-base shadow-xs min-w-0"
               >
-                <div className="text-lg font-extrabold tabular-nums text-[#335C67]">
+                <div className="text-lg font-extrabold tabular-nums text-[#1B4332]">
                   {alloc.percentage}%
                 </div>
-                <div className="font-semibold text-zinc-700">{alloc.label}</div>
+                <div className="font-semibold text-zinc-700 break-words">
+                  {alloc.label}
+                </div>
               </div>
             ))}
           </div>
         </div>
       ) : (
-        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 sm:p-5 text-base text-[#92400E]">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#92400E]" />
-          <div className="space-y-1">
+        <div className="flex items-start gap-3 rounded-2xl border border-amber-200 bg-[#FFFBEB] p-4 sm:p-5 text-[15px] sm:text-base text-[#B45309]">
+          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#B45309]" />
+          <div className="space-y-1 min-w-0">
             <div className="font-bold">
               Perubahan belum difinalisasi — Skor profil risiko belum dikunci
             </div>
-            <p className="text-base leading-relaxed">
+            <p className="text-[14px] sm:text-base leading-relaxed break-words">
               Setelah menjawab seluruh {totalQuestions} pertanyaan, tekan tombol{" "}
-              <strong>&ldquo;Finalisasi Jawaban Kuesioner&rdquo;</strong> di
-              tengah bawah untuk mengunci jawaban dan menghitung profil risiko
-              Anda.
+              <strong>&ldquo;Finalisasi Jawaban Kuesioner&rdquo;</strong> untuk
+              mengunci jawaban dan menghitung profil risiko Anda.
             </p>
           </div>
         </div>
       )}
 
       {showValidationError && !isDraftComplete && (
-        <div className="flex items-center gap-2.5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3.5 text-base font-semibold text-[#92400E]">
+        <div className="flex items-center gap-2.5 rounded-xl border border-amber-300 bg-[#FFFBEB] px-4 py-3.5 text-[15px] sm:text-base font-semibold text-[#B45309]">
           <AlertCircle className="h-5 w-5 shrink-0" />
-          Mohon lengkapi seluruh {totalQuestions} pertanyaan terlebih dahulu
-          sebelum melakukan finalisasi.
+          <span>
+            Mohon lengkapi seluruh {totalQuestions} pertanyaan terlebih dahulu
+            sebelum melakukan finalisasi.
+          </span>
         </div>
       )}
 
-      {/* Action Footer 3 Posisi (Kiri - Tengah - Kanan dengan justify-between) */}
-      <div className="w-full flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 pt-6 border-t border-zinc-200">
+      {/* Action Footer 3 Posisi */}
+      <div className="w-full flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 pt-6 border-t border-stone-200/80">
         {/* Posisi Kiri: Kembali */}
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-3.5 text-base font-semibold text-zinc-700 transition hover:bg-gray-50 cursor-pointer"
+          className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl border border-stone-300 bg-white px-5 py-3 text-[15px] sm:text-base font-semibold text-zinc-700 transition hover:bg-[#F6F7F5] cursor-pointer"
         >
-          <ArrowLeft className="h-4 w-4" />
-          Kembali
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          <span>Kembali</span>
         </button>
 
         {/* Posisi Tengah: Finalisasi Jawaban Kuesioner + Badge Status */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full sm:w-auto">
           <button
             type="submit"
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#335C67] px-6 py-3.5 text-base font-bold text-white shadow-sm transition hover:bg-[#274750] focus:outline-none focus:ring-2 focus:ring-[#335C67]/30 cursor-pointer"
+            className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-5 sm:px-6 py-3 text-[15px] sm:text-base font-bold text-white shadow-sm transition hover:bg-[#143326] focus:outline-none focus:ring-2 focus:ring-[#1B4332]/30 cursor-pointer"
           >
-            <Lock className="h-4 w-4" />
-            Finalisasi Jawaban Kuesioner
+            <Lock className="h-4 w-4 shrink-0" />
+            <span>Finalisasi Jawaban Kuesioner</span>
           </button>
           <span
-            className={`inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-base font-bold ${
+            className={`min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[14px] sm:text-base font-bold ${
               isFinalized
-                ? "border-[#A7F3D0] bg-[#F0FDF9] text-[#1F5E4B]"
-                : "border-amber-200 bg-amber-50 text-[#92400E]"
+                ? "border-[#A7F3D0] bg-[#ECFDF5] text-[#1B4332]"
+                : "border-amber-200 bg-[#FFFBEB] text-[#B45309]"
             }`}
           >
             {isFinalized ? (
               <>
-                <CheckCircle2 className="h-4 w-4 text-[#257A61]" />
-                Terkunci
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1B4332]" />
+                <span>Terkunci</span>
               </>
             ) : (
               <>
-                <AlertTriangle className="h-4 w-4" />
-                Belum Terkunci
+                <AlertTriangle className="h-4 w-4 shrink-0" />
+                <span>Belum Terkunci</span>
               </>
             )}
           </span>
@@ -401,14 +404,14 @@ export default function StepRiskQuiz({
           type="button"
           disabled={!isFinalized}
           onClick={onNext}
-          className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base font-bold transition ${
+          className={`min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl px-5 sm:px-6 py-3 text-[15px] sm:text-base font-bold transition ${
             isFinalized
-              ? "bg-[#1F1F23] text-white shadow-sm hover:bg-zinc-700 cursor-pointer"
-              : "border border-zinc-300 bg-zinc-100 text-zinc-600 cursor-not-allowed"
+              ? "bg-[#18181B] text-white shadow-sm hover:bg-zinc-800 cursor-pointer"
+              : "border border-stone-300 bg-stone-100 text-zinc-600 cursor-not-allowed"
           }`}
         >
-          Lanjut ke Langkah Berikutnya
-          <ArrowRight className="h-4 w-4" />
+          <span>Lanjut ke Langkah Berikutnya</span>
+          <ArrowRight className="h-4 w-4 shrink-0" />
         </button>
       </div>
     </form>

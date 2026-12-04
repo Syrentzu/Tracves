@@ -254,14 +254,14 @@ export const RISK_PROFILES = {
     description:
       "Anda mengutamakan keamanan nilai pokok investasi dan ketenangan pikiran dibandingkan mengejar imbal hasil tinggi. Portofolio diarahkan pada instrumen berisiko rendah, stabil, dan mudah dicairkan.",
     colorScheme: {
-      badgeBg: "bg-[#F0FDF9]",
-      badgeText: "text-[#1F5E4B]",
+      badgeBg: "bg-[#ECFDF5]",
+      badgeText: "text-[#1B4332]",
       badgeBorder: "border-[#A7F3D0]",
-      accentBar: "bg-[#257A61]",
+      accentBar: "bg-[#1B4332]",
     },
     allocation: [
-      { label: "Pasar Uang / Deposito", percentage: 70, color: "#335C67" },
-      { label: "SBN Ritel / Obligasi Pendek", percentage: 30, color: "#257A61" },
+      { label: "Pasar Uang / Deposito", percentage: 70, color: "#1B4332" },
+      { label: "SBN Ritel / Obligasi Pendek", percentage: 30, color: "#059669" },
     ],
   },
   moderat: {
@@ -274,15 +274,15 @@ export const RISK_PROFILES = {
     description:
       "Anda bersedia menerima fluktuasi nilai portofolio dalam batas wajar demi mendapatkan imbal hasil yang mampu melampaui inflasi secara konsisten untuk tujuan jangka menengah.",
     colorScheme: {
-      badgeBg: "bg-gray-50",
-      badgeText: "text-[#335C67]",
-      badgeBorder: "border-zinc-300",
-      accentBar: "bg-[#335C67]",
+      badgeBg: "bg-[#F6F7F5]",
+      badgeText: "text-[#1B4332]",
+      badgeBorder: "border-stone-300",
+      accentBar: "bg-[#1B4332]",
     },
     allocation: [
-      { label: "Obligasi / RDPT", percentage: 50, color: "#1F1F23" },
-      { label: "Reksa Dana Campuran / Emas", percentage: 30, color: "#335C67" },
-      { label: "Pasar Uang", percentage: 20, color: "#257A61" },
+      { label: "Obligasi / RDPT", percentage: 50, color: "#18181B" },
+      { label: "Reksa Dana Campuran / Emas", percentage: 30, color: "#1B4332" },
+      { label: "Pasar Uang", percentage: 20, color: "#D97706" },
     ],
   },
   agresif: {
@@ -295,14 +295,14 @@ export const RISK_PROFILES = {
     description:
       "Anda memiliki toleransi risiko tinggi, pemahaman pasar yang baik, serta kesiapan mental menghadapi gejolak pasar jangka pendek demi memaksimalkan efek compounding jangka panjang.",
     colorScheme: {
-      badgeBg: "bg-amber-50",
-      badgeText: "text-[#92400E]",
+      badgeBg: "bg-[#FFFBEB]",
+      badgeText: "text-[#B45309]",
       badgeBorder: "border-amber-200",
-      accentBar: "bg-[#92400E]",
+      accentBar: "bg-[#B45309]",
     },
     allocation: [
-      { label: "Saham / Reksa Dana Saham", percentage: 75, color: "#335C67" },
-      { label: "Obligasi / Pasar Uang", percentage: 25, color: "#257A61" },
+      { label: "Saham / Reksa Dana Saham", percentage: 75, color: "#1B4332" },
+      { label: "Obligasi / Pasar Uang", percentage: 25, color: "#D97706" },
     ],
   },
 };
