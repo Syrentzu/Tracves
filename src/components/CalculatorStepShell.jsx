@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { AlertTriangle, ArrowLeft, Lock } from "lucide-react";
 import { WIZARD_STEPS, useInvestment } from "@/context/InvestmentContext";
+import CalculatorBreadcrumb from "@/components/CalculatorBreadcrumb";
 
 export default function CalculatorStepShell({ stepNumber, children }) {
   const { isHydrated, finalizationStatus, getNextRequiredStep } =
@@ -20,6 +21,9 @@ export default function CalculatorStepShell({ stepNumber, children }) {
 
   return (
     <div className="w-full">
+      {/* Breadcrumb Navigation di atas seluruh rute /kalkulator/* */}
+      <CalculatorBreadcrumb currentStepNumber={currentStepMeta.id} />
+
       {/* Sub-info Strip */}
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1 text-base text-stone-600">
         <span className="font-medium text-stone-700">

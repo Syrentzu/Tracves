@@ -1,4 +1,5 @@
 import HomePage from "@/components/HomePage";
+import { JsonLd, HOME_JSON_LD } from "@/components/JsonLd";
 
 export const metadata = {
   title: "Beranda — Perencana Investasi Pintar Client-Side",
@@ -16,5 +17,10 @@ export const metadata = {
 };
 
 export default function HomeRoutePage() {
-  return <HomePage />;
+  return (
+    <>
+      <JsonLd data={HOME_JSON_LD} />
+      <HomePage />
+    </>
+  );
 }

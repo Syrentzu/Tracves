@@ -23,6 +23,7 @@ import {
   Clock,
   Receipt,
 } from "lucide-react";
+import EducationFaqAccordion from "@/components/EducationFaqAccordion";
 
 const FUNDAMENTAL_CONCEPTS = [
   {
@@ -316,6 +317,7 @@ export default function EducationPage() {
   const showConcepts = sectionFilter === "semua" || sectionFilter === "konsep";
   const showInstruments =
     sectionFilter === "semua" || sectionFilter === "instrumen";
+  const showFaq = sectionFilter === "semua" || sectionFilter === "faq";
 
   return (
     <div className="space-y-8">
@@ -351,9 +353,10 @@ export default function EducationPage() {
         {/* Filter Kategori Materi */}
         <div className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-white/15 pt-5">
           {[
-            { id: "semua", label: "Semua Materi (Konsep + 9 Instrumen)" },
+            { id: "semua", label: "Semua Materi (Konsep, Instrumen & FAQ)" },
             { id: "konsep", label: "Konsep Dasar Investasi (5 Topik)" },
             { id: "instrumen", label: "Jenis Instrumen Investasi (9 Produk)" },
+            { id: "faq", label: "FAQ Investasi & Risiko (9 Topik)" },
           ].map((tab) => {
             const active = sectionFilter === tab.id;
             return (
@@ -676,6 +679,9 @@ export default function EducationPage() {
           )}
         </section>
       )}
+
+      {/* Bagian 3: FAQ Accordion Interaktif */}
+      {showFaq && <EducationFaqAccordion />}
     </div>
   );
 }

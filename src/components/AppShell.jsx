@@ -20,6 +20,7 @@ import {
   Home as HomeIcon,
 } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
+import ToastNotification from "@/components/ToastNotification";
 import { WIZARD_STEPS, useInvestment } from "@/context/InvestmentContext";
 
 const STEP_ICONS = {
@@ -264,6 +265,8 @@ export default function AppShell({ children }) {
           </p>
         </div>
       </footer>
+
+      <ToastNotification />
     </div>
   );
 }

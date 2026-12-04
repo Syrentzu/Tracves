@@ -1,4 +1,5 @@
 import EducationPage from "@/components/EducationPage";
+import { JsonLd, EDUKASI_JSON_LD } from "@/components/JsonLd";
 
 export const metadata = {
   title: "Edukasi Investasi — Konsep Dasar & 9 Instrumen Resmi Indonesia",
@@ -16,5 +17,10 @@ export const metadata = {
 };
 
 export default function EdukasiRoutePage() {
-  return <EducationPage />;
+  return (
+    <>
+      <JsonLd data={EDUKASI_JSON_LD} />
+      <EducationPage />
+    </>
+  );
 }

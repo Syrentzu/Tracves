@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/utils/rateLimiter";
 
-const API_LIMIT = 30; // 30 requests / 60s untuk endpoint /api/*
-const PAGE_LIMIT = 80; // 80 requests / 60s untuk navigasi halaman normal
-const PREFETCH_LIMIT = 120; // 120 requests / 60s untuk prefetch router latar belakang
-const WINDOW_MS = 60_000;
+const VIEWER_LIMIT = 10; // Maksimal 10 permintaan viewer per 5 menit
+const WINDOW_MS = 5 * 60 * 1000; // Jendela waktu 5 menit (300.000 ms)
 
 const RATE_LIMIT_HTML = `<!DOCTYPE html>
 <html lang="id">
@@ -68,9 +66,9 @@ const RATE_LIMIT_HTML = `<!DOCTYPE html>
 </head>
 <body>
   <main class="card">
-    <span class="badge">HTTP 429 · Batas Permintaan Tercapai</span>
+    <span class="badge">HTTP 429 · Batas Akses Tercapai (10 / 5 Menit)</span>
     <h1>Terlalu Banyak Permintaan</h1>
-    <p>Anda mengirim terlalu banyak permintaan dalam waktu singkat. Mohon tunggu sekitar satu menit sebelum memuat ulang halaman tracves.</p>
+    <p>Batas akses sebesar 10 permintaan viewer per 5 menit telah tercapai. Silakan tunggu hingga jendela waktu 5 menit berakhir sebelum memuat ulang halaman tracves.</p>
     <a href="/home">Kembali ke Beranda</a>
   </main>
 </body>
@@ -85,16 +83,14 @@ export function proxy(request) {
     request.headers.get("next-router-prefetch") === "1" ||
     request.headers.get("purpose") === "prefetch";
 
-  const bucket = isApiRoute ? "api" : isPrefetch ? "prefetch" : "page";
-  const limit = isApiRoute
-    ? API_LIMIT
-    : isPrefetch
-    ? PREFETCH_LIMIT
-    : PAGE_LIMIT;
+  // Biarkan prefetch latar belakang Next.js Link lewat agar tidak menghabiskan kuota 10 viewer
+  if (isPrefetch && !isApiRoute) {
+    return NextResponse.next();
+  }
 
   const result = checkRateLimit({
-    key: `${bucket}:${ip}`,
-    limit,
+    key: `viewer:${ip}`,
+    limit: VIEWER_LIMIT,
     windowMs: WINDOW_MS,
   });
 
@@ -112,7 +108,8 @@ export function proxy(request) {
     if (wantsJson) {
       return NextResponse.json(
         {
-          error: "Terlalu banyak permintaan. Silakan coba lagi beberapa saat lagi.",
+          error:
+            "Batas akses 10 permintaan per 5 menit tercapai. Silakan coba lagi setelah beberapa menit.",
           retryAfterSeconds: result.retryAfterSec,
         },
         {

@@ -229,6 +229,11 @@ export function InvestmentProvider({ children }) {
   );
 
   const [explicitSaveTime, setExplicitSaveTime] = useState("");
+  const [activeToast, setActiveToast] = useState(null);
+
+  const dismissToast = useCallback(() => {
+    setActiveToast(null);
+  }, []);
 
   const {
     draftData,
@@ -289,6 +294,14 @@ export function InvestmentProvider({ children }) {
           step1: true,
         },
       }));
+      setActiveToast({
+        id: Date.now(),
+        title: "Langkah 1 Berhasil Difinalisasi!",
+        message:
+          "Target dana masa depan (FV) dan jadwal evaluasi berkala telah dikunci.",
+        ctaLabel: "Lanjut ke Langkah 2: Profil Risiko",
+        nextStepPath: "/kalkulator/profil-risiko",
+      });
     },
     [updateAppState]
   );
@@ -343,6 +356,14 @@ export function InvestmentProvider({ children }) {
           },
         };
       });
+      setActiveToast({
+        id: Date.now(),
+        title: "Langkah 2 Berhasil Difinalisasi!",
+        message:
+          "Skor kuesioner dan kategori profil risiko Anda telah dikunci.",
+        ctaLabel: "Lanjut ke Langkah 3: Simulasi",
+        nextStepPath: "/kalkulator/simulasi",
+      });
     },
     [updateAppState]
   );
@@ -381,6 +402,14 @@ export function InvestmentProvider({ children }) {
           step3: true,
         },
       }));
+      setActiveToast({
+        id: Date.now(),
+        title: "Langkah 3 Berhasil Difinalisasi!",
+        message:
+          "Parameter simulasi Skenario Normal vs Stress Test telah dikunci.",
+        ctaLabel: "Lanjut ke Langkah 4: Saran Produk",
+        nextStepPath: "/kalkulator/saran-investasi",
+      });
     },
     [updateAppState]
   );
@@ -429,6 +458,14 @@ export function InvestmentProvider({ children }) {
           },
         };
       });
+      setActiveToast({
+        id: Date.now(),
+        title: "Langkah 4 Berhasil Difinalisasi!",
+        message:
+          "Pilihan produk investasi resmi dan catatan penempatannya telah dikunci.",
+        ctaLabel: "Lanjut ke Langkah 5: Hasil & PDF",
+        nextStepPath: "/kalkulator/hasil",
+      });
     },
     [updateAppState]
   );
@@ -447,6 +484,14 @@ export function InvestmentProvider({ children }) {
       savedAt: nowLabel,
     }));
     setExplicitSaveTime(`Difinalisasi pukul ${nowLabel}`);
+    setActiveToast({
+      id: Date.now(),
+      title: "Rencana Akhir Berhasil Difinalisasi!",
+      message:
+        "Seluruh ringkasan 5 langkah terkunci. Anda kini dapat mengunduh laporan PDF 5 halaman.",
+      ctaLabel: "Menuju Tombol Unduh PDF",
+      nextStepPath: "",
+    });
   }, [updateAppState]);
 
   const handleToggleChecklist = useCallback(
@@ -484,6 +529,7 @@ export function InvestmentProvider({ children }) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     setExplicitSaveTime("");
+    setActiveToast(null);
   }, []);
 
   const getNextRequiredStep = useCallback(() => {
@@ -508,6 +554,8 @@ export function InvestmentProvider({ children }) {
       savedAt,
       lastSavedText,
       hasSavedPlan,
+      activeToast,
+      dismissToast,
       getNextRequiredStep,
       handleDraftGoalChange,
       handleFinalizeStep1,
@@ -531,6 +579,8 @@ export function InvestmentProvider({ children }) {
       savedAt,
       lastSavedText,
       hasSavedPlan,
+      activeToast,
+      dismissToast,
       getNextRequiredStep,
       handleDraftGoalChange,
       handleFinalizeStep1,
