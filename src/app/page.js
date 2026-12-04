@@ -12,8 +12,13 @@ import {
   Lock,
   Calculator,
   BookOpen,
+  Menu,
+  X,
+  ChevronDown,
+  Home as HomeIcon,
 } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
+import HomePage from "@/components/HomePage";
 import StepGoal from "@/components/StepGoal";
 import StepRiskQuiz from "@/components/StepRiskQuiz";
 import StepSimulation from "@/components/StepSimulation";
@@ -25,8 +30,9 @@ import {
   getInstrumentsForProfile,
 } from "@/utils/riskScoring";
 
-const STORAGE_KEY = "tracves_perencana_investasi_v3";
-const STORAGE_EVENT = "tracves_storage_change_v3";
+const STORAGE_KEY = "tracves_perencana_investasi_v4";
+const LEGACY_STORAGE_KEY = "tracves_perencana_investasi_v3";
+const STORAGE_EVENT = "tracves_storage_change_v4";
 
 const DEFAULT_GOAL_DATA = {
   goalName: "Dana Darurat",
@@ -43,7 +49,6 @@ const DEFAULT_STRESS_CONFIG = {
 };
 
 const DEFAULT_APP_STATE = {
-  activeView: "calculator",
   currentStep: 1,
   draftData: {
     goalData: DEFAULT_GOAL_DATA,
@@ -79,7 +84,7 @@ const WIZARD_STEPS = [
   {
     id: 2,
     title: "Profil Risiko",
-    fullTitle: "Kuesioner Profil Risiko",
+    fullTitle: "Profil Risiko",
     subtitle: "Kuesioner 5 Pertanyaan",
     icon: ShieldCheck,
   },
@@ -92,16 +97,16 @@ const WIZARD_STEPS = [
   },
   {
     id: 4,
-    title: "Produk",
-    fullTitle: "Saran & Pilihan Produk",
+    title: "Saran Produk",
+    fullTitle: "Saran Produk",
     subtitle: "Instrumen, Platform & Syarat",
     icon: Sparkles,
   },
   {
     id: 5,
     title: "Hasil & PDF",
-    fullTitle: "Hasil Lengkap & Ekspor PDF",
-    subtitle: "Rencana Akhir & Checklist",
+    fullTitle: "Hasil & PDF",
+    subtitle: "Rencana Akhir & Ekspor 5 Halaman",
     icon: FileDown,
   },
 ];
@@ -131,29 +136,14 @@ function parseStoredState(raw) {
     );
     const step5Done = Boolean(status.step5 && step4Done);
 
-    const rawStep =
+    const safeStep =
       typeof parsed.currentStep === "number" &&
       parsed.currentStep >= 1 &&
       parsed.currentStep <= 5
         ? parsed.currentStep
         : 1;
 
-    let safeStep = rawStep;
-    if (safeStep === 5 && !step4Done) {
-      safeStep = step3Done ? 4 : step2Done ? 3 : step1Done ? 2 : 1;
-    } else if (safeStep === 4 && !step3Done) {
-      safeStep = step2Done ? 3 : step1Done ? 2 : 1;
-    } else if (safeStep === 3 && !step2Done) {
-      safeStep = step1Done ? 2 : 1;
-    } else if (safeStep === 2 && !step1Done) {
-      safeStep = 1;
-    }
-
-    const activeView =
-      parsed.activeView === "education" ? "education" : "calculator";
-
     const nextState = {
-      activeView,
       currentStep: safeStep,
       draftData: {
         goalData: { ...DEFAULT_GOAL_DATA, ...(draft.goalData || {}) },
@@ -196,7 +186,9 @@ function parseStoredState(raw) {
 function getClientSnapshot() {
   if (typeof window === "undefined") return DEFAULT_APP_STATE;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ||
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     return parseStoredState(raw);
   } catch {
     return DEFAULT_APP_STATE;
@@ -210,7 +202,12 @@ function getServerSnapshot() {
 function subscribeStorage(callback) {
   if (typeof window === "undefined") return () => {};
   const handleStorage = (e) => {
-    if (!e || !e.key || e.key === STORAGE_KEY) {
+    if (
+      !e ||
+      !e.key ||
+      e.key === STORAGE_KEY ||
+      e.key === LEGACY_STORAGE_KEY
+    ) {
       callback();
     }
   };
@@ -235,16 +232,19 @@ function writeStoredState(nextState) {
   }
 }
 
-export default function HomePage() {
+export default function MainPage() {
   const appState = useSyncExternalStore(
     subscribeStorage,
     getClientSnapshot,
     getServerSnapshot
   );
+
+  // Homepage selalu menjadi tampilan pertama saat aplikasi dibuka
+  const [activeView, setActiveView] = useState("home");
+  const [isStepMenuOpen, setIsStepMenuOpen] = useState(false);
   const [explicitSaveTime, setExplicitSaveTime] = useState("");
 
   const {
-    activeView,
     currentStep,
     draftData,
     finalizedData,
@@ -252,6 +252,8 @@ export default function HomePage() {
     checkedChecklist,
     savedAt,
   } = appState;
+
+  const activeStepMeta = WIZARD_STEPS[currentStep - 1] || WIZARD_STEPS[0];
 
   const updateAppState = useCallback((updater) => {
     const current = getClientSnapshot();
@@ -462,6 +464,7 @@ export default function HomePage() {
     if (typeof window !== "undefined") {
       try {
         window.localStorage.removeItem(STORAGE_KEY);
+        window.localStorage.removeItem(LEGACY_STORAGE_KEY);
       } catch {
         // Abaikan
       }
@@ -471,35 +474,52 @@ export default function HomePage() {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
     setExplicitSaveTime("");
+    setIsStepMenuOpen(false);
   };
 
   const handleSwitchView = (view) => {
-    updateAppState({ activeView: view });
+    setActiveView(view);
+    setIsStepMenuOpen(false);
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
+  const handleJumpToStep = (stepId) => {
+    updateAppState({ currentStep: stepId });
+    setIsStepMenuOpen(false);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const hasSavedPlan = Boolean(finalizationStatus.step1 || savedAt);
   const lastSavedText =
     explicitSaveTime || (savedAt ? `Tersimpan pukul ${savedAt}` : "");
 
   return (
-    <div className="w-full min-h-screen flex flex-col bg-slate-50/70 overflow-x-hidden">
-      {/* Top Navbar Full-Width 1:1 sejajar dengan BrandLogo "tracves v0.3.0" & Navigasi Mode Utama */}
-      <header className="sticky top-0 z-30 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
+    <div className="w-full min-h-screen flex flex-col bg-stone-50 text-stone-800 overflow-x-hidden">
+      {/* Top Navbar Full-Width 1:1 Earth-Tone */}
+      <header className="sticky top-0 z-30 w-full border-b border-stone-200 bg-stone-50/95 backdrop-blur-md">
         <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 py-3.5 space-y-3">
-          {/* Baris Utama Header: Logo Kiri & Navigasi Tab + Reset Kanan (Flexbox justify-between) */}
+          {/* Baris Utama Header: Logo Kiri (Klik -> Homepage) & Navigasi Tab Kanan */}
           <div className="w-full flex flex-col md:flex-row md:items-center md:justify-between gap-3.5">
-            {/* Ujung Kiri: BrandLogo "tracves" + Versi 0.3.0 */}
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-3.5">
-                <BrandLogo size="md" />
-                <div className="hidden border-l border-slate-200 pl-3.5 sm:block">
-                  <div className="text-base font-bold text-slate-800">
+                <button
+                  type="button"
+                  onClick={() => handleSwitchView("home")}
+                  title="Kembali ke Homepage tracves"
+                  className="inline-flex items-center rounded-xl py-1 pr-1 transition hover:opacity-85 focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer"
+                >
+                  <BrandLogo size="md" />
+                </button>
+                <div className="hidden border-l border-stone-300 pl-3.5 sm:block">
+                  <div className="text-base font-bold text-stone-800">
                     Perencana Investasi Pintar
                   </div>
-                  <p className="text-base text-slate-500">
-                    v0.3.0 · 100% Client-Side &amp; Privat
+                  <p className="text-base text-stone-500">
+                    v0.4.0 · 100% Client-Side &amp; Privat
                   </p>
                 </div>
               </div>
@@ -509,7 +529,7 @@ export default function HomePage() {
                   type="button"
                   onClick={handleResetAll}
                   title="Reset seluruh data rencana"
-                  className="inline-flex md:hidden items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-2 text-base font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
+                  className="inline-flex md:hidden items-center gap-1.5 rounded-full border border-stone-300 bg-stone-100 px-3.5 py-2 text-base font-semibold text-stone-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-800 cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                   Reset
@@ -517,19 +537,31 @@ export default function HomePage() {
               )}
             </div>
 
-            {/* Ujung Kanan: Tab Switcher Utama ("Kalkulator Rencana" vs "Edukasi Investasi") + Reset */}
+            {/* Ujung Kanan: Tab Navigasi Utama + Reset */}
             <div className="flex flex-wrap items-center justify-between md:justify-end gap-2.5">
               <nav
                 aria-label="Navigasi Utama tracves"
-                className="inline-flex w-full md:w-auto rounded-2xl border border-slate-200 bg-slate-100/90 p-1"
+                className="inline-flex w-full md:w-auto rounded-2xl border border-stone-200 bg-stone-100 p-1"
               >
                 <button
                   type="button"
+                  onClick={() => handleSwitchView("home")}
+                  className={`flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-base font-bold transition cursor-pointer ${
+                    activeView === "home"
+                      ? "bg-stone-50 text-amber-800 shadow-xs ring-1 ring-stone-200"
+                      : "text-stone-600 hover:text-stone-900"
+                  }`}
+                >
+                  <HomeIcon className="h-4 w-4 shrink-0" />
+                  Beranda
+                </button>
+                <button
+                  type="button"
                   onClick={() => handleSwitchView("calculator")}
-                  className={`flex-1 md:flex-initial inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-base font-bold transition cursor-pointer ${
+                  className={`flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-base font-bold transition cursor-pointer ${
                     activeView === "calculator"
-                      ? "bg-white text-rose-700 shadow-xs ring-1 ring-slate-200/80"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-stone-50 text-amber-800 shadow-xs ring-1 ring-stone-200"
+                      : "text-stone-600 hover:text-stone-900"
                   }`}
                 >
                   <Calculator className="h-4 w-4 shrink-0" />
@@ -538,10 +570,10 @@ export default function HomePage() {
                 <button
                   type="button"
                   onClick={() => handleSwitchView("education")}
-                  className={`flex-1 md:flex-initial inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-base font-bold transition cursor-pointer ${
+                  className={`flex-1 md:flex-initial inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-base font-bold transition cursor-pointer ${
                     activeView === "education"
-                      ? "bg-white text-rose-700 shadow-xs ring-1 ring-slate-200/80"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-stone-50 text-amber-800 shadow-xs ring-1 ring-stone-200"
+                      : "text-stone-600 hover:text-stone-900"
                   }`}
                 >
                   <BookOpen className="h-4 w-4 shrink-0" />
@@ -554,7 +586,7 @@ export default function HomePage() {
                   type="button"
                   onClick={handleResetAll}
                   title="Reset seluruh data rencana"
-                  className="hidden md:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-200 bg-white px-4 py-2 text-base font-semibold text-slate-700 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-700 cursor-pointer"
+                  className="hidden md:inline-flex shrink-0 items-center gap-1.5 rounded-full border border-stone-300 bg-stone-100 px-4 py-2 text-base font-semibold text-stone-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-800 cursor-pointer"
                 >
                   <RotateCcw className="h-4 w-4" />
                   Reset
@@ -563,97 +595,134 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Baris Stepper 5-Langkah Terkunci (Hanya saat mode Kalkulator Rencana aktif) */}
+          {/* Centered Hamburger Menu 5 Langkah (Hanya saat mode Kalkulator Rencana aktif) */}
           {activeView === "calculator" && (
-            <nav
-              aria-label="Tahapan Perencana Investasi 5 Langkah"
-              className="w-full border-t border-slate-100 pt-3"
-            >
-              <div
-                className="grid grid-cols-5 gap-2 lg:flex lg:items-center lg:justify-between"
-                role="list"
+            <div className="w-full border-t border-stone-200 pt-3 flex flex-col items-center">
+              <button
+                type="button"
+                aria-expanded={isStepMenuOpen}
+                aria-controls="tracves-step-horizontal-menu"
+                onClick={() => setIsStepMenuOpen((prev) => !prev)}
+                className="inline-flex items-center justify-center gap-2.5 rounded-full border border-amber-300 bg-stone-100 px-5 py-2.5 text-base font-bold text-stone-800 shadow-xs transition hover:border-amber-500 hover:bg-yellow-50 focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer"
               >
-                {WIZARD_STEPS.map((step) => {
-                  const Icon = step.icon;
-                  const isActive = currentStep === step.id;
-                  const isStepFinalized = Boolean(
-                    finalizationStatus[`step${step.id}`]
-                  );
-                  const isCompleted =
-                    currentStep > step.id && isStepFinalized;
+                {isStepMenuOpen ? (
+                  <X className="h-5 w-5 shrink-0 text-amber-700" />
+                ) : (
+                  <Menu className="h-5 w-5 shrink-0 text-amber-700" />
+                )}
+                <span>
+                  Langkah {currentStep} dari 5: {activeStepMeta.fullTitle}
+                </span>
+                <ChevronDown
+                  className={`h-4 w-4 shrink-0 text-stone-600 transition-transform duration-200 ${
+                    isStepMenuOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
 
-                  return (
-                    <div
-                      key={step.id}
-                      role="listitem"
-                      aria-current={isActive ? "step" : undefined}
-                      title={`Langkah ${step.id}: ${step.fullTitle} (Navigasi via tombol bawah)`}
-                      className={`flex lg:flex-1 select-none items-center justify-center gap-2 rounded-full border px-2.5 py-2 lg:px-4 transition ${
-                        isActive
-                          ? "border-rose-200 bg-rose-50 text-rose-700 ring-2 ring-rose-100/80"
-                          : isCompleted
-                          ? "border-slate-200 bg-slate-100 text-slate-800"
-                          : "border-slate-200/80 bg-white text-slate-400"
-                      }`}
-                    >
-                      <span
-                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                          isActive
-                            ? "bg-rose-700 text-white"
-                            : isCompleted
-                            ? "bg-slate-800 text-white"
-                            : "bg-slate-200 text-slate-600"
-                        }`}
-                      >
-                        {isCompleted ? (
-                          <Check className="h-3.5 w-3.5" />
-                        ) : (
-                          <Icon className="h-3.5 w-3.5" />
-                        )}
-                      </span>
-                      <span className="truncate text-base font-bold">
-                        <span className="md:hidden">L{step.id}</span>
-                        <span className="hidden md:inline">
-                          {step.id}. {step.title}
-                        </span>
-                      </span>
-                      {isStepFinalized && (
-                        <Lock className="hidden xl:inline-block h-4 w-4 shrink-0 text-rose-700" />
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            </nav>
+              {/* Anchored Horizontal Menu tepat di bawah tombol Hamburger */}
+              {isStepMenuOpen && (
+                <nav
+                  id="tracves-step-horizontal-menu"
+                  aria-label="Navigasi Horizontal 5 Langkah Investasi"
+                  className="mt-2.5 w-full flex justify-center"
+                >
+                  <div className="inline-flex max-w-full flex-wrap items-center justify-center gap-2 rounded-2xl border border-stone-200 bg-stone-100 p-2 shadow-md">
+                    {WIZARD_STEPS.map((step) => {
+                      const Icon = step.icon;
+                      const isActive = currentStep === step.id;
+                      const isStepFinalized = Boolean(
+                        finalizationStatus[`step${step.id}`]
+                      );
+
+                      return (
+                        <button
+                          key={step.id}
+                          type="button"
+                          onClick={() => handleJumpToStep(step.id)}
+                          aria-current={isActive ? "step" : undefined}
+                          className={`inline-flex items-center gap-2 rounded-xl border px-3.5 py-2 text-base font-bold transition cursor-pointer ${
+                            isActive
+                              ? "border-amber-700 bg-amber-700 text-white shadow-xs"
+                              : isStepFinalized
+                              ? "border-amber-200 bg-yellow-50 text-stone-800 hover:border-amber-400"
+                              : "border-stone-200 bg-stone-50 text-stone-700 hover:bg-stone-200/60"
+                          }`}
+                        >
+                          <span
+                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
+                              isActive
+                                ? "bg-stone-50 text-amber-800"
+                                : isStepFinalized
+                                ? "bg-stone-800 text-amber-300"
+                                : "bg-stone-200 text-stone-700"
+                            }`}
+                          >
+                            {isStepFinalized ? (
+                              <Check className="h-3.5 w-3.5" />
+                            ) : (
+                              <Icon className="h-3.5 w-3.5" />
+                            )}
+                          </span>
+                          <span>
+                            {step.id}. {step.title}
+                          </span>
+                          {isStepFinalized && (
+                            <Lock
+                              className={`h-3.5 w-3.5 shrink-0 ${
+                                isActive ? "text-yellow-100" : "text-amber-700"
+                              }`}
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </nav>
+              )}
+            </div>
           )}
         </div>
       </header>
 
       {/* Main Content Full-Viewport 1:1 */}
       <main className="w-full flex-1 px-4 sm:px-6 lg:px-10 xl:px-12 py-5 sm:py-8">
-        {activeView === "education" ? (
+        {activeView === "home" ? (
+          <HomePage
+            onStartCalculator={() => {
+              updateAppState({ currentStep: 1 });
+              handleSwitchView("calculator");
+            }}
+            onOpenEducation={() => handleSwitchView("education")}
+            hasSavedPlan={hasSavedPlan}
+            savedGoalName={
+              finalizedData.goalData?.goalName || draftData.goalData?.goalName
+            }
+            onResumeCalculator={() => handleSwitchView("calculator")}
+          />
+        ) : activeView === "education" ? (
           <EducationPage
             onGoToCalculator={() => handleSwitchView("calculator")}
           />
         ) : (
           <>
-            {/* Sub-info Strip: Button-Only Navigation Reminder */}
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1 text-base text-slate-600">
-              <span className="font-medium text-slate-700">
+            {/* Sub-info Strip */}
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1 text-base text-stone-600">
+              <span className="font-medium text-stone-700">
                 Langkah {currentStep} dari 5:{" "}
-                <strong className="text-slate-800">
-                  {WIZARD_STEPS[currentStep - 1].fullTitle}
+                <strong className="text-stone-900">
+                  {activeStepMeta.fullTitle}
                 </strong>{" "}
-                — {WIZARD_STEPS[currentStep - 1].subtitle}
+                — {activeStepMeta.subtitle}
               </span>
-              <span className="inline-flex items-center gap-1.5 text-base text-slate-600">
-                <Lock className="h-4 w-4 text-rose-700" />
-                Navigasi langkah via tombol di bawah form
+              <span className="inline-flex items-center gap-1.5 text-base text-stone-600">
+                <Lock className="h-4 w-4 text-amber-700" />
+                Status kunci finalisasi tetap dijaga di setiap langkah
               </span>
             </div>
 
-            {/* Active Step Card Container (Full Width) */}
-            <div className="w-full rounded-3xl border border-slate-200/90 bg-white p-5 shadow-sm sm:p-6 lg:p-8">
+            {/* Active Step Card Container (Full Width Soft Cream Surface) */}
+            <div className="w-full rounded-3xl border border-stone-200 bg-stone-100 p-5 shadow-sm sm:p-6 lg:p-8">
               {currentStep === 1 ? (
                 <StepGoal
                   draftGoalData={draftData.goalData}
@@ -664,8 +733,7 @@ export default function HomePage() {
                   onReset={handleResetAll}
                   onNext={() => {
                     if (!finalizationStatus.step1) return;
-                    updateAppState({ currentStep: 2 });
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    handleJumpToStep(2);
                   }}
                 />
               ) : currentStep === 2 ? (
@@ -675,14 +743,10 @@ export default function HomePage() {
                   isFinalized={finalizationStatus.step2}
                   onDraftChange={handleDraftQuizChange}
                   onFinalize={handleFinalizeStep2}
-                  onBack={() => {
-                    updateAppState({ currentStep: 1 });
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
+                  onBack={() => handleJumpToStep(1)}
                   onNext={() => {
                     if (!finalizationStatus.step2) return;
-                    updateAppState({ currentStep: 3 });
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    handleJumpToStep(3);
                   }}
                 />
               ) : currentStep === 3 ? (
@@ -698,14 +762,10 @@ export default function HomePage() {
                   isFinalized={finalizationStatus.step3}
                   onDraftChange={handleDraftStressChange}
                   onFinalize={handleFinalizeStep3}
-                  onBack={() => {
-                    updateAppState({ currentStep: 2 });
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
+                  onBack={() => handleJumpToStep(2)}
                   onNext={() => {
                     if (!finalizationStatus.step3) return;
-                    updateAppState({ currentStep: 4 });
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    handleJumpToStep(4);
                   }}
                 />
               ) : currentStep === 4 ? (
@@ -721,14 +781,10 @@ export default function HomePage() {
                   isFinalized={finalizationStatus.step4}
                   onDraftInstrumentChange={handleDraftInstrumentChange}
                   onFinalize={handleFinalizeStep4}
-                  onBack={() => {
-                    updateAppState({ currentStep: 3 });
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
+                  onBack={() => handleJumpToStep(3)}
                   onNext={() => {
                     if (!finalizationStatus.step4) return;
-                    updateAppState({ currentStep: 5 });
-                    window.scrollTo({ top: 0, behavior: "smooth" });
+                    handleJumpToStep(5);
                   }}
                 />
               ) : (
@@ -746,14 +802,13 @@ export default function HomePage() {
                     finalizedData.selectedInstrumentId ||
                     draftData.selectedInstrumentId
                   }
+                  finalizationStatus={finalizationStatus}
                   isFinalized={finalizationStatus.step5}
                   onFinalizeStep5={handleFinalizeStep5}
                   checkedChecklist={checkedChecklist}
                   onToggleChecklist={handleToggleChecklist}
-                  onBackToRecommendation={() => {
-                    updateAppState({ currentStep: 4 });
-                    window.scrollTo({ top: 0, behavior: "smooth" });
-                  }}
+                  onBackToRecommendation={() => handleJumpToStep(4)}
+                  onGoToStep={handleJumpToStep}
                   onSaveAndDownloadPDF={handleSaveAndDownloadPDF}
                   onResetAll={handleResetAll}
                   lastSavedText={lastSavedText}
@@ -764,16 +819,18 @@ export default function HomePage() {
         )}
       </main>
 
-      {/* Footer Full-Width */}
-      <footer className="w-full border-t border-slate-200 bg-white py-5">
-        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 flex flex-col gap-2 text-base text-slate-600 sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            <strong className="text-slate-800">tracves</strong> v0.3.0 —
+      {/* Footer Full-Width & Kredit Resmi v0.4.0 */}
+      <footer className="w-full border-t border-stone-200 bg-stone-100 py-5">
+        <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 flex flex-col gap-2 text-base text-stone-600 lg:flex-row lg:items-center lg:justify-between">
+          <p className="font-medium text-stone-700">
+            <strong className="text-stone-900">tracves</strong> v0.4.0 —
             Perencana Investasi Pintar &amp; Edukasi Keuangan (100% Client-Side).
           </p>
-          <p>
-            Catatan: Estimasi return, pajak, dan biaya bersifat simulasi edukatif
-            untuk membantu perencanaan keuangan pribadi.
+          <p className="leading-relaxed text-stone-700">
+            Catatan &amp; Kredit: Proyek tracves (v0.4.0) ini dibuat hanya untuk
+            iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial
+            dan belum diseriusin. Seluruh perhitungan bersifat simulasi
+            edukatif.
           </p>
         </div>
       </footer>
