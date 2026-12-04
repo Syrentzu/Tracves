@@ -1,54 +1,29 @@
 "use client";
 
-import { useMemo } from "react";
+import { useState } from "react";
 import {
-  SlidersHorizontal,
-  TrendingUp,
-  AlertTriangle,
-  CheckCircle2,
+  Sliders,
   ArrowLeft,
   ArrowRight,
-  Lock,
-  Clock,
-  Shield,
-  Sparkles,
+  CheckCircle2,
+  AlertTriangle,
   RotateCcw,
+  Lock,
+  TrendingUp,
+  ShieldAlert,
+  PauseCircle,
+  Zap,
+  Info,
 } from "lucide-react";
-import { calculateRiskProfile } from "@/utils/riskScoring";
 import {
-  calculateFutureValueInflation,
-  calculateInvestmentPlan,
-  simulateStressTest,
   formatIDR,
   formatPercent,
   formatDurationMonths,
   toSafeNumber,
 } from "@/utils/investmentMath";
 
-const STRESS_PRESETS = [
-  {
-    id: "ringan",
-    label: "Ringan (-1% / +0,5%)",
-    returnDeltaPct: -1,
-    inflationDeltaPct: 0.5,
-  },
-  {
-    id: "standar",
-    label: "Standar (-2% / +1,5%)",
-    returnDeltaPct: -2,
-    inflationDeltaPct: 1.5,
-  },
-  {
-    id: "krisis",
-    label: "Krisis Pasar (-4% / +3%)",
-    returnDeltaPct: -4,
-    inflationDeltaPct: 3,
-  },
-];
-
 export default function StepSimulation({
-  finalizedGoalData,
-  finalizedQuizAnswers,
+  liveSyncedState,
   draftStressConfig,
   finalizedStressConfig,
   isFinalized,
@@ -57,129 +32,65 @@ export default function StepSimulation({
   onBack,
   onNext,
 }) {
-  const riskSummary = useMemo(
-    () => calculateRiskProfile(finalizedQuizAnswers || {}),
-    [finalizedQuizAnswers]
-  );
+  const { stressResult, riskSummary, plan, targetFV, activeInstrument } =
+    liveSyncedState;
 
-  const safeTargetPV = toSafeNumber(finalizedGoalData?.targetAmount, 0, 0);
-  const safeInitial = toSafeNumber(finalizedGoalData?.initialCapital, 0, 0);
-  const safeYears = Math.round(toSafeNumber(finalizedGoalData?.years, 5, 1, 40));
-  const safeInflation = toSafeNumber(finalizedGoalData?.inflationRate, 4, 0, 30);
+  const draftReturnDelta = toSafeNumber(draftStressConfig.returnDeltaPct, -2);
+  const draftInflationDelta = toSafeNumber(draftStressConfig.inflationDeltaPct, 1.5);
+  const draftCrashPct = toSafeNumber(draftStressConfig.marketCrashPct, 0);
+  const draftCrashTiming = draftStressConfig.crashTiming || "year2";
+  const draftPauseMonths = toSafeNumber(draftStressConfig.pauseMonths, 0);
 
-  const benchmarkNetReturnPct = toSafeNumber(
-    riskSummary.profile.benchmarkNetReturnPct,
-    7.5,
-    0,
-    30
-  );
+  const finalizedStress = finalizedStressConfig
+    ? finalizedStressConfig
+    : draftStressConfig;
 
-  const draftReturnDelta = toSafeNumber(
-    draftStressConfig?.returnDeltaPct,
-    -2,
-    -10,
-    0
-  );
-  const draftInflationDelta = toSafeNumber(
-    draftStressConfig?.inflationDeltaPct,
-    1.5,
-    0,
-    10
-  );
+  const handleFieldChange = (field, value) => {
+    onDraftChange({
+      ...draftStressConfig,
+      [field]: value,
+    });
+  };
 
-  // Kalkulasi resmi HANYA dihitung dari finalizedStressConfig setelah finalisasi langkah 3
-  const officialStress = finalizedStressConfig || draftStressConfig;
-  const officialReturnDelta = toSafeNumber(
-    officialStress?.returnDeltaPct,
-    -2,
-    -10,
-    0
-  );
-  const officialInflationDelta = toSafeNumber(
-    officialStress?.inflationDeltaPct,
-    1.5,
-    0,
-    10
-  );
-
-  const normalTargetFV = useMemo(
-    () => calculateFutureValueInflation(safeTargetPV, safeInflation, safeYears),
-    [safeTargetPV, safeInflation, safeYears]
-  );
-
-  const benchmarkPlan = useMemo(
-    () =>
-      calculateInvestmentPlan({
-        targetFV: normalTargetFV,
-        initialCapital: safeInitial,
-        annualNetReturnPct: benchmarkNetReturnPct,
-        years: safeYears,
-      }),
-    [normalTargetFV, safeInitial, benchmarkNetReturnPct, safeYears]
-  );
-
-  const officialStressResult = useMemo(
-    () =>
-      simulateStressTest({
-        presentValue: safeTargetPV,
-        initialCapital: safeInitial,
-        baseInflationPct: safeInflation,
-        baseNetReturnPct: benchmarkNetReturnPct,
-        years: safeYears,
-        normalMonthlyContribution: benchmarkPlan.monthlyContribution,
-        returnDeltaPct: officialReturnDelta,
-        inflationDeltaPct: officialInflationDelta,
-      }),
-    [
-      safeTargetPV,
-      safeInitial,
-      safeInflation,
-      benchmarkNetReturnPct,
-      safeYears,
-      benchmarkPlan.monthlyContribution,
-      officialReturnDelta,
-      officialInflationDelta,
-    ]
-  );
-
-  const handleFinalizeSubmit = (e) => {
+  const handleFinalizeClick = (e) => {
     e.preventDefault();
     onFinalize({
       returnDeltaPct: draftReturnDelta,
       inflationDeltaPct: draftInflationDelta,
+      marketCrashPct: draftCrashPct,
+      crashTiming: draftCrashTiming,
+      pauseMonths: draftPauseMonths,
     });
   };
 
   return (
-    <form onSubmit={handleFinalizeSubmit} className="space-y-6" noValidate>
-      {/* Header Section */}
-      <div className="flex flex-col gap-3 border-b border-[#D5E5E5] pb-5 sm:flex-row sm:items-center sm:justify-between">
+    <form onSubmit={handleFinalizeClick} className="space-y-6" noValidate>
+      {/* Header Section + Status Badge */}
+      <div className="flex flex-col gap-4 border-b border-[#D5E5E5] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-1.5 text-[14px] sm:text-base font-semibold text-[#0D7377]">
-            <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#0D7377]" />
-            <span>Langkah 3 dari 5 — Simulasi &amp; Parameter Stress Test</span>
+            <Sliders className="h-4 w-4 shrink-0 text-[#0D7377]" />
+            <span>Langkah 3 dari 5 — Simulasi &amp; Stress Test</span>
           </div>
           <h2 className="mt-3 text-2xl font-extrabold text-[#1E293B] sm:text-3xl lg:text-4xl break-words">
-            Uji Ketahanan Rencana (Normal vs Skenario Pesimis)
+            Simulasi Multi-Skenario &amp; Ketahanan Stres
           </h2>
           <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
-            Atur skenario penurunan imbal hasil dan lonjakan inflasi sebelum
-            memilih produk investasi, lalu tekan{" "}
-            <strong className="text-[#1E293B]">
-              Finalisasi Parameter Simulasi
-            </strong>
-            .
+            Uji ketahanan portofolio Anda terhadap penurunan imbal hasil, lonjakan
+            inflasi, guncangan pasar, dan jeda setoran bulanan. Tekan{" "}
+            <strong className="text-[#1E293B]">Finalisasi Skenario Stress Test</strong>{" "}
+            untuk mengunci parameter.
           </p>
         </div>
 
         <div className="shrink-0">
           {isFinalized ? (
-            <span className="min-h-[44px] inline-flex items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-4 py-2 text-[14px] sm:text-base font-bold text-[#0D7377]">
+            <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-4 py-2 text-[14px] sm:text-base font-bold text-[#0D7377]">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#14B8A6]" />
               <span>Sudah Difinalisasi</span>
             </span>
           ) : (
-            <span className="min-h-[44px] inline-flex items-center gap-2 rounded-full border border-[#FAD2C8] bg-[#FFF5F2] px-4 py-2 text-[14px] sm:text-base font-bold text-[#C24B31]">
+            <span className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#FAD2C8] bg-[#FFF5F2] px-4 py-2 text-[14px] sm:text-base font-bold text-[#C24B31]">
               <AlertTriangle className="h-4 w-4 shrink-0 text-[#E06D53]" />
               <span>Belum Difinalisasi</span>
             </span>
@@ -187,302 +98,295 @@ export default function StepSimulation({
         </div>
       </div>
 
-      {/* Ringkasan Input Terkunci dari Langkah 1 & 2 */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4 rounded-2xl border border-[#D5E5E5] bg-[#F4F9F9] p-4 sm:p-5">
+      {/* Live Sync Summary Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] p-4 sm:p-5 text-[#1E293B]">
         <div className="min-w-0">
-          <div className="text-[14px] sm:text-base font-semibold text-[#475569]">
-            Tujuan &amp; Jangka Waktu
+          <div className="text-[13px] sm:text-base font-semibold text-[#475569]">
+            Profil &amp; Instrumen Aktif
           </div>
-          <div className="mt-1 text-[15px] sm:text-base font-extrabold text-[#1E293B] break-words">
-            {finalizedGoalData?.goalName || "Tujuan Anda"} ({safeYears} thn)
+          <div className="mt-1 text-base sm:text-lg font-extrabold text-[#0D7377] truncate">
+            {riskSummary.profile.name} · {activeInstrument.shortName}
           </div>
         </div>
         <div className="min-w-0">
-          <div className="text-[14px] sm:text-base font-semibold text-[#475569]">
-            Target FV Normal (Inflasi {formatPercent(safeInflation, 1)})
+          <div className="text-[13px] sm:text-base font-semibold text-[#475569]">
+            Target Dana (FV / Inflasi)
           </div>
-          <div className="mt-1 text-[15px] sm:text-base font-extrabold tabular-nums text-[#0D7377] break-words">
-            {formatIDR(normalTargetFV)}
-          </div>
-        </div>
-        <div className="min-w-0">
-          <div className="text-[14px] sm:text-base font-semibold text-[#475569]">
-            Profil Risiko (Langkah 2)
-          </div>
-          <div className="mt-1 inline-flex items-center gap-1.5 text-[15px] sm:text-base font-extrabold text-[#1E293B]">
-            <Shield className="h-4 w-4 shrink-0 text-[#0D7377]" />
-            <span>{riskSummary.profile.name}</span>
+          <div className="mt-1 text-base sm:text-lg font-extrabold tabular-nums text-[#1E293B] truncate">
+            {formatIDR(targetFV)}
           </div>
         </div>
         <div className="min-w-0">
-          <div className="text-[14px] sm:text-base font-semibold text-[#475569]">
-            Return Acuan Profil
+          <div className="text-[13px] sm:text-base font-semibold text-[#475569]">
+            Setoran Rutin Awal (Tahun 1)
           </div>
-          <div className="mt-1 text-[15px] sm:text-base font-extrabold tabular-nums text-[#1E293B]">
-            {formatPercent(benchmarkNetReturnPct, 1)} bersih / thn
+          <div className="mt-1 text-base sm:text-lg font-extrabold tabular-nums text-[#0D7377] truncate">
+            {formatIDR(plan.monthlyContribution)} / bln
           </div>
         </div>
       </div>
 
-      {/* Panel 2 Kolom: Kiri Kontrol Slider Stress Test, Kanan Hasil Simulasi Terkunci */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 items-stretch">
-        {/* Kiri: Kontrol Pengaturan Stress Test (Draft - Soft Coral / Peach) */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#FAD2C8] bg-[#FFF5F2] p-4 sm:p-6 space-y-4 sm:space-y-5 min-w-0">
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-[#FAD2C8] bg-white px-3.5 py-1 text-[14px] sm:text-base font-bold text-[#C24B31]">
-                <AlertTriangle className="h-4 w-4 shrink-0 text-[#E06D53]" />
-                <span>Pengaturan Parameter Uji (Draft)</span>
-              </span>
-              <button
-                type="button"
-                onClick={() =>
-                  onDraftChange({
-                    returnDeltaPct: -2,
-                    inflationDeltaPct: 1.5,
-                  })
-                }
-                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#FAD2C8] bg-white px-3.5 py-2 text-[14px] sm:text-base font-semibold text-[#C24B31] transition hover:bg-[#FFEBE5] cursor-pointer"
-              >
-                <RotateCcw className="h-4 w-4 shrink-0 text-[#E06D53]" />
-                <span>Reset Default</span>
-              </button>
-            </div>
-
-            {/* Preset Skenario Cepat */}
-            <div className="space-y-2">
-              <div className="text-[15px] sm:text-base font-bold text-[#1E293B]">
-                Pilih Preset Skenario Cepat:
+      {/* 3 Skenario Utama Comparison Cards */}
+      <div className="space-y-3">
+        <h3 className="text-lg sm:text-xl font-bold text-[#1E293B]">
+          Perbandingan 3 Skenario Ekonomi
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {/* Skenario Optimis */}
+          <div className="flex flex-col justify-between rounded-2xl border border-[#B8DFDF] bg-white p-5 shadow-xs">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#E6F4F4] px-3 py-1 text-[13px] sm:text-base font-bold text-[#0D7377]">
+                <TrendingUp className="h-4 w-4 shrink-0 text-[#14B8A6]" />
+                <span>Skenario Optimis</span>
               </div>
-              <div className="flex flex-wrap gap-2.5">
-                {STRESS_PRESETS.map((preset) => {
-                  const isActive =
-                    draftReturnDelta === preset.returnDeltaPct &&
-                    draftInflationDelta === preset.inflationDeltaPct;
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() =>
-                        onDraftChange({
-                          returnDeltaPct: preset.returnDeltaPct,
-                          inflationDeltaPct: preset.inflationDeltaPct,
-                        })
-                      }
-                      className={`min-h-[44px] rounded-xl border px-3.5 py-2 text-[14px] sm:text-base font-semibold transition cursor-pointer ${
-                        isActive
-                          ? "border-[#0D7377] bg-[#0D7377] text-white"
-                          : "border-[#FAD2C8] bg-white text-[#475569] hover:bg-[#F4F9F9] hover:text-[#1E293B]"
-                      }`}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
+              <div className="mt-3 text-xs sm:text-sm text-[#475569]">
+                Return +2% di atas baseline ({stressResult.optimisticNetReturnPct.toFixed(1)}%/thn), tanpa guncangan.
               </div>
             </div>
-
-            {/* Slider 1: Penurunan Return */}
-            <div className="space-y-2.5 rounded-xl border border-[#FAD2C8] bg-white p-3.5 sm:p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[15px] sm:text-base">
-                <span className="flex items-center gap-2 font-bold text-[#1E293B]">
-                  <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#E06D53]" />
-                  <span>Penurunan Return Bersih</span>
-                </span>
-                <span className="rounded-md border border-[#FAD2C8] bg-[#FFF5F2] px-3 py-1 font-extrabold tabular-nums text-[#C24B31]">
-                  {formatPercent(draftReturnDelta, 1)}
-                </span>
-              </div>
-              <div className="min-h-[44px] flex items-center">
-                <input
-                  type="range"
-                  aria-label="Slider penurunan return bersih"
-                  min={-6}
-                  max={0}
-                  step={0.5}
-                  value={draftReturnDelta}
-                  onChange={(e) =>
-                    onDraftChange({
-                      ...draftStressConfig,
-                      returnDeltaPct: Number(e.target.value),
-                    })
-                  }
-                  className="h-2.5 w-full cursor-pointer accent-[#E06D53]"
-                />
-              </div>
-              <div className="flex justify-between text-[13px] sm:text-base text-[#475569]">
-                <span>-6,0% (Pesimis)</span>
-                <span>-2,0%</span>
-                <span>0% (Normal)</span>
+            <div className="mt-4 border-t border-[#D5E5E5] pt-3">
+              <div className="text-[13px] sm:text-base text-[#475569]">Estimasi Saldo Akhir</div>
+              <div className="text-xl sm:text-2xl font-extrabold tabular-nums text-[#0D7377] mt-0.5 break-words">
+                {formatIDR(stressResult.optimisticFinalBalance)}
               </div>
             </div>
+          </div>
 
-            {/* Slider 2: Kenaikan Inflasi */}
-            <div className="space-y-2.5 rounded-xl border border-[#FAD2C8] bg-white p-3.5 sm:p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-[15px] sm:text-base">
-                <span className="flex items-center gap-2 font-bold text-[#1E293B]">
-                  <TrendingUp className="h-4 w-4 shrink-0 text-[#0D7377]" />
-                  <span>Kenaikan Inflasi Tahunan</span>
-                </span>
-                <span className="rounded-md border border-[#B8DFDF] bg-[#E6F4F4] px-3 py-1 font-extrabold tabular-nums text-[#0D7377]">
-                  +{formatPercent(draftInflationDelta, 1)}
-                </span>
+          {/* Skenario Normal (Baseline) */}
+          <div className="flex flex-col justify-between rounded-2xl border border-[#0D7377] bg-[#E6F4F4]/70 p-5 shadow-sm ring-2 ring-[#B8DFDF]">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#0D7377] px-3 py-1 text-[13px] sm:text-base font-bold text-white">
+                <Zap className="h-4 w-4 shrink-0 text-[#14B8A6]" />
+                <span>Skenario Normal (Baseline)</span>
               </div>
-              <div className="min-h-[44px] flex items-center">
-                <input
-                  type="range"
-                  aria-label="Slider kenaikan inflasi tahunan"
-                  min={0}
-                  max={5}
-                  step={0.5}
-                  value={draftInflationDelta}
-                  onChange={(e) =>
-                    onDraftChange({
-                      ...draftStressConfig,
-                      inflationDeltaPct: Number(e.target.value),
-                    })
-                  }
-                  className="h-2.5 w-full cursor-pointer accent-[#0D7377]"
-                />
-              </div>
-              <div className="flex justify-between text-[13px] sm:text-base text-[#475569]">
-                <span>+0% (Normal)</span>
-                <span>+1,5%</span>
-                <span>+5,0% (Tinggi)</span>
+              <div className="mt-3 text-xs sm:text-sm text-[#475569]">
+                Sesuai asumsi awal rencana &amp; instrumen terpilih.
               </div>
             </div>
-
-            {/* Ringkasan Asumsi Draft */}
-            <div className="rounded-xl border border-[#FAD2C8] bg-white p-3.5 sm:p-4 text-[15px] sm:text-base">
-              <div className="font-bold text-[#1E293B]">
-                Pratinjau Parameter Asumsi (Draft):
+            <div className="mt-4 border-t border-[#B8DFDF] pt-3">
+              <div className="text-[13px] sm:text-base text-[#475569]">Estimasi Saldo Akhir</div>
+              <div className="text-xl sm:text-2xl font-extrabold tabular-nums text-[#1E293B] mt-0.5 break-words">
+                {formatIDR(plan.projectedFinalBalance)}
               </div>
-              <div className="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[15px] sm:text-base text-[#475569]">
-                <div>
-                  Return Stres:{" "}
-                  <strong className="tabular-nums text-[#C24B31]">
-                    {formatPercent(
-                      Math.max(-20, benchmarkNetReturnPct + draftReturnDelta),
-                      1
-                    )}
-                    /thn
-                  </strong>
+            </div>
+          </div>
+
+          {/* Skenario Pesimis (Stress Test) */}
+          <div className="flex flex-col justify-between rounded-2xl border border-[#FAD2C8] bg-[#FFF5F2] p-5 shadow-xs">
+            <div>
+              <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#FFF5F2] border border-[#FAD2C8] px-3 py-1 text-[13px] sm:text-base font-bold text-[#C24B31]">
+                <ShieldAlert className="h-4 w-4 shrink-0 text-[#E06D53]" />
+                <span>Skenario Pesimis (Stres)</span>
+              </div>
+              <div className="mt-3 text-xs sm:text-sm text-[#475569]">
+                Return tertekan ({stressResult.stressedNetReturnPct.toFixed(1)}%), inflasi {stressResult.stressedInflationPct.toFixed(1)}% + guncangan.
+              </div>
+            </div>
+            <div className="mt-4 border-t border-[#FAD2C8] pt-3">
+              <div className="text-[13px] sm:text-base text-[#475569]">Saldo Akhir / Defisit</div>
+              <div className="text-xl sm:text-2xl font-extrabold tabular-nums text-[#C24B31] mt-0.5 break-words">
+                {formatIDR(stressResult.balanceAtTargetYear)}
+              </div>
+              {stressResult.shortfallAtTargetYear > 0 && (
+                <div className="mt-1 text-[13px] font-bold text-[#C24B31]">
+                  Defisit: {formatIDR(stressResult.shortfallAtTargetYear)}
                 </div>
-                <div>
-                  Inflasi Stres:{" "}
-                  <strong className="tabular-nums text-[#0D7377]">
-                    {formatPercent(safeInflation + draftInflationDelta, 1)}/thn
-                  </strong>
-                </div>
-              </div>
+              )}
             </div>
           </div>
         </div>
+      </div>
 
-        {/* Kanan: Hasil Resmi Simulasi Normal vs Stress Test (Setelah Finalisasi) */}
-        {isFinalized && finalizedStressConfig ? (
-          <div className="flex flex-col justify-between rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] p-4 sm:p-6 text-[#1E293B] space-y-5 shadow-[0_2px_12px_-4px_rgba(13,115,119,0.06)] min-w-0">
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="inline-flex items-center gap-2 text-[14px] sm:text-base font-bold uppercase tracking-wider text-[#0D7377]">
-                  <CheckCircle2 className="h-4 w-4 shrink-0 text-[#14B8A6]" />
-                  <span>Simulasi Terkunci (Acuan {riskSummary.profile.name})</span>
-                </div>
-                <span className="rounded-full border border-[#B8DFDF] bg-white px-3 py-1 text-[13px] sm:text-base font-bold tabular-nums text-[#0D7377]">
-                  {formatPercent(officialStressResult.stressedNetReturnPct, 1)}{" "}
-                  · Inflasi{" "}
-                  {formatPercent(officialStressResult.stressedInflationPct, 1)}
-                </span>
-              </div>
+      {/* Advanced Stress Test Sliders & Shock Controls */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Kolom Kiri: Sliders Return & Inflasi */}
+        <div className="space-y-5 rounded-2xl border border-[#D5E5E5] bg-[#F4F9F9] p-5">
+          <h3 className="text-lg font-bold text-[#1E293B]">
+            Pengaturan Parameter Stres Lanjutan
+          </h3>
 
-              <div className="rounded-xl border border-[#D5E5E5] bg-white p-3.5 sm:p-4 space-y-3 text-[15px] sm:text-base">
-                <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#D5E5E5] pb-2.5">
-                  <span className="text-[#475569]">Target Normal (FV)</span>
-                  <span className="font-bold tabular-nums text-[#1E293B] break-words">
-                    {formatIDR(normalTargetFV)}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#D5E5E5] pb-2.5">
-                  <span className="text-[#475569]">Target Stress Test</span>
-                  <span className="text-base sm:text-lg font-extrabold tabular-nums text-[#C24B31] break-words">
-                    {formatIDR(officialStressResult.stressedTargetFV)}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#D5E5E5] pb-2.5">
-                  <span className="text-[#475569]">
-                    Setoran Acuan Normal / Bln
-                  </span>
-                  <span className="font-bold tabular-nums text-[#1E293B] break-words">
-                    {formatIDR(benchmarkPlan.monthlyContribution)}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#D5E5E5] pb-2.5">
-                  <span className="flex items-center gap-1.5 text-[#475569]">
-                    <Clock className="h-4 w-4 shrink-0 text-[#0D7377]" />
-                    <span>Waktu Tercapai Saat Stres</span>
-                  </span>
-                  <span className="font-extrabold text-[#1E293B]">
-                    {officialStressResult.isUnreachableWithinCap
-                      ? "> 100 tahun"
-                      : formatDurationMonths(officialStressResult.reachedMonths)}
-                  </span>
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-1.5">
-                  <span className="text-[#475569]">Dampak Keterlambatan</span>
-                  <span
-                    className={`font-bold ${
-                      officialStressResult.isUnreachableWithinCap ||
-                      officialStressResult.delayMonths > 0
-                        ? "text-[#C24B31]"
-                        : "text-[#0D7377]"
-                    }`}
-                  >
-                    {officialStressResult.isUnreachableWithinCap
-                      ? "Butuh penyesuaian setoran"
-                      : officialStressResult.delayMonths > 0
-                      ? `Terlambat ${formatDurationMonths(
-                          officialStressResult.delayMonths
-                        )}`
-                      : "Tetap tepat waktu"}
-                  </span>
-                </div>
-              </div>
+          {/* Slider Return Delta */}
+          <div className="space-y-2">
+            <div className="flex justify-between items-center text-[15px] font-bold text-[#1E293B]">
+              <span>Penurunan Return Tahunan</span>
+              <span className="rounded-md bg-[#FFF5F2] border border-[#FAD2C8] px-2.5 py-0.5 text-sm font-extrabold text-[#C24B31]">
+                {draftReturnDelta}%
+              </span>
             </div>
-
-            <div className="rounded-xl border border-[#095255] bg-[#0D7377] p-4 text-[15px] sm:text-base text-white">
-              <div className="font-bold text-white break-words">
-                {officialStressResult.extraMonthlyNeeded > 0
-                  ? `Buffer Keamanan Acuan: +${formatIDR(
-                      officialStressResult.extraMonthlyNeeded
-                    )} / bulan`
-                  : "Modal Awal & Setoran Acuan Cukup Tangguh"}
-              </div>
-              <p className="mt-1.5 text-[14px] sm:text-base leading-relaxed text-[#E6F4F4] break-words">
-                Parameter ini telah terkunci dan akan diterapkan secara presisi
-                pada produk investasi pilihan Anda di Langkah 4.
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] p-5 sm:p-8 text-center">
-            <Sparkles className="h-10 w-10 text-[#0D7377]" />
-            <h3 className="mt-3 text-lg sm:text-xl font-bold text-[#1E293B]">
-              Parameter Simulasi Belum Difinalisasi
-            </h3>
-            <p className="mt-2 max-w-md text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
-              Geser slider atau pilih preset skenario, lalu tekan{" "}
-              <strong className="text-[#1E293B]">
-                &ldquo;Finalisasi Parameter Simulasi&rdquo;
-              </strong>{" "}
-              untuk mengunci asumsi Stress Test sebelum memilih produk di Langkah 4.
+            <input
+              type="range"
+              min={-10}
+              max={0}
+              step={1}
+              value={draftReturnDelta}
+              onChange={(e) =>
+                handleFieldChange("returnDeltaPct", Number(e.target.value))
+              }
+              className="h-2.5 w-full cursor-pointer accent-[#E06D53]"
+            />
+            <p className="text-[14px] text-[#475569]">
+              Simulasi penurunan imbal hasil portofolio dari asumsi normal (hingga -10%).
             </p>
           </div>
-        )}
+
+          {/* Slider Inflasi Delta */}
+          <div className="space-y-2">
+            <div className="flex justify-between items-center text-[15px] font-bold text-[#1E293B]">
+              <span>Lonjakan Inflasi Ekstrem</span>
+              <span className="rounded-md bg-[#FFF5F2] border border-[#FAD2C8] px-2.5 py-0.5 text-sm font-extrabold text-[#C24B31]">
+                +{draftInflationDelta}%
+              </span>
+            </div>
+            <input
+              type="range"
+              min={0}
+              max={6}
+              step={0.5}
+              value={draftInflationDelta}
+              onChange={(e) =>
+                handleFieldChange("inflationDeltaPct", Number(e.target.value))
+              }
+              className="h-2.5 w-full cursor-pointer accent-[#E06D53]"
+            />
+            <p className="text-[14px] text-[#475569]">
+              Simulasi kenaikan inflasi tambahan di atas asumsi dasar (hingga +6%).
+            </p>
+          </div>
+        </div>
+
+        {/* Kolom Kanan: Market Crash Shock & Contribution Pause */}
+        <div className="space-y-5 rounded-2xl border border-[#D5E5E5] bg-[#F4F9F9] p-5">
+          <h3 className="text-lg font-bold text-[#1E293B]">
+            Guncangan Pasar &amp; Jeda Setoran
+          </h3>
+
+          {/* Market Crash Shock */}
+          <div className="space-y-2.5">
+            <label className="block text-[15px] font-bold text-[#1E293B]">
+              Guncangan Market Crash Mendadak
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: "Tanpa Crash (0%)", val: 0 },
+                { label: "Koreksi Sedang (-15%)", val: -15 },
+                { label: "Koreksi Berat (-30%)", val: -30 },
+              ].map((item) => {
+                const isSelected = draftCrashPct === item.val;
+                return (
+                  <button
+                    key={item.val}
+                    type="button"
+                    onClick={() => handleFieldChange("marketCrashPct", item.val)}
+                    className={`min-h-[44px] rounded-xl border p-2.5 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                      isSelected
+                        ? "border-[#E06D53] bg-[#FFF5F2] text-[#C24B31] ring-1 ring-[#FAD2C8]"
+                        : "border-[#D5E5E5] bg-white text-[#475569] hover:bg-[#E6F4F4]/50"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            {draftCrashPct < 0 && (
+              <div className="pt-2 flex items-center gap-2">
+                <span className="text-sm font-semibold text-[#475569]">Timing Crash:</span>
+                <select
+                  value={draftCrashTiming}
+                  onChange={(e) => handleFieldChange("crashTiming", e.target.value)}
+                  className="rounded-lg border border-[#D5E5E5] bg-white px-3 py-1.5 text-sm font-semibold text-[#1E293B]"
+                >
+                  <option value="year2">Tahun ke-2 (Bulan ke-24)</option>
+                  <option value="midpoint">Pertengahan Periode Investasi</option>
+                </select>
+              </div>
+            )}
+          </div>
+
+          {/* Contribution Pause */}
+          <div className="space-y-2.5 pt-2">
+            <label className="flex items-center gap-2 text-[15px] font-bold text-[#1E293B]">
+              <PauseCircle className="h-4 w-4 shrink-0 text-[#0D7377]" />
+              <span>Jeda Setoran Rutin (Darurat)</span>
+            </label>
+            <div className="grid grid-cols-4 gap-2">
+              {[
+                { label: "0 Bln", val: 0 },
+                { label: "3 Bln", val: 3 },
+                { label: "6 Bln", val: 6 },
+                { label: "12 Bln", val: 12 },
+              ].map((item) => {
+                const isSelected = draftPauseMonths === item.val;
+                return (
+                  <button
+                    key={item.val}
+                    type="button"
+                    onClick={() => handleFieldChange("pauseMonths", item.val)}
+                    className={`min-h-[44px] rounded-xl border p-2 text-xs sm:text-sm font-bold transition cursor-pointer ${
+                      isSelected
+                        ? "border-[#0D7377] bg-[#E6F4F4] text-[#0D7377] ring-1 ring-[#B8DFDF]"
+                        : "border-[#D5E5E5] bg-white text-[#475569] hover:bg-[#E6F4F4]/50"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Action Footer 3 Posisi (Kiri - Tengah - Kanan) */}
+      {/* Automated Mitigation Box */}
+      <div className="rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] p-5 text-[#1E293B]">
+        <div className="flex items-start gap-3">
+          <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#0D7377]" />
+          <div className="space-y-2 min-w-0">
+            <h4 className="font-bold text-base text-[#1E293B]">
+              Rekomendasi Mitigasi Otomatis Under Stress
+            </h4>
+            <p className="text-sm sm:text-base leading-relaxed text-[#475569] break-words">
+              Di bawah skenario stres di atas, untuk memastikan target dana tetap
+              tercapai tepat waktu tanpa kekurangan, Anda disarankan menambah setoran
+              bulanan sebesar{" "}
+              <strong className="text-[#0D7377] tabular-nums font-bold">
+                {formatIDR(stressResult.extraMonthlyNeeded)} / bulan
+              </strong>{" "}
+              (total setoran awal yang disarankan:{" "}
+              <strong className="text-[#1E293B] tabular-nums font-bold">
+                {formatIDR(stressResult.requiredMonthlyOnTime)} / bulan
+              </strong>
+              ) atau memperpanjang jangka waktu selama{" "}
+              <strong className="text-[#1E293B] font-bold">
+                {stressResult.delayMonths !== null
+                  ? formatDurationMonths(stressResult.delayMonths)
+                  : "Lebih dari 40 tahun (butuh penyesuaian target)"}
+              </strong>
+              .
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Status Finalisasi */}
+      {isFinalized && finalizedStressConfig ? (
+        <div className="flex items-center gap-3 rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] p-4 text-[#0D7377]">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#14B8A6]" />
+          <span className="font-bold text-sm sm:text-base">
+            Parameter Stress Test langkah ini telah difinalisasi &amp; terkunci.
+          </span>
+        </div>
+      ) : (
+        <div className="flex items-center gap-3 rounded-2xl border border-[#FAD2C8] bg-[#FFF5F2] p-4 text-[#C24B31]">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-[#E06D53]" />
+          <span className="font-bold text-sm sm:text-base">
+            Perubahan belum difinalisasi. Tekan tombol Finalisasi di bawah untuk mengunci data.
+          </span>
+        </div>
+      )}
+
+      {/* Action Footer 3 Posisi */}
       <div className="w-full flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 pt-6 border-t border-[#D5E5E5]">
-        {/* Kiri: Kembali */}
         <button
           type="button"
           onClick={onBack}
@@ -492,14 +396,13 @@ export default function StepSimulation({
           <span>Kembali</span>
         </button>
 
-        {/* Tengah: Finalisasi Parameter Simulasi + Badge */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full sm:w-auto">
           <button
             type="submit"
             className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0D7377] px-5 sm:px-6 py-3 text-[15px] sm:text-base font-bold text-white shadow-sm transition hover:bg-[#095255] focus:outline-none focus:ring-2 focus:ring-[#0D7377]/30 cursor-pointer"
           >
             <Lock className="h-4 w-4 shrink-0" />
-            <span>Finalisasi Parameter Simulasi</span>
+            <span>Finalisasi Parameter Menu Ini</span>
           </button>
           <span
             className={`min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[14px] sm:text-base font-bold ${
@@ -522,7 +425,6 @@ export default function StepSimulation({
           </span>
         </div>
 
-        {/* Kanan: Lanjut */}
         <button
           type="button"
           disabled={!isFinalized}

@@ -15,6 +15,7 @@ export function TujuanStepView() {
     draftData,
     finalizedData,
     finalizationStatus,
+    liveSyncedState,
     handleDraftGoalChange,
     handleFinalizeStep1,
     handleResetAll,
@@ -25,6 +26,7 @@ export function TujuanStepView() {
       <StepGoal
         draftGoalData={draftData.goalData}
         finalizedGoalData={finalizedData.goalData}
+        liveSyncedState={liveSyncedState}
         isFinalized={finalizationStatus.step1}
         onDraftChange={handleDraftGoalChange}
         onFinalize={handleFinalizeStep1}
@@ -32,10 +34,7 @@ export function TujuanStepView() {
           handleResetAll();
           router.push("/kalkulator/tujuan");
         }}
-        onNext={() => {
-          if (!finalizationStatus.step1) return;
-          router.push("/kalkulator/profil-risiko");
-        }}
+        onNext={() => router.push("/kalkulator/profil-risiko")}
       />
     </CalculatorStepShell>
   );
@@ -47,6 +46,7 @@ export function ProfilRisikoStepView() {
     draftData,
     finalizedData,
     finalizationStatus,
+    liveSyncedState,
     handleDraftQuizChange,
     handleFinalizeStep2,
   } = useInvestment();
@@ -56,14 +56,12 @@ export function ProfilRisikoStepView() {
       <StepRiskQuiz
         draftAnswers={draftData.quizAnswers}
         finalizedAnswers={finalizedData.quizAnswers}
+        goalData={liveSyncedState.goalData}
         isFinalized={finalizationStatus.step2}
         onDraftChange={handleDraftQuizChange}
         onFinalize={handleFinalizeStep2}
         onBack={() => router.push("/kalkulator/tujuan")}
-        onNext={() => {
-          if (!finalizationStatus.step2) return;
-          router.push("/kalkulator/simulasi");
-        }}
+        onNext={() => router.push("/kalkulator/simulasi")}
       />
     </CalculatorStepShell>
   );
@@ -75,6 +73,7 @@ export function SimulasiStepView() {
     draftData,
     finalizedData,
     finalizationStatus,
+    liveSyncedState,
     handleDraftStressChange,
     handleFinalizeStep3,
   } = useInvestment();
@@ -82,20 +81,14 @@ export function SimulasiStepView() {
   return (
     <CalculatorStepShell stepNumber={3}>
       <StepSimulation
-        finalizedGoalData={finalizedData.goalData || draftData.goalData}
-        finalizedQuizAnswers={
-          finalizedData.quizAnswers || draftData.quizAnswers
-        }
+        liveSyncedState={liveSyncedState}
         draftStressConfig={draftData.stressConfig}
         finalizedStressConfig={finalizedData.stressConfig}
         isFinalized={finalizationStatus.step3}
         onDraftChange={handleDraftStressChange}
         onFinalize={handleFinalizeStep3}
         onBack={() => router.push("/kalkulator/profil-risiko")}
-        onNext={() => {
-          if (!finalizationStatus.step3) return;
-          router.push("/kalkulator/saran-investasi");
-        }}
+        onNext={() => router.push("/kalkulator/saran-investasi")}
       />
     </CalculatorStepShell>
   );
@@ -107,6 +100,7 @@ export function SaranInvestasiStepView() {
     draftData,
     finalizedData,
     finalizationStatus,
+    liveSyncedState,
     handleDraftInstrumentChange,
     handleFinalizeStep4,
   } = useInvestment();
@@ -114,20 +108,14 @@ export function SaranInvestasiStepView() {
   return (
     <CalculatorStepShell stepNumber={4}>
       <StepRecommendation
-        finalizedGoalData={finalizedData.goalData || draftData.goalData}
-        finalizedQuizAnswers={
-          finalizedData.quizAnswers || draftData.quizAnswers
-        }
-        draftInstrumentId={draftData.selectedInstrumentId}
-        finalizedInstrumentId={finalizedData.selectedInstrumentId}
+        liveSyncedState={liveSyncedState}
+        draftPortfolioConfig={draftData.portfolioConfig}
+        finalizedPortfolioConfig={finalizedData.portfolioConfig}
         isFinalized={finalizationStatus.step4}
         onDraftInstrumentChange={handleDraftInstrumentChange}
         onFinalize={handleFinalizeStep4}
         onBack={() => router.push("/kalkulator/simulasi")}
-        onNext={() => {
-          if (!finalizationStatus.step4) return;
-          router.push("/kalkulator/hasil");
-        }}
+        onNext={() => router.push("/kalkulator/hasil")}
       />
     </CalculatorStepShell>
   );
@@ -136,12 +124,12 @@ export function SaranInvestasiStepView() {
 export function HasilStepView() {
   const router = useRouter();
   const {
-    draftData,
-    finalizedData,
     finalizationStatus,
+    liveSyncedState,
     checkedChecklist,
     lastSavedText,
     handleFinalizeStep5,
+    handleLockAllMenus,
     handleToggleChecklist,
     handleSaveAndDownloadPDF,
     handleResetAll,
@@ -150,19 +138,11 @@ export function HasilStepView() {
   return (
     <CalculatorStepShell stepNumber={5}>
       <StepFinalResult
-        finalizedGoalData={finalizedData.goalData || draftData.goalData}
-        finalizedQuizAnswers={
-          finalizedData.quizAnswers || draftData.quizAnswers
-        }
-        finalizedStressConfig={
-          finalizedData.stressConfig || draftData.stressConfig
-        }
-        finalizedInstrumentId={
-          finalizedData.selectedInstrumentId || draftData.selectedInstrumentId
-        }
+        liveSyncedState={liveSyncedState}
         finalizationStatus={finalizationStatus}
         isFinalized={finalizationStatus.step5}
         onFinalizeStep5={handleFinalizeStep5}
+        onLockAllMenus={handleLockAllMenus}
         checkedChecklist={checkedChecklist}
         onToggleChecklist={handleToggleChecklist}
         onBackToRecommendation={() =>

@@ -44,7 +44,7 @@ export default function HomePage() {
           <div className="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-1.5 text-[14px] sm:text-base font-bold text-[#0D7377]">
               <Sparkles className="h-4 w-4 shrink-0 text-[#E06D53]" />
-              <span>tracves v0.5.3 · 100% Client-Side &amp; Gratis</span>
+              <span>tracves v0.5.4 · 100% Client-Side &amp; Gratis</span>
             </div>
 
             <div className="space-y-2.5 sm:space-y-3">
@@ -65,7 +65,7 @@ export default function HomePage() {
               gratis, tanpa server database, seluruh data tersimpan privat di
               browser Anda, dan masih dalam tahap pengembangan). Pelajari konsep
               dasar instrumen Indonesia lalu hitung strategi investasimu secara
-              terstruktur dalam 5 langkah.
+              terstruktur dalam 5 menu terhubung.
             </p>
 
             {/* Dua Tombol CTA Utama Proporsional */}
@@ -114,7 +114,7 @@ export default function HomePage() {
           <div className="lg:col-span-5 rounded-2xl border border-[#D5E5E5] bg-[#F4F9F9] p-4 sm:p-6 space-y-4 min-w-0">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D5E5E5] pb-3">
               <h2 className="text-lg sm:text-xl font-extrabold text-[#1E293B]">
-                Alur 5 Langkah Terstruktur
+                Alur 5 Menu Terhubung
               </h2>
               <span className="inline-flex items-center gap-1 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3 py-1 text-[13px] sm:text-base font-bold text-[#0D7377]">
                 <Lock className="h-4 w-4 shrink-0 text-[#0D7377]" />
@@ -126,28 +126,28 @@ export default function HomePage() {
               {[
                 {
                   num: "1",
-                  title: "Tujuan & Jadwal Evaluasi",
-                  desc: "Target dana + asumsi inflasi serta 7 opsi evaluasi (mingguan hingga tahunan).",
+                  title: "Tujuan & Arus Kas",
+                  desc: "Target dana + asumsi inflasi, saving ratio, dan 7 opsi evaluasi (mingguan–tahunan).",
                 },
                 {
                   num: "2",
-                  title: "Kuesioner Profil Risiko",
-                  desc: "5 pertanyaan psikologi & horizon untuk memetakan profil Konservatif, Moderat, atau Agresif.",
+                  title: "Profil & Risiko",
+                  desc: "Kuesioner 8 pertanyaan terstruktur dengan acakan Fisher-Yates dan 3 dimensi risiko.",
                 },
                 {
                   num: "3",
-                  title: "Simulasi Stress Test",
-                  desc: "Uji ketahanan rencana terhadap penurunan return dan lonjakan inflasi.",
+                  title: "Simulasi & Stres",
+                  desc: "Uji ketahanan 3 skenario, market crash shock, dan jeda setoran darurat.",
                 },
                 {
                   num: "4",
-                  title: "Saran & Pemilihan Produk",
-                  desc: "Bandingkan platform resmi, minimal modal, masa pencairan, pajak, dan syarat.",
+                  title: "Produk OJK & Mix",
+                  desc: "Filter katalog, bandingkan 2 produk, dan simulasikan mix portofolio 1–3 instrumen.",
                 },
                 {
                   num: "5",
-                  title: "Hasil Lengkap & PDF 5 Halaman",
-                  desc: "Grafik proyeksi, checklist evaluasi, dan ekspor laporan PDF anti-overflow.",
+                  title: "Hasil & PDF 10 Hal",
+                  desc: "Bento dashboard, tabel proyeksi riil tahunan, checklist, dan laporan PDF 10 halaman.",
                 },
               ].map((item) => (
                 <li

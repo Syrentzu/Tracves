@@ -1,106 +1,100 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, ArrowLeft, Lock } from "lucide-react";
+import { RefreshCw, Lock, CheckCircle2 } from "lucide-react";
 import { WIZARD_STEPS, useInvestment } from "@/context/InvestmentContext";
+import { formatIDRCompact, formatPercent } from "@/utils/investmentMath";
 import CalculatorBreadcrumb from "@/components/CalculatorBreadcrumb";
 
 export default function CalculatorStepShell({ stepNumber, children }) {
-  const { isHydrated, finalizationStatus, getNextRequiredStep } =
-    useInvestment();
+  const { isHydrated, finalizationStatus, liveSyncedState } = useInvestment();
 
   const currentStepMeta =
     WIZARD_STEPS.find((s) => s.id === stepNumber) || WIZARD_STEPS[0];
-
-  // Cek seluruh prasyarat finalisasi langkah sebelumnya
-  const missingSteps = WIZARD_STEPS.filter(
-    (s) => s.id < stepNumber && !finalizationStatus[`step${s.id}`]
+  const isCurrentLocked = Boolean(
+    finalizationStatus[`step${currentStepMeta.id}`]
   );
-  const isUnlocked = stepNumber === 1 || missingSteps.length === 0;
-  const requiredStep = getNextRequiredStep();
 
   return (
-    <div className="w-full max-w-full">
+    <div className="w-full max-w-full space-y-4">
       {/* Breadcrumb Navigation di atas seluruh rute /kalkulator/* */}
       <CalculatorBreadcrumb currentStepNumber={currentStepMeta.id} />
 
-      {/* Sub-info Strip */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1 text-[14px] sm:text-base text-[#475569]">
-        <span className="font-medium text-[#475569] break-words">
-          Langkah {currentStepMeta.id} dari 5:{" "}
-          <strong className="text-[#1E293B]">
-            {currentStepMeta.fullTitle}
-          </strong>{" "}
-          — {currentStepMeta.subtitle}
-        </span>
-        <span className="inline-flex items-center gap-1.5 text-[14px] sm:text-base text-[#475569]">
-          <Lock className="h-4 w-4 shrink-0 text-[#0D7377]" />
-          <span>Status kunci finalisasi tetap dijaga di setiap rute langkah</span>
-        </span>
-      </div>
+      {/* Live Interconnected Sync Strip lintas ke-5 Menu */}
+      {isHydrated && (
+        <div className="rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between text-[14px] sm:text-[15px]">
+          <div className="flex flex-wrap items-center gap-2 min-w-0">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#B8DFDF] px-3 py-1 font-bold text-[#0D7377] shrink-0">
+              <RefreshCw className="h-3.5 w-3.5 text-[#14B8A6]" />
+              <span>Sinkronisasi Live 5 Menu</span>
+            </span>
+            <span className="font-semibold text-[#1E293B] break-words">
+              Menu {currentStepMeta.id}: {currentStepMeta.fullTitle}
+            </span>
+            <span className="text-[#475569] hidden sm:inline">
+              — {currentStepMeta.subtitle}
+            </span>
+          </div>
 
-      {/* Container Utama Langkah Kalkulator */}
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[13px] sm:text-[14px]">
+            <Link
+              href="/kalkulator/tujuan"
+              className="rounded-lg border border-[#B8DFDF] bg-white px-2.5 py-1 font-bold text-[#1E293B] hover:border-[#0D7377]"
+            >
+              Target FV:{" "}
+              <span className="tabular-nums text-[#0D7377]">
+                {formatIDRCompact(liveSyncedState.targetFV)}
+              </span>
+            </Link>
+            <Link
+              href="/kalkulator/profil-risiko"
+              className="rounded-lg border border-[#B8DFDF] bg-white px-2.5 py-1 font-bold text-[#1E293B] hover:border-[#0D7377]"
+            >
+              Profil:{" "}
+              <span className="text-[#0D7377]">
+                {liveSyncedState.riskSummary.profile.name}
+              </span>
+            </Link>
+            <Link
+              href="/kalkulator/saran-investasi"
+              className="rounded-lg border border-[#B8DFDF] bg-white px-2.5 py-1 font-bold text-[#1E293B] hover:border-[#0D7377]"
+            >
+              Return Bersih:{" "}
+              <span className="tabular-nums text-[#0D7377]">
+                {formatPercent(liveSyncedState.returnBreakdown.netReturnPct, 2)}
+              </span>
+            </Link>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-bold ${
+                isCurrentLocked
+                  ? "bg-[#0D7377] text-white"
+                  : "bg-[#FFF5F2] border border-[#FAD2C8] text-[#C24B31]"
+              }`}
+            >
+              {isCurrentLocked ? (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5 text-[#14B8A6]" />
+                  <span>Menu Ini Terkunci</span>
+                </>
+              ) : (
+                <>
+                  <Lock className="h-3.5 w-3.5 text-[#E06D53]" />
+                  <span>Draft Tersinkron</span>
+                </>
+              )}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {/* Container Utama Menu Kalkulator (Bebas diakses kapan saja tanpa blokir) */}
       <div className="w-full max-w-full rounded-3xl border border-[#D5E5E5] bg-white p-4 shadow-[0_2px_12px_-4px_rgba(13,115,119,0.06)] sm:p-6 lg:p-8">
         {!isHydrated ? (
           <div className="py-12 text-center space-y-3">
             <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-[#D5E5E5] border-t-[#0D7377]" />
             <p className="text-[15px] sm:text-base font-semibold text-[#475569]">
-              Memuat data rencana investasi Anda...
+              Memuat data rencana investasi tersinkron Anda...
             </p>
-          </div>
-        ) : !isUnlocked ? (
-          <div className="mx-auto max-w-2xl rounded-2xl border border-[#FAD2C8] bg-[#FFF5F2] p-4 sm:p-8 text-center space-y-5">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#FAD2C8] bg-white text-[#E06D53]">
-              <AlertTriangle className="h-7 w-7" />
-            </div>
-
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#FAD2C8] bg-white px-3.5 py-1 text-[14px] sm:text-base font-bold text-[#C24B31]">
-                <Lock className="h-4 w-4 shrink-0 text-[#E06D53]" />
-                <span>Proteksi Alur Langkah (Anti-Human-Error)</span>
-              </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E293B] break-words">
-                Langkah Sebelumnya Belum Difinalisasi
-              </h2>
-              <p className="text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
-                Untuk menjaga akurasi perhitungan menuju{" "}
-                <strong className="text-[#1E293B]">
-                  Langkah {currentStepMeta.id} ({currentStepMeta.fullTitle})
-                </strong>
-                , Anda wajib menyelesaikan dan menekan tombol finalisasi pada
-                langkah prasyarat berikut terlebih dahulu:
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              {missingSteps.map((ms) => (
-                <Link
-                  key={ms.id}
-                  href={ms.path}
-                  className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl border border-[#FAD2C8] bg-white px-3.5 py-2 text-[14px] sm:text-base font-bold text-[#C24B31] transition hover:bg-[#FFEBE5]"
-                >
-                  Langkah {ms.id}: {ms.fullTitle}
-                </Link>
-              ))}
-            </div>
-
-            <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3">
-              <Link
-                href={requiredStep.path}
-                className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl bg-[#0D7377] px-5 sm:px-6 py-3 text-[15px] sm:text-base font-bold text-white shadow-sm transition hover:bg-[#095255]"
-              >
-                <ArrowLeft className="h-4 w-4 shrink-0" />
-                <span>
-                  Kembali ke Langkah {requiredStep.id}: {requiredStep.fullTitle}
-                </span>
-              </Link>
-              <Link
-                href="/home"
-                className="min-h-[44px] inline-flex items-center justify-center gap-2 rounded-xl border border-[#D5E5E5] bg-white px-5 py-3 text-[15px] sm:text-base font-semibold text-[#475569] transition hover:bg-[#F4F9F9] hover:text-[#1E293B]"
-              >
-                Ke Beranda
-              </Link>
-            </div>
           </div>
         ) : (
           children

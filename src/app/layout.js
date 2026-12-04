@@ -10,28 +10,28 @@ export const viewport = {
 export const metadata = {
   metadataBase: new URL("https://www.whunder.space"),
   title: {
-    default: "tracves v0.5.3 — Perencana Investasi Pintar & Edukasi Keuangan",
+    default: "tracves v0.5.4 — Perencana Investasi Pintar & Edukasi Keuangan",
     template: "%s | tracves",
   },
   description:
-    "Aplikasi perencana investasi 5 langkah & pusat edukasi interaktif tracves v0.5.3 untuk menentukan target dana berbasis inflasi, profil risiko, simulasi stress test, pemilihan produk resmi berizin OJK/Kemenkeu, dan laporan PDF 5 halaman.",
+    "Aplikasi perencana investasi 5 menu terhubung & pusat edukasi interaktif tracves v0.5.4 untuk menentukan target dana berbasis inflasi, kuesioner 8 pertanyaan profil risiko, simulasi stress test, katalog produk OJK/Kemenkeu, dan laporan PDF 10 halaman.",
   alternates: {
     canonical: "/home",
   },
   openGraph: {
     type: "website",
     siteName: "tracves — Perencana Investasi Pintar",
-    title: "tracves v0.5.3 — Perencana Investasi Pintar & Edukasi Keuangan",
+    title: "tracves v0.5.4 — Perencana Investasi Pintar & Edukasi Keuangan",
     description:
-      "Simulasikan target dana berbasis inflasi, profil risiko, stress test, dan pemilihan produk investasi resmi Indonesia secara 100% client-side dan gratis.",
+      "Simulasikan target dana berbasis inflasi, profil risiko 3 dimensi, stress test, dan pemilihan produk investasi resmi Indonesia secara 100% client-side dan gratis.",
     url: "https://www.whunder.space/home",
     locale: "id_ID",
   },
   twitter: {
     card: "summary_large_image",
-    title: "tracves v0.5.3 — Perencana Investasi Pintar & Edukasi Keuangan",
+    title: "tracves v0.5.4 — Perencana Investasi Pintar & Edukasi Keuangan",
     description:
-      "Simulasikan target dana berbasis inflasi, profil risiko, stress test, dan pemilihan produk investasi resmi Indonesia secara 100% client-side dan gratis.",
+      "Simulasikan target dana berbasis inflasi, profil risiko 3 dimensi, stress test, dan pemilihan produk investasi resmi Indonesia secara 100% client-side dan gratis.",
   },
 };
 

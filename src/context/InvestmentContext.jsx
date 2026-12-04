@@ -11,25 +11,58 @@ import {
 import {
   calculateRiskProfile,
   getInstrumentsForProfile,
+  resolvePortfolioSelection,
+  getEvaluationSchedule,
 } from "@/utils/riskScoring";
+import {
+  calculateFutureValueInflation,
+  calculateNetReturn,
+  calculateRealReturn,
+  calculateInvestmentPlan,
+  analyzeCashFlowCapacity,
+  simulateStressTest,
+  toSafeNumber,
+} from "@/utils/investmentMath";
 
-const STORAGE_KEY = "tracves_perencana_investasi_v4";
-const LEGACY_STORAGE_KEY = "tracves_perencana_investasi_v3";
-const STORAGE_EVENT = "tracves_storage_change_v4";
-export const QUIZ_ORDER_STORAGE_KEY = "tracves_quiz_option_order_v5";
+const STORAGE_KEY = "tracves_perencana_investasi_v5_4";
+const LEGACY_STORAGE_KEYS = [
+  "tracves_perencana_investasi_v4",
+  "tracves_perencana_investasi_v3",
+];
+const STORAGE_EVENT = "tracves_storage_change_v5_4";
+export const QUIZ_ORDER_STORAGE_KEY = "tracves_quiz_option_order_v5_4";
 
 export const DEFAULT_GOAL_DATA = {
+  goalCategory: "dana-darurat",
   goalName: "Dana Darurat",
+  goalPriority: "kritis",
   targetAmount: 100000000,
   initialCapital: 10000000,
   years: 5,
   inflationRate: 4,
+  annualStepUpPct: 0,
+  monthlyIncome: 10000000,
+  monthlyExpense: 6000000,
+  currentEmergencyFund: 15000000,
   evaluationSchedule: "kuartalan",
 };
 
 export const DEFAULT_STRESS_CONFIG = {
   returnDeltaPct: -2,
   inflationDeltaPct: 1.5,
+  marketCrashPct: 0,
+  crashTiming: "year2",
+  pauseMonths: 0,
+};
+
+export const DEFAULT_PORTFOLIO_CONFIG = {
+  selectionMode: "single",
+  selectedInstrumentId: "",
+  portfolioMix: [
+    { instrumentId: "rdpu", weightPct: 50 },
+    { instrumentId: "rdpt", weightPct: 50 },
+  ],
+  compareIds: ["rdpu", "sbn-ritel"],
 };
 
 export const DEFAULT_APP_STATE = {
@@ -38,12 +71,14 @@ export const DEFAULT_APP_STATE = {
     quizAnswers: {},
     stressConfig: DEFAULT_STRESS_CONFIG,
     selectedInstrumentId: "",
+    portfolioConfig: DEFAULT_PORTFOLIO_CONFIG,
   },
   finalizedData: {
     goalData: null,
     quizAnswers: null,
     stressConfig: null,
     selectedInstrumentId: "",
+    portfolioConfig: null,
   },
   finalizationStatus: {
     step1: false,
@@ -60,41 +95,46 @@ export const WIZARD_STEPS = [
   {
     id: 1,
     path: "/kalkulator/tujuan",
-    title: "Tujuan",
-    fullTitle: "Tujuan Investasi",
-    subtitle: "Target, Jangka Waktu & Jadwal Evaluasi",
+    title: "Tujuan & Arus Kas",
+    shortTitle: "Tujuan",
+    fullTitle: "Tujuan & Arus Kas",
+    subtitle: "Target, Saving Ratio, Step-Up DCA & Jadwal",
     iconKey: "target",
   },
   {
     id: 2,
     path: "/kalkulator/profil-risiko",
-    title: "Profil Risiko",
-    fullTitle: "Profil Risiko",
-    subtitle: "Kuesioner 5 Pertanyaan",
+    title: "Profil & Risiko",
+    shortTitle: "Risiko",
+    fullTitle: "Profil & Psikologi Risiko",
+    subtitle: "8 Pertanyaan & 3 Dimensi Risiko",
     iconKey: "shield",
   },
   {
     id: 3,
     path: "/kalkulator/simulasi",
-    title: "Simulasi",
+    title: "Simulasi & Stres",
+    shortTitle: "Simulasi",
     fullTitle: "Simulasi & Stress Test",
-    subtitle: "Skenario Normal vs Pesimis",
+    subtitle: "3 Skenario, Market Crash & Jeda Setoran",
     iconKey: "sliders",
   },
   {
     id: 4,
     path: "/kalkulator/saran-investasi",
-    title: "Saran Produk",
-    fullTitle: "Saran Produk",
-    subtitle: "Instrumen, Platform & Syarat",
+    title: "Produk OJK",
+    shortTitle: "Produk OJK",
+    fullTitle: "Katalog & Saran Produk OJK",
+    subtitle: "Filter, Bandingkan 2 Produk & Mix Portofolio",
     iconKey: "sparkles",
   },
   {
     id: 5,
     path: "/kalkulator/hasil",
-    title: "Hasil & PDF",
-    fullTitle: "Hasil & PDF",
-    subtitle: "Rencana Akhir & Ekspor 5 Halaman",
+    title: "Laporan & PDF",
+    shortTitle: "Hasil & PDF",
+    fullTitle: "Laporan Master & PDF 10 Halaman",
+    subtitle: "Bento Grid, Proyeksi Riil & PDF 10 Halaman",
     iconKey: "filedown",
   },
 ];
@@ -114,25 +154,27 @@ function parseStoredState(raw) {
     const finalized = parsed.finalizedData || {};
     const status = parsed.finalizationStatus || {};
 
-    const step1Done = Boolean(status.step1 && finalized.goalData);
-    const step2Done = Boolean(status.step2 && step1Done && finalized.quizAnswers);
-    const step3Done = Boolean(
-      status.step3 && step2Done && finalized.stressConfig
-    );
-    const step4Done = Boolean(
-      status.step4 && step3Done && finalized.selectedInstrumentId
-    );
-    const step5Done = Boolean(status.step5 && step4Done);
+    const mergedDraftGoal = { ...DEFAULT_GOAL_DATA, ...(draft.goalData || {}) };
+    const mergedDraftStress = {
+      ...DEFAULT_STRESS_CONFIG,
+      ...(draft.stressConfig || {}),
+    };
+    const mergedDraftPortfolio = {
+      ...DEFAULT_PORTFOLIO_CONFIG,
+      ...(draft.portfolioConfig || {}),
+      selectedInstrumentId:
+        draft.portfolioConfig?.selectedInstrumentId ||
+        draft.selectedInstrumentId ||
+        "",
+    };
 
     const nextState = {
       draftData: {
-        goalData: { ...DEFAULT_GOAL_DATA, ...(draft.goalData || {}) },
+        goalData: mergedDraftGoal,
         quizAnswers: draft.quizAnswers || {},
-        stressConfig: {
-          ...DEFAULT_STRESS_CONFIG,
-          ...(draft.stressConfig || {}),
-        },
-        selectedInstrumentId: draft.selectedInstrumentId || "",
+        stressConfig: mergedDraftStress,
+        selectedInstrumentId: mergedDraftPortfolio.selectedInstrumentId,
+        portfolioConfig: mergedDraftPortfolio,
       },
       finalizedData: {
         goalData: finalized.goalData
@@ -142,14 +184,20 @@ function parseStoredState(raw) {
         stressConfig: finalized.stressConfig
           ? { ...DEFAULT_STRESS_CONFIG, ...finalized.stressConfig }
           : null,
-        selectedInstrumentId: finalized.selectedInstrumentId || "",
+        selectedInstrumentId:
+          finalized.portfolioConfig?.selectedInstrumentId ||
+          finalized.selectedInstrumentId ||
+          "",
+        portfolioConfig: finalized.portfolioConfig
+          ? { ...DEFAULT_PORTFOLIO_CONFIG, ...finalized.portfolioConfig }
+          : null,
       },
       finalizationStatus: {
-        step1: step1Done,
-        step2: step2Done,
-        step3: step3Done,
-        step4: step4Done,
-        step5: step5Done,
+        step1: Boolean(status.step1),
+        step2: Boolean(status.step2),
+        step3: Boolean(status.step3),
+        step4: Boolean(status.step4),
+        step5: Boolean(status.step5),
       },
       checkedChecklist: parsed.checkedChecklist || {},
       savedAt: parsed.savedAt || "",
@@ -166,9 +214,16 @@ function parseStoredState(raw) {
 function getClientSnapshot() {
   if (typeof window === "undefined") return DEFAULT_APP_STATE;
   try {
-    const raw =
-      window.localStorage.getItem(STORAGE_KEY) ||
-      window.localStorage.getItem(LEGACY_STORAGE_KEY);
+    let raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      for (const legacyKey of LEGACY_STORAGE_KEYS) {
+        const found = window.localStorage.getItem(legacyKey);
+        if (found) {
+          raw = found;
+          break;
+        }
+      }
+    }
     return parseStoredState(raw);
   } catch {
     return DEFAULT_APP_STATE;
@@ -186,7 +241,7 @@ function subscribeStorage(callback) {
       !e ||
       !e.key ||
       e.key === STORAGE_KEY ||
-      e.key === LEGACY_STORAGE_KEY
+      LEGACY_STORAGE_KEYS.includes(e.key)
     ) {
       callback();
     }
@@ -246,7 +301,8 @@ export function InvestmentProvider({ children }) {
 
   const updateAppState = useCallback((updater) => {
     const current = getClientSnapshot();
-    const nextPartial = typeof updater === "function" ? updater(current) : updater;
+    const nextPartial =
+      typeof updater === "function" ? updater(current) : updater;
     const nowLabel = new Date().toLocaleTimeString("id-ID", {
       hour: "2-digit",
       minute: "2-digit",
@@ -259,7 +315,113 @@ export function InvestmentProvider({ children }) {
     writeStoredState(nextState);
   }, []);
 
-  // Handlers Langkah 1 (Tujuan Investasi)
+  // =========================================================================
+  // LIVE INTERCONNECTED STATE (Tersinkron Otomatis Lintas ke-5 Menu)
+  // =========================================================================
+  const liveSyncedState = useMemo(() => {
+    const goalData = draftData.goalData || DEFAULT_GOAL_DATA;
+    const quizAnswers = draftData.quizAnswers || {};
+    const stressConfig = draftData.stressConfig || DEFAULT_STRESS_CONFIG;
+    const portfolioConfig =
+      draftData.portfolioConfig || DEFAULT_PORTFOLIO_CONFIG;
+
+    const riskSummary = calculateRiskProfile(
+      quizAnswers,
+      goalData.goalPriority || "fleksibel"
+    );
+
+    const portfolioResolution = resolvePortfolioSelection({
+      profileKey: riskSummary.profileKey,
+      selectionMode: portfolioConfig.selectionMode || "single",
+      selectedInstrumentId:
+        portfolioConfig.selectedInstrumentId ||
+        draftData.selectedInstrumentId ||
+        "",
+      portfolioMix: portfolioConfig.portfolioMix || [],
+    });
+
+    const activeInstrument = portfolioResolution.effectiveInstrument;
+    const returnBreakdown = calculateNetReturn(activeInstrument);
+
+    const safeTargetPV = toSafeNumber(goalData.targetAmount, 0, 0);
+    const safeInitial = toSafeNumber(goalData.initialCapital, 0, 0);
+    const safeYears = Math.round(toSafeNumber(goalData.years, 5, 1, 40));
+    const safeInflation = toSafeNumber(goalData.inflationRate, 4, 0, 30);
+    const safeStepUp = toSafeNumber(goalData.annualStepUpPct, 0, 0, 50);
+
+    const targetFV = calculateFutureValueInflation(
+      safeTargetPV,
+      safeInflation,
+      safeYears
+    );
+    const realReturnPct = calculateRealReturn(
+      returnBreakdown.netReturnPct,
+      safeInflation
+    );
+
+    const plan = calculateInvestmentPlan({
+      targetFV,
+      initialCapital: safeInitial,
+      annualNetReturnPct: returnBreakdown.netReturnPct,
+      years: safeYears,
+      annualStepUpPct: safeStepUp,
+      annualInflationPct: safeInflation,
+    });
+
+    const cashFlow = analyzeCashFlowCapacity({
+      monthlyIncome: goalData.monthlyIncome,
+      monthlyExpense: goalData.monthlyExpense,
+      currentEmergencyFund: goalData.currentEmergencyFund,
+      requiredMonthlyContribution: plan.monthlyContribution,
+    });
+
+    const stressResult = simulateStressTest({
+      presentValue: safeTargetPV,
+      initialCapital: safeInitial,
+      baseInflationPct: safeInflation,
+      baseNetReturnPct: returnBreakdown.netReturnPct,
+      years: safeYears,
+      normalMonthlyContribution: plan.monthlyContribution,
+      annualStepUpPct: safeStepUp,
+      returnDeltaPct: toSafeNumber(stressConfig.returnDeltaPct, -2, -10, 0),
+      inflationDeltaPct: toSafeNumber(stressConfig.inflationDeltaPct, 1.5, 0, 10),
+      marketCrashPct: toSafeNumber(stressConfig.marketCrashPct, 0, -80, 0),
+      crashTiming: stressConfig.crashTiming || "year2",
+      pauseMonths: toSafeNumber(stressConfig.pauseMonths, 0, 0, 36),
+    });
+
+    const evaluationSchedule = getEvaluationSchedule(
+      goalData.evaluationSchedule
+    );
+
+    const lockedMenusCount = [
+      finalizationStatus.step1,
+      finalizationStatus.step2,
+      finalizationStatus.step3,
+      finalizationStatus.step4,
+      finalizationStatus.step5,
+    ].filter(Boolean).length;
+
+    return {
+      goalData,
+      quizAnswers,
+      stressConfig,
+      portfolioConfig,
+      riskSummary,
+      portfolioResolution,
+      activeInstrument,
+      returnBreakdown,
+      realReturnPct,
+      targetFV,
+      plan,
+      cashFlow,
+      stressResult,
+      evaluationSchedule,
+      lockedMenusCount,
+    };
+  }, [draftData, finalizationStatus]);
+
+  // Handlers Menu 1 (Tujuan & Arus Kas) — live sync tanpa mereset menu lain
   const handleDraftGoalChange = useCallback(
     (nextGoal) => {
       updateAppState((prev) => ({
@@ -270,9 +432,6 @@ export function InvestmentProvider({ children }) {
         finalizationStatus: {
           ...prev.finalizationStatus,
           step1: false,
-          step3: false,
-          step4: false,
-          step5: false,
         },
       }));
     },
@@ -297,55 +456,74 @@ export function InvestmentProvider({ children }) {
       }));
       setActiveToast({
         id: Date.now(),
-        title: "Langkah 1 Berhasil Difinalisasi!",
+        title: "Parameter Menu 1 Disimpan & Dikunci!",
         message:
-          "Target dana masa depan (FV) dan jadwal evaluasi berkala telah dikunci.",
-        ctaLabel: "Lanjut ke Langkah 2: Profil Risiko",
+          "Tujuan, arus kas, Step-Up DCA, dan jadwal evaluasi kini terkunci & tersinkron ke seluruh menu.",
+        ctaLabel: "Buka Menu 2: Profil & Risiko",
         nextStepPath: "/kalkulator/profil-risiko",
       });
     },
     [updateAppState]
   );
 
-  // Handlers Langkah 2 (Kuesioner Profil Risiko)
+  // Handlers Menu 2 (Profil & Psikologi Risiko — 8 Pertanyaan)
   const handleDraftQuizChange = useCallback(
     (nextAnswers) => {
-      updateAppState((prev) => ({
-        draftData: {
-          ...prev.draftData,
-          quizAnswers: nextAnswers,
-        },
-        finalizationStatus: {
-          ...prev.finalizationStatus,
-          step2: false,
-          step3: false,
-          step4: false,
-          step5: false,
-        },
-      }));
+      updateAppState((prev) => {
+        const goalPriority = prev.draftData.goalData?.goalPriority || "fleksibel";
+        const riskResult = calculateRiskProfile(nextAnswers, goalPriority);
+        const availableInstruments = getInstrumentsForProfile(riskResult.profileKey);
+        const currentInst =
+          prev.draftData.portfolioConfig?.selectedInstrumentId ||
+          prev.draftData.selectedInstrumentId;
+        const nextInst =
+          currentInst || (availableInstruments[0]?.id || "rdpu");
+
+        return {
+          draftData: {
+            ...prev.draftData,
+            quizAnswers: nextAnswers,
+            selectedInstrumentId: nextInst,
+            portfolioConfig: {
+              ...(prev.draftData.portfolioConfig || DEFAULT_PORTFOLIO_CONFIG),
+              selectedInstrumentId: nextInst,
+            },
+          },
+          finalizationStatus: {
+            ...prev.finalizationStatus,
+            step2: false,
+          },
+        };
+      });
     },
     [updateAppState]
   );
 
   const handleFinalizeStep2 = useCallback(
     (cleanAnswers) => {
-      const riskResult = calculateRiskProfile(cleanAnswers);
-      const availableInstruments = getInstrumentsForProfile(riskResult.profileKey);
-
       updateAppState((prev) => {
-        const currentDraftInst = prev.draftData.selectedInstrumentId;
+        const goalPriority = prev.draftData.goalData?.goalPriority || "fleksibel";
+        const riskResult = calculateRiskProfile(cleanAnswers, goalPriority);
+        const availableInstruments = getInstrumentsForProfile(riskResult.profileKey);
+        const currentDraftInst =
+          prev.draftData.portfolioConfig?.selectedInstrumentId ||
+          prev.draftData.selectedInstrumentId;
         const isCurrentValid = availableInstruments.some(
           (item) => item.id === currentDraftInst
         );
         const nextDraftInst = isCurrentValid
           ? currentDraftInst
-          : availableInstruments[0].id;
+          : availableInstruments[0]?.id || "rdpu";
 
         return {
           draftData: {
             ...prev.draftData,
             quizAnswers: cleanAnswers,
             selectedInstrumentId: nextDraftInst,
+            portfolioConfig: {
+              ...(prev.draftData.portfolioConfig || DEFAULT_PORTFOLIO_CONFIG),
+              selectedInstrumentId: nextDraftInst,
+            },
           },
           finalizedData: {
             ...prev.finalizedData,
@@ -359,17 +537,17 @@ export function InvestmentProvider({ children }) {
       });
       setActiveToast({
         id: Date.now(),
-        title: "Langkah 2 Berhasil Difinalisasi!",
+        title: "Parameter Menu 2 Disimpan & Dikunci!",
         message:
-          "Skor kuesioner dan kategori profil risiko Anda telah dikunci.",
-        ctaLabel: "Lanjut ke Langkah 3: Simulasi",
+          "Profil risiko 3 dimensi telah dikunci dan langsung menyelaraskan rekomendasi produk di Menu 4.",
+        ctaLabel: "Buka Menu 3: Simulasi & Stres",
         nextStepPath: "/kalkulator/simulasi",
       });
     },
     [updateAppState]
   );
 
-  // Handlers Langkah 3 (Simulasi & Parameter Stress Test)
+  // Handlers Menu 3 (Simulasi Multi-Skenario & Stress Test Lanjutan)
   const handleDraftStressChange = useCallback(
     (nextStress) => {
       updateAppState((prev) => ({
@@ -380,7 +558,6 @@ export function InvestmentProvider({ children }) {
         finalizationStatus: {
           ...prev.finalizationStatus,
           step3: false,
-          step5: false,
         },
       }));
     },
@@ -405,53 +582,77 @@ export function InvestmentProvider({ children }) {
       }));
       setActiveToast({
         id: Date.now(),
-        title: "Langkah 3 Berhasil Difinalisasi!",
+        title: "Parameter Menu 3 Disimpan & Dikunci!",
         message:
-          "Parameter simulasi Skenario Normal vs Stress Test telah dikunci.",
-        ctaLabel: "Lanjut ke Langkah 4: Saran Produk",
+          "Skenario Optimis, Normal, Pesimis, Market Crash & Jeda Setoran telah tersinkron ke Laporan Master.",
+        ctaLabel: "Buka Menu 4: Katalog Produk OJK",
         nextStepPath: "/kalkulator/saran-investasi",
       });
     },
     [updateAppState]
   );
 
-  // Handlers Langkah 4 (Saran & Pilihan Produk Investasi)
+  // Handlers Menu 4 (Katalog, Filter, Perbandingan & Mix Portofolio OJK)
   const handleDraftInstrumentChange = useCallback(
-    (instrumentId) => {
-      updateAppState((prev) => ({
-        draftData: {
-          ...prev.draftData,
-          selectedInstrumentId: instrumentId,
-        },
-        finalizationStatus: {
-          ...prev.finalizationStatus,
-          step4: false,
-          step5: false,
-        },
-      }));
+    (instrumentIdOrConfig) => {
+      updateAppState((prev) => {
+        const prevPortfolio =
+          prev.draftData.portfolioConfig || DEFAULT_PORTFOLIO_CONFIG;
+        const nextPortfolio =
+          typeof instrumentIdOrConfig === "string"
+            ? {
+                ...prevPortfolio,
+                selectionMode: "single",
+                selectedInstrumentId: instrumentIdOrConfig,
+              }
+            : {
+                ...prevPortfolio,
+                ...instrumentIdOrConfig,
+              };
+
+        return {
+          draftData: {
+            ...prev.draftData,
+            selectedInstrumentId: nextPortfolio.selectedInstrumentId || "",
+            portfolioConfig: nextPortfolio,
+          },
+          finalizationStatus: {
+            ...prev.finalizationStatus,
+            step4: false,
+          },
+        };
+      });
     },
     [updateAppState]
   );
 
   const handleFinalizeStep4 = useCallback(
-    (chosenInstrumentId) => {
+    (chosenConfig) => {
       updateAppState((prev) => {
-        const riskResult = calculateRiskProfile(
-          prev.finalizedData.quizAnswers || prev.draftData.quizAnswers
-        );
-        const instruments = getInstrumentsForProfile(riskResult.profileKey);
-        const validId = instruments.some((inst) => inst.id === chosenInstrumentId)
-          ? chosenInstrumentId
-          : instruments[0].id;
+        const prevPortfolio =
+          prev.draftData.portfolioConfig || DEFAULT_PORTFOLIO_CONFIG;
+        const nextPortfolio =
+          typeof chosenConfig === "string"
+            ? {
+                ...prevPortfolio,
+                selectionMode: "single",
+                selectedInstrumentId: chosenConfig,
+              }
+            : {
+                ...prevPortfolio,
+                ...chosenConfig,
+              };
 
         return {
           draftData: {
             ...prev.draftData,
-            selectedInstrumentId: validId,
+            selectedInstrumentId: nextPortfolio.selectedInstrumentId || "",
+            portfolioConfig: nextPortfolio,
           },
           finalizedData: {
             ...prev.finalizedData,
-            selectedInstrumentId: validId,
+            selectedInstrumentId: nextPortfolio.selectedInstrumentId || "",
+            portfolioConfig: nextPortfolio,
           },
           finalizationStatus: {
             ...prev.finalizationStatus,
@@ -461,35 +662,76 @@ export function InvestmentProvider({ children }) {
       });
       setActiveToast({
         id: Date.now(),
-        title: "Langkah 4 Berhasil Difinalisasi!",
+        title: "Parameter Menu 4 Disimpan & Dikunci!",
         message:
-          "Pilihan produk investasi resmi dan catatan penempatannya telah dikunci.",
-        ctaLabel: "Lanjut ke Langkah 5: Hasil & PDF",
+          "Instrumen/portofolio OJK pilihan Anda telah dikunci dan langsung memperbarui proyeksi akhir di Menu 5.",
+        ctaLabel: "Buka Menu 5: Laporan & PDF 10 Hal",
         nextStepPath: "/kalkulator/hasil",
       });
     },
     [updateAppState]
   );
 
-  // Handlers Langkah 5 (Hasil Akhir, Checklist & PDF)
+  // Handlers Menu 5 (Laporan Master & PDF 10 Halaman)
   const handleFinalizeStep5 = useCallback(() => {
     const nowLabel = new Date().toLocaleTimeString("id-ID", {
       hour: "2-digit",
       minute: "2-digit",
     });
     updateAppState((prev) => ({
+      finalizedData: {
+        goalData: prev.draftData.goalData,
+        quizAnswers: prev.draftData.quizAnswers,
+        stressConfig: prev.draftData.stressConfig,
+        selectedInstrumentId: prev.draftData.selectedInstrumentId,
+        portfolioConfig: prev.draftData.portfolioConfig,
+      },
       finalizationStatus: {
         ...prev.finalizationStatus,
         step5: true,
       },
       savedAt: nowLabel,
     }));
-    setExplicitSaveTime(`Difinalisasi pukul ${nowLabel}`);
+    setExplicitSaveTime(`Dikunci pukul ${nowLabel}`);
     setActiveToast({
       id: Date.now(),
-      title: "Rencana Akhir Berhasil Difinalisasi!",
+      title: "Laporan Master Menu 5 Disimpan & Dikunci!",
       message:
-        "Seluruh ringkasan 5 langkah terkunci. Anda kini dapat mengunduh laporan PDF 5 halaman.",
+        "Seluruh parameter tersinkron telah dikunci. Anda kini siap mengunduh Laporan Master PDF 10 Halaman.",
+      ctaLabel: "Menuju Tombol Unduh PDF 10 Halaman",
+      nextStepPath: "",
+    });
+  }, [updateAppState]);
+
+  // Opsional: Kunci seluruh 5 menu sekaligus dari Menu 5
+  const handleLockAllMenus = useCallback(() => {
+    const nowLabel = new Date().toLocaleTimeString("id-ID", {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    updateAppState((prev) => ({
+      finalizedData: {
+        goalData: prev.draftData.goalData,
+        quizAnswers: prev.draftData.quizAnswers,
+        stressConfig: prev.draftData.stressConfig,
+        selectedInstrumentId: prev.draftData.selectedInstrumentId,
+        portfolioConfig: prev.draftData.portfolioConfig,
+      },
+      finalizationStatus: {
+        step1: true,
+        step2: true,
+        step3: true,
+        step4: true,
+        step5: true,
+      },
+      savedAt: nowLabel,
+    }));
+    setExplicitSaveTime(`Semua 5 menu terkunci pukul ${nowLabel}`);
+    setActiveToast({
+      id: Date.now(),
+      title: "Seluruh 5 Menu Berhasil Dikunci!",
+      message:
+        "Laporan Master 10 halaman siap diekspor dengan data tersinkron penuh.",
       ctaLabel: "Menuju Tombol Unduh PDF",
       nextStepPath: "",
     });
@@ -520,7 +762,7 @@ export function InvestmentProvider({ children }) {
     if (typeof window !== "undefined") {
       try {
         window.localStorage.removeItem(STORAGE_KEY);
-        window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+        LEGACY_STORAGE_KEYS.forEach((k) => window.localStorage.removeItem(k));
         window.localStorage.removeItem(QUIZ_ORDER_STORAGE_KEY);
       } catch {
         // Abaikan
@@ -542,7 +784,13 @@ export function InvestmentProvider({ children }) {
     return WIZARD_STEPS[4];
   }, [finalizationStatus]);
 
-  const hasSavedPlan = Boolean(finalizationStatus.step1 || savedAt);
+  const hasSavedPlan = Boolean(
+    finalizationStatus.step1 ||
+      finalizationStatus.step2 ||
+      finalizationStatus.step3 ||
+      finalizationStatus.step4 ||
+      savedAt
+  );
   const lastSavedText =
     explicitSaveTime || (savedAt ? `Tersimpan pukul ${savedAt}` : "");
 
@@ -552,6 +800,7 @@ export function InvestmentProvider({ children }) {
       draftData,
       finalizedData,
       finalizationStatus,
+      liveSyncedState,
       checkedChecklist,
       savedAt,
       lastSavedText,
@@ -568,6 +817,7 @@ export function InvestmentProvider({ children }) {
       handleDraftInstrumentChange,
       handleFinalizeStep4,
       handleFinalizeStep5,
+      handleLockAllMenus,
       handleToggleChecklist,
       handleSaveAndDownloadPDF,
       handleResetAll,
@@ -577,6 +827,7 @@ export function InvestmentProvider({ children }) {
       draftData,
       finalizedData,
       finalizationStatus,
+      liveSyncedState,
       checkedChecklist,
       savedAt,
       lastSavedText,
@@ -593,6 +844,7 @@ export function InvestmentProvider({ children }) {
       handleDraftInstrumentChange,
       handleFinalizeStep4,
       handleFinalizeStep5,
+      handleLockAllMenus,
       handleToggleChecklist,
       handleSaveAndDownloadPDF,
       handleResetAll,

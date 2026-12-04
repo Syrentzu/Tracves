@@ -1,441 +1,448 @@
 "use client";
 
-import { useMemo } from "react";
+import { useState } from "react";
 import {
-  Shield,
-  CheckCircle2,
-  AlertTriangle,
+  Sparkles,
   ArrowLeft,
   ArrowRight,
+  CheckCircle2,
+  AlertTriangle,
   Lock,
-  Building2,
-  Wallet,
-  Clock,
-  FileText,
-  Sparkles,
-  Info,
+  Search,
+  ExternalLink,
   ShieldCheck,
+  Layers,
+  Scale,
+  Building2,
+  Info,
 } from "lucide-react";
 import {
-  calculateRiskProfile,
+  ALL_INSTRUMENTS,
   getInstrumentsForProfile,
-  getInstrumentById,
   OJK_VERIFICATION_NOTE,
 } from "@/utils/riskScoring";
-import {
-  calculateNetReturn,
-  calculateRealReturn,
-  formatIDR,
-  formatPercent,
-  toSafeNumber,
-} from "@/utils/investmentMath";
+import { formatIDR, formatPercent, toSafeNumber } from "@/utils/investmentMath";
 
 export default function StepRecommendation({
-  finalizedGoalData,
-  finalizedQuizAnswers,
-  draftInstrumentId,
-  finalizedInstrumentId,
+  liveSyncedState,
+  draftPortfolioConfig,
+  finalizedPortfolioConfig,
   isFinalized,
   onDraftInstrumentChange,
   onFinalize,
   onBack,
   onNext,
 }) {
-  const riskSummary = useMemo(
-    () => calculateRiskProfile(finalizedQuizAnswers || {}),
-    [finalizedQuizAnswers]
-  );
+  const { riskSummary, portfolioResolution, activeInstrument } = liveSyncedState;
 
-  const instruments = useMemo(
-    () => getInstrumentsForProfile(riskSummary.profileKey),
-    [riskSummary.profileKey]
-  );
+  const [searchQuery, setSearchQuery] = useState("");
+  const [profileFilter, setProfileFilter] = useState("all");
+  const [capitalFilter, setCapitalFilter] = useState("all");
+  const [liquidityFilter, setLiquidityFilter] = useState("all");
 
-  const draftInstrument = useMemo(
-    () => getInstrumentById(riskSummary.profileKey, draftInstrumentId),
-    [riskSummary.profileKey, draftInstrumentId]
-  );
+  const [compareModalOpen, setCompareModalOpen] = useState(false);
+  const [compareIds, setCompareIds] = useState(["rdpu", "sbn-ritel"]);
 
-  const officialInstrument = useMemo(
-    () =>
-      getInstrumentById(
-        riskSummary.profileKey,
-        finalizedInstrumentId || draftInstrument.id
-      ),
-    [riskSummary.profileKey, finalizedInstrumentId, draftInstrument.id]
-  );
+  const selectionMode = draftPortfolioConfig?.selectionMode || "single";
+  const selectedInstrumentId =
+    draftPortfolioConfig?.selectedInstrumentId || activeInstrument.id;
+  const portfolioMix = draftPortfolioConfig?.portfolioMix || [
+    { instrumentId: "rdpu", weightPct: 50 },
+    { instrumentId: "rdpt", weightPct: 50 },
+  ];
 
-  const safeInitial = toSafeNumber(finalizedGoalData?.initialCapital, 0, 0);
-  const safeInflation = toSafeNumber(finalizedGoalData?.inflationRate, 4, 0, 30);
+  // Filter instrumen berdasarkan pencarian & filter UI
+  const filteredInstruments = ALL_INSTRUMENTS.filter((inst) => {
+    const matchQuery =
+      inst.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      inst.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      inst.exampleProducts.some((p) =>
+        p.toLowerCase().includes(searchQuery.toLowerCase())
+      );
 
-  const officialNet = useMemo(
-    () => calculateNetReturn(officialInstrument),
-    [officialInstrument]
-  );
-  const officialReal = useMemo(
-    () => calculateRealReturn(officialNet.netReturnPct, safeInflation),
-    [officialNet.netReturnPct, safeInflation]
-  );
+    const matchProfile =
+      profileFilter === "all" ||
+      inst.recommendedProfiles.includes(profileFilter);
 
-  const handleFinalizeSubmit = (e) => {
+    const matchCapital =
+      capitalFilter === "all" ||
+      (capitalFilter === "100k" && inst.minInvestmentAmount <= 100000) ||
+      (capitalFilter === "1jt" && inst.minInvestmentAmount <= 1000000);
+
+    const matchLiquidity =
+      liquidityFilter === "all" || inst.liquidityTier === liquidityFilter;
+
+    return matchQuery && matchProfile && matchCapital && matchLiquidity;
+  });
+
+  const handleSelectSingle = (instId) => {
+    onDraftInstrumentChange({
+      selectionMode: "single",
+      selectedInstrumentId: instId,
+      portfolioMix,
+    });
+  };
+
+  const handleModeSwitch = (mode) => {
+    onDraftInstrumentChange({
+      selectionMode: mode,
+      selectedInstrumentId,
+      portfolioMix,
+    });
+  };
+
+  const handleMixWeightChange = (index, nextWeight) => {
+    const updated = [...portfolioMix];
+    updated[index] = {
+      ...updated[index],
+      weightPct: Math.max(0, Math.min(100, Number(nextWeight) || 0)),
+    };
+    onDraftInstrumentChange({
+      selectionMode: "mix",
+      selectedInstrumentId,
+      portfolioMix: updated,
+    });
+  };
+
+  const handleAddMixItem = (instId) => {
+    if (portfolioMix.length >= 3) return;
+    if (portfolioMix.some((m) => m.instrumentId === instId)) return;
+    const updated = [...portfolioMix, { instrumentId: instId, weightPct: 20 }];
+    const total = updated.reduce((s, m) => s + m.weightPct, 0);
+    const normalized = updated.map((m) => ({
+      ...m,
+      weightPct: Math.round((m.weightPct / total) * 100),
+    }));
+    onDraftInstrumentChange({
+      selectionMode: "mix",
+      selectedInstrumentId,
+      portfolioMix: normalized,
+    });
+  };
+
+  const handleRemoveMixItem = (index) => {
+    if (portfolioMix.length <= 1) return;
+    const updated = portfolioMix.filter((_, idx) => idx !== index);
+    const total = updated.reduce((s, m) => s + m.weightPct, 0);
+    const normalized = updated.map((m) => ({
+      ...m,
+      weightPct: Math.round((m.weightPct / total) * 100),
+    }));
+    onDraftInstrumentChange({
+      selectionMode: "mix",
+      selectedInstrumentId,
+      portfolioMix: normalized,
+    });
+  };
+
+  const handleFinalizeClick = (e) => {
     e.preventDefault();
-    onFinalize(draftInstrument.id);
+    onFinalize({
+      selectionMode,
+      selectedInstrumentId,
+      portfolioMix,
+    });
   };
 
   return (
-    <form onSubmit={handleFinalizeSubmit} className="space-y-6" noValidate>
-      {/* Header Section */}
-      <div className="flex flex-col gap-3 border-b border-[#D5E5E5] pb-5 sm:flex-row sm:items-center sm:justify-between">
+    <form onSubmit={handleFinalizeClick} className="space-y-6" noValidate>
+      {/* Header Section + Status Badge */}
+      <div className="flex flex-col gap-4 border-b border-[#D5E5E5] pb-5 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-1.5 text-[14px] sm:text-base font-semibold text-[#0D7377]">
             <Sparkles className="h-4 w-4 shrink-0 text-[#0D7377]" />
-            <span>Langkah 4 dari 5 — Saran &amp; Pemilihan Produk Investasi</span>
+            <span>Langkah 4 dari 5 — Katalog &amp; Saran Produk OJK</span>
           </div>
           <h2 className="mt-3 text-2xl font-extrabold text-[#1E293B] sm:text-3xl lg:text-4xl break-words">
-            Pilih Produk Investasi Sesuai Profil Risiko
+            Pilih Instrumen atau Portofolio Resmi OJK
           </h2>
           <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
-            Bandingkan aplikasi resmi, estimasi return bersih, minimal modal,
-            masa pencairan, serta syarat &amp; ketentuan tiap produk, lalu tekan{" "}
-            <strong className="text-[#1E293B]">
-              Finalisasi Pilihan Investasi
-            </strong>
-            .
+            Pilih 1 produk utama atau buat kombinasi portofolio campuran (1–3 instrumen).
+            Tekan <strong className="text-[#1E293B]">Finalisasi Pilihan Produk</strong> untuk mengunci.
           </p>
         </div>
 
-        <div className="shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => setCompareModalOpen(true)}
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-[#D5E5E5] bg-white px-4 py-2.5 text-[14px] sm:text-base font-bold text-[#0D7377] transition hover:bg-[#E6F4F4] cursor-pointer"
+          >
+            <Scale className="h-4 w-4 shrink-0" />
+            <span>Bandingkan 2 Produk</span>
+          </button>
           {isFinalized ? (
             <span className="min-h-[44px] inline-flex items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-4 py-2 text-[14px] sm:text-base font-bold text-[#0D7377]">
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#14B8A6]" />
-              <span>Sudah Difinalisasi</span>
+              <span>Terkunci</span>
             </span>
           ) : (
             <span className="min-h-[44px] inline-flex items-center gap-2 rounded-full border border-[#FAD2C8] bg-[#FFF5F2] px-4 py-2 text-[14px] sm:text-base font-bold text-[#C24B31]">
               <AlertTriangle className="h-4 w-4 shrink-0 text-[#E06D53]" />
-              <span>Belum Difinalisasi</span>
+              <span>Belum Terkunci</span>
             </span>
           )}
         </div>
       </div>
 
-      {/* Kartu Profil Risiko & Saran Alokasi Aset */}
-      <section className="rounded-2xl border border-[#D5E5E5] bg-white p-4 sm:p-6 shadow-[0_2px_12px_-4px_rgba(13,115,119,0.06)]">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2.5 lg:max-w-2xl min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1 text-[14px] sm:text-base font-bold ${riskSummary.profile.colorScheme.badgeBg} ${riskSummary.profile.colorScheme.badgeText} ${riskSummary.profile.colorScheme.badgeBorder}`}
-              >
-                <Shield className="h-4 w-4 shrink-0" />
-                <span>Profil Risiko: {riskSummary.profile.name}</span>
-              </span>
-              <span className="rounded-full border border-[#D5E5E5] bg-[#F4F9F9] px-3.5 py-1 text-[14px] sm:text-base font-bold tabular-nums text-[#475569]">
-                Skor: {riskSummary.totalScore} / {riskSummary.maxScore}
-              </span>
-            </div>
-            <h3 className="text-lg sm:text-xl font-extrabold text-[#1E293B] break-words">
-              {riskSummary.profile.tagline}
+      {/* Mode Selector (Single vs Mix Portofolio) */}
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] p-4">
+        <span className="text-[15px] font-bold text-[#1E293B]">Mode Pilihan:</span>
+        <button
+          type="button"
+          onClick={() => handleModeSwitch("single")}
+          className={`min-h-[44px] rounded-xl px-4 py-2.5 text-[14px] sm:text-base font-bold transition cursor-pointer ${
+            selectionMode === "single"
+              ? "bg-[#0D7377] text-white shadow-xs"
+              : "bg-white text-[#475569] border border-[#D5E5E5] hover:bg-[#F4F9F9]"
+          }`}
+        >
+          Pilih 1 Produk Utama
+        </button>
+        <button
+          type="button"
+          onClick={() => handleModeSwitch("mix")}
+          className={`min-h-[44px] rounded-xl px-4 py-2.5 text-[14px] sm:text-base font-bold transition cursor-pointer ${
+            selectionMode === "mix"
+              ? "bg-[#0D7377] text-white shadow-xs"
+              : "bg-white text-[#475569] border border-[#D5E5E5] hover:bg-[#F4F9F9]"
+          }`}
+        >
+          Simulasi Mix Portofolio (1–3 Instrumen)
+        </button>
+      </div>
+
+      {/* Jika Mode Mix Portofolio Aktif */}
+      {selectionMode === "mix" && (
+        <div className="space-y-4 rounded-2xl border border-[#B8DFDF] bg-white p-5 shadow-xs">
+          <div className="flex items-center justify-between">
+            <h3 className="text-lg font-extrabold text-[#1E293B]">
+              Komposisi Portofolio Campuran (Total Bobot: 100%)
             </h3>
-            <p className="text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
-              {riskSummary.profile.description}
-            </p>
+            <span className="rounded-full bg-[#E6F4F4] px-3 py-1 text-sm font-bold text-[#0D7377]">
+              {portfolioMix.length} / 3 Instrumen
+            </span>
           </div>
 
-          <div className="w-full rounded-xl border border-[#D5E5E5] bg-[#F4F9F9] p-4 sm:p-5 lg:max-w-md min-w-0">
-            <div className="text-[14px] sm:text-base font-bold uppercase tracking-wider text-[#1E293B]">
-              Saran Alokasi Aset Ideal
-            </div>
-            <div className="mt-3 flex h-4 w-full overflow-hidden rounded-full bg-[#D5E5E5]">
-              {riskSummary.profile.allocation.map((alloc) => (
+          <div className="space-y-3">
+            {portfolioMix.map((mixEntry, idx) => {
+              const inst = ALL_INSTRUMENTS.find(
+                (i) => i.id === mixEntry.instrumentId
+              );
+              return (
                 <div
-                  key={alloc.label}
-                  style={{
-                    width: `${alloc.percentage}%`,
-                    backgroundColor: alloc.color,
-                  }}
-                  title={`${alloc.label}: ${alloc.percentage}%`}
-                />
-              ))}
-            </div>
-            <div className="mt-3.5 space-y-2">
-              {riskSummary.profile.allocation.map((alloc) => (
-                <div
-                  key={alloc.label}
-                  className="flex items-center justify-between gap-2 text-[14px] sm:text-base"
+                  key={mixEntry.instrumentId}
+                  className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#D5E5E5] bg-[#F4F9F9] p-4"
                 >
-                  <span className="flex items-center gap-2 font-medium text-[#475569] min-w-0 break-words">
-                    <span
-                      className="h-3 w-3 shrink-0 rounded-full"
-                      style={{ backgroundColor: alloc.color }}
-                    />
-                    <span>{alloc.label}</span>
-                  </span>
-                  <span className="font-bold tabular-nums text-[#1E293B] shrink-0">
-                    {alloc.percentage}%
-                  </span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Kartu Pilihan Produk Investasi Lengkap */}
-      <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-lg sm:text-xl font-extrabold text-[#1E293B] break-words">
-            Rekomendasi Produk untuk Profil {riskSummary.profile.name} (
-            {instruments.length} Opsi)
-          </h3>
-          <span className="rounded-full border border-[#D5E5E5] bg-[#F4F9F9] px-3.5 py-1.5 text-[14px] sm:text-base font-bold text-[#475569]">
-            Klik kartu untuk memilih produk
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-5 sm:gap-6">
-          {instruments.map((inst) => {
-            const isSelected = draftInstrument.id === inst.id;
-            const instNet = calculateNetReturn(inst);
-            const isBelowMinInitial =
-              safeInitial > 0 &&
-              inst.minInvestmentAmount &&
-              safeInitial < inst.minInvestmentAmount;
-            const innerBoxClass = isSelected
-              ? "border-[#B8DFDF] bg-white"
-              : "border-[#D5E5E5] bg-[#F4F9F9]";
-
-            return (
-              <div
-                key={inst.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => onDraftInstrumentChange(inst.id)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onDraftInstrumentChange(inst.id);
-                  }
-                }}
-                className={`flex flex-col justify-between rounded-2xl border p-4 sm:p-6 text-left transition cursor-pointer min-w-0 ${
-                  isSelected
-                    ? "border-[#0D7377] bg-[#E6F4F4] ring-2 ring-[#B8DFDF] shadow-[0_2px_12px_-4px_rgba(13,115,119,0.12)]"
-                    : "border-[#D5E5E5] bg-white hover:border-[#B8DFDF] shadow-[0_2px_12px_-4px_rgba(13,115,119,0.06)]"
-                }`}
-              >
-                <div className="space-y-4 min-w-0">
-                  {/* 1. Nama & Kategori Produk + Badge */}
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <span className="rounded-lg bg-[#E6F4F4] px-3 py-1 text-[14px] sm:text-base font-bold text-[#0D7377]">
-                      {inst.category}
-                    </span>
-                    <span
-                      className={`rounded-full px-3.5 py-1 text-[14px] sm:text-base font-bold ${
-                        isSelected
-                          ? "bg-[#0D7377] text-white"
-                          : "bg-[#F4F9F9] text-[#475569] border border-[#D5E5E5]"
-                      }`}
-                    >
-                      {isSelected ? "Dipilih (Draft)" : inst.badge}
-                    </span>
-                  </div>
-
-                  <div>
-                    <h4 className="text-lg sm:text-xl font-extrabold text-[#1E293B] break-words">
-                      {inst.name}
-                    </h4>
-                    <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
-                      {inst.description}
-                    </p>
-                  </div>
-
-                  {/* Contoh Produk Nyata di Indonesia */}
-                  {inst.exampleProducts && (
-                    <div className={`rounded-xl border p-3.5 ${innerBoxClass}`}>
-                      <div className="text-[14px] sm:text-base font-bold text-[#1E293B]">
-                        Contoh Produk di Indonesia:
-                      </div>
-                      <div className="mt-1 text-[14px] sm:text-base font-medium text-[#475569] break-words">
-                        {inst.exampleProducts.join(" · ")}
-                      </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-[#1E293B] text-base truncate">
+                      {inst?.name || mixEntry.instrumentId}
                     </div>
-                  )}
-
-                  {/* 3. Estimasi Return Kotor, Pajak, Biaya, & Tingkat Risiko */}
-                  <div className={`rounded-xl border p-3.5 sm:p-4 text-[14px] sm:text-base ${innerBoxClass}`}>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 py-2 border-b border-[#D5E5E5]">
-                      <span className="text-[#475569]">Return Kotor / Thn</span>
-                      <span className="font-bold tabular-nums text-[#1E293B]">
-                        {formatPercent(inst.grossReturnPct, 2)}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 py-2 border-b border-[#D5E5E5]">
-                      <span className="text-[#475569]">Tarif Pajak</span>
-                      <span className="font-bold text-[#C24B31] sm:text-right break-words">
-                        {inst.taxLabel}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 py-2 border-b border-[#D5E5E5]">
-                      <span className="text-[#475569]">Biaya &amp; Drag</span>
-                      <span className="font-bold tabular-nums text-[#C24B31]">
-                        -{formatPercent(instNet.taxDragPct + instNet.feeRatePct, 2)}
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 py-2 border-b border-[#D5E5E5]">
-                      <span className="font-bold text-[#1E293B]">
-                        Estimasi Return Bersih
-                      </span>
-                      <span className="text-base sm:text-lg font-extrabold tabular-nums text-[#0D7377]">
-                        {formatPercent(instNet.netReturnPct, 2)} / thn
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 pt-2">
-                      <span className="text-[#475569]">Tingkat Risiko</span>
-                      <span className="font-bold text-[#1E293B]">
-                        {inst.riskLevel}
-                      </span>
+                    <div className="text-sm text-[#475569]">
+                      Return Kotor: {inst?.grossReturnPct}%/thn · Pajak: {inst?.taxLabel}
                     </div>
                   </div>
 
-                  {/* 2, 4, 5: Platform Resmi, Minimal Modal, & Masa Pencairan */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[14px] sm:text-base">
-                    <div className={`rounded-xl border p-3.5 ${innerBoxClass}`}>
-                      <div className="flex items-center gap-1.5 font-bold text-[#475569]">
-                        <Wallet className="h-4 w-4 shrink-0 text-[#0D7377]" />
-                        <span>Minimal Modal Investasi</span>
-                      </div>
-                      <div className="mt-1 font-extrabold text-[#1E293B] break-words">
-                        {inst.minInvestment}
-                      </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex items-center gap-1.5">
+                      <input
+                        type="number"
+                        min={0}
+                        max={100}
+                        value={mixEntry.weightPct}
+                        onChange={(e) =>
+                          handleMixWeightChange(idx, e.target.value)
+                        }
+                        className="w-16 rounded-lg border border-[#D5E5E5] bg-white px-2.5 py-1.5 text-center font-bold text-[#1E293B]"
+                      />
+                      <span className="font-bold text-[#1E293B]">%</span>
                     </div>
-                    <div className={`rounded-xl border p-3.5 ${innerBoxClass}`}>
-                      <div className="flex items-center gap-1.5 font-bold text-[#475569]">
-                        <Clock className="h-4 w-4 shrink-0 text-[#0D7377]" />
-                        <span>Masa Pencairan (Likuiditas)</span>
-                      </div>
-                      <div className="mt-1 font-extrabold text-[#1E293B] break-words">
-                        {inst.liquidity}
-                      </div>
-                    </div>
-                  </div>
-
-                  {isBelowMinInitial && (
-                    <div className="flex items-start gap-2 rounded-xl border border-[#FAD2C8] bg-[#FFF5F2] p-3 text-[14px] sm:text-base text-[#C24B31]">
-                      <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#E06D53]" />
-                      <span className="break-words">
-                        Catatan: Modal awal Anda ({formatIDR(safeInitial)}) di
-                        bawah minimal standar produk ini ({inst.minInvestment}).
-                      </span>
-                    </div>
-                  )}
-
-                  <div className={`rounded-xl border p-3.5 text-[14px] sm:text-base ${innerBoxClass}`}>
-                    <div className="flex items-center gap-1.5 font-bold text-[#1E293B]">
-                      <Building2 className="h-4 w-4 shrink-0 text-[#0D7377]" />
-                      <span>Aplikasi / Platform Resmi:</span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      {inst.platforms.map((platform) => (
-                        <span
-                          key={platform}
-                          className="rounded-lg border border-[#D5E5E5] bg-[#F4F9F9] px-3 py-1.5 text-[13px] sm:text-base font-semibold text-[#475569] break-words"
-                        >
-                          {platform}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* 6. Syarat & Ketentuan Penting Investasi */}
-                  <div className={`rounded-xl border p-3.5 sm:p-4 text-[14px] sm:text-base ${innerBoxClass}`}>
-                    <div className="flex items-center gap-1.5 font-bold text-[#1E293B]">
-                      <FileText className="h-4 w-4 shrink-0 text-[#0D7377]" />
-                      <span>Syarat &amp; Ketentuan Penting:</span>
-                    </div>
-                    <ul className="mt-2 space-y-1.5 text-[#475569]">
-                      {(inst.requirements || inst.rules).map((req, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#14B8A6]" />
-                          <span className="leading-relaxed break-words">{req}</span>
-                        </li>
-                      ))}
-                    </ul>
+                    {portfolioMix.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveMixItem(idx)}
+                        className="rounded-lg border border-[#FAD2C8] bg-[#FFF5F2] px-3 py-1.5 text-sm font-bold text-[#C24B31] hover:bg-[#FAD2C8]"
+                      >
+                        Hapus
+                      </button>
+                    )}
                   </div>
                 </div>
-              </div>
-            );
-          })}
-        </div>
-
-        {/* Catatan Resmi Verifikasi Legalitas OJK */}
-        <div className="rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] p-4 sm:p-5 flex items-start gap-3">
-          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#0D7377]" />
-          <div className="space-y-1 text-[14px] sm:text-base min-w-0">
-            <div className="font-extrabold text-[#1E293B]">
-              Verifikasi Legalitas Platform Resmi (OJK / Kemenkeu / LPS)
-            </div>
-            <p className="leading-relaxed text-[#475569] break-words">
-              {OJK_VERIFICATION_NOTE}
-            </p>
+              );
+            })}
           </div>
-        </div>
-      </section>
 
-      {/* Banner Konfirmasi Setelah Finalisasi Pilihan Investasi */}
-      {isFinalized && finalizedInstrumentId ? (
-        <div className="rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] p-4 sm:p-6 text-[#1E293B] shadow-xs">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1.5 min-w-0">
-              <div className="inline-flex flex-wrap items-center gap-2 text-[14px] sm:text-base font-bold uppercase tracking-wider text-[#0D7377]">
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#14B8A6]" />
-                <span>Pilihan Investasi Telah Difinalisasi &amp; Terkunci</span>
-              </div>
-              <h3 className="text-lg sm:text-xl font-extrabold text-[#1E293B] break-words">
-                {officialInstrument.name}
-              </h3>
-              <p className="text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
-                Return Bersih:{" "}
-                <strong className="text-[#1E293B]">
-                  {formatPercent(officialNet.netReturnPct, 2)}/thn
-                </strong>{" "}
-                · Return Riil setelah inflasi:{" "}
-                <strong className="text-[#0D7377]">
-                  {officialReal >= 0 ? "+" : ""}
-                  {formatPercent(officialReal, 2)}/thn
-                </strong>
-                . Klik <strong className="text-[#1E293B]">Lanjut ke Langkah Berikutnya</strong> untuk
-                melihat hasil komprehensif &amp; mengunduh PDF.
-              </p>
+          <div className="rounded-xl border border-[#B8DFDF] bg-[#E6F4F4] p-4 text-[#0D7377]">
+            <div className="text-sm font-semibold">
+              Kombinasi Tertimbang Aktif: Return Kotor Rata-rata{" "}
+              <strong>{portfolioResolution.effectiveInstrument.grossReturnPct}%/thn</strong>
             </div>
-            <div className="shrink-0 rounded-xl border border-[#B8DFDF] bg-white px-4 py-3 sm:px-5 sm:py-3.5 sm:text-right">
-              <div className="text-[14px] sm:text-base font-semibold text-[#475569]">
-                Minimal Modal
-              </div>
-              <div className="mt-1 text-base sm:text-lg font-extrabold text-[#0D7377] break-words">
-                {officialInstrument.minInvestment}
-              </div>
-            </div>
-          </div>
-        </div>
-      ) : (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#FAD2C8] bg-[#FFF5F2] p-4 sm:p-5 text-[15px] sm:text-base text-[#C24B31]">
-          <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[#E06D53]" />
-          <div className="space-y-1 min-w-0">
-            <div className="font-bold text-[#1E293B]">
-              Pilihan produk belum difinalisasi
-            </div>
-            <p className="text-[14px] sm:text-base leading-relaxed text-[#475569] break-words">
-              Pilih salah satu kartu produk investasi di atas, lalu tekan tombol{" "}
-              <strong className="text-[#1E293B]">&ldquo;Finalisasi Pilihan Investasi&rdquo;</strong>{" "}
-              sebelum melanjutkan ke Langkah 5.
-            </p>
           </div>
         </div>
       )}
 
-      {/* Action Footer 3 Posisi (Kiri - Tengah - Kanan) */}
+      {/* Filter Bar */}
+      <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div className="relative flex-1 min-w-0">
+          <Search className="absolute left-3.5 top-3.5 h-4 w-4 text-[#475569]" />
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Cari nama produk, kategori, atau contoh manajer investasi..."
+            className="min-h-[44px] w-full rounded-xl border border-[#D5E5E5] bg-[#F4F9F9] pl-10 pr-4 py-3 text-[15px] font-medium text-[#1E293B] placeholder:text-[#475569] focus:outline-none focus:ring-2 focus:ring-[#0D7377]/20"
+          />
+        </div>
+
+        <div className="flex flex-wrap gap-2 shrink-0">
+          <select
+            value={profileFilter}
+            onChange={(e) => setProfileFilter(e.target.value)}
+            className="min-h-[44px] rounded-xl border border-[#D5E5E5] bg-[#F4F9F9] px-3.5 py-2 text-[14px] font-semibold text-[#1E293B]"
+          >
+            <option value="all">Semua Profil Risiko</option>
+            <option value="sangat-konservatif">Sangat Konservatif</option>
+            <option value="konservatif">Konservatif</option>
+            <option value="moderat">Moderat</option>
+            <option value="moderat-agresif">Moderat-Agresif</option>
+            <option value="agresif">Agresif</option>
+          </select>
+
+          <select
+            value={capitalFilter}
+            onChange={(e) => setCapitalFilter(e.target.value)}
+            className="min-h-[44px] rounded-xl border border-[#D5E5E5] bg-[#F4F9F9] px-3.5 py-2 text-[14px] font-semibold text-[#1E293B]"
+          >
+            <option value="all">Semua Modal</option>
+            <option value="100k">&lt;= Rp 100 rb</option>
+            <option value="1jt">&lt;= Rp 1 jt</option>
+          </select>
+        </div>
+      </div>
+
+      {/* Grid Katalog Produk OJK */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        {filteredInstruments.map((inst) => {
+          const isSelected =
+            selectionMode === "single" && selectedInstrumentId === inst.id;
+          const isInMix = portfolioMix.some(
+            (m) => m.instrumentId === inst.id
+          );
+
+          return (
+            <div
+              key={inst.id}
+              className={`flex flex-col justify-between rounded-2xl border p-5 transition ${
+                isSelected
+                  ? "border-[#0D7377] bg-[#E6F4F4]/80 ring-2 ring-[#B8DFDF] shadow-sm"
+                  : "border-[#D5E5E5] bg-[#F4F9F9] hover:border-[#B8DFDF]"
+              }`}
+            >
+              <div className="space-y-3 min-w-0">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="rounded-md bg-white border border-[#D5E5E5] px-2.5 py-1 text-xs font-bold text-[#0D7377]">
+                    {inst.badge}
+                  </span>
+                  <span className="text-xs font-bold text-[#475569]">
+                    {inst.riskLevel}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-extrabold text-[#1E293B] break-words">
+                    {inst.name}
+                  </h3>
+                  <p className="mt-1 text-xs sm:text-sm text-[#475569] line-clamp-2">
+                    {inst.description}
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2 rounded-xl bg-white border border-[#D5E5E5] p-3 text-xs">
+                  <div>
+                    <span className="text-[#475569]">Return Kotor:</span>
+                    <div className="font-extrabold text-[#0D7377] text-sm">
+                      {inst.grossReturnPct}% /thn
+                    </div>
+                  </div>
+                  <div>
+                    <span className="text-[#475569]">Pajak PPh:</span>
+                    <div className="font-extrabold text-[#1E293B] text-sm">
+                      {inst.taxLabel}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="space-y-1 text-xs text-[#475569]">
+                  <div>
+                    <strong>Min Modal:</strong> {inst.minInvestment}
+                  </div>
+                  <div>
+                    <strong>Likuiditas:</strong> {inst.liquidity}
+                  </div>
+                  <div className="truncate">
+                    <strong>Contoh Platform Resmi:</strong> {inst.platforms?.[0]}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-5 pt-3 border-t border-[#D5E5E5] flex items-center justify-between gap-2">
+                {selectionMode === "single" ? (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSingle(inst.id)}
+                    className={`min-h-[44px] w-full rounded-xl px-4 py-2.5 text-sm font-bold transition cursor-pointer ${
+                      isSelected
+                        ? "bg-[#0D7377] text-white"
+                        : "bg-white border border-[#D5E5E5] text-[#1E293B] hover:bg-[#E6F4F4]"
+                    }`}
+                  >
+                    {isSelected ? "Terpilih Sebagai Utama" : "Pilih Produk Ini"}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={isInMix || portfolioMix.length >= 3}
+                    onClick={() => handleAddMixItem(inst.id)}
+                    className={`min-h-[44px] w-full rounded-xl px-4 py-2.5 text-sm font-bold transition ${
+                      isInMix
+                        ? "bg-[#E6F4F4] text-[#0D7377] border border-[#B8DFDF] cursor-default"
+                        : "bg-[#0D7377] text-white hover:bg-[#095255] cursor-pointer"
+                    }`}
+                  >
+                    {isInMix ? "Sudah di Mix" : "+ Tambahkan ke Mix"}
+                  </button>
+                )}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* OJK Legal Notice Footer */}
+      <div className="flex items-start gap-3 rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] p-4 text-[13px] sm:text-base text-[#1E293B]">
+        <Info className="mt-0.5 h-5 w-5 shrink-0 text-[#0D7377]" />
+        <span>{OJK_VERIFICATION_NOTE}</span>
+      </div>
+
+      {/* Status Finalisasi */}
+      {isFinalized ? (
+        <div className="flex items-center gap-3 rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] p-4 text-[#0D7377]">
+          <CheckCircle2 className="h-5 w-5 shrink-0 text-[#14B8A6]" />
+          <span className="font-bold text-sm sm:text-base">
+            Pilihan produk / portofolio langkah ini telah difinalisasi &amp; terkunci.
+          </span>
+        </div>
+      ) : (
+        <div className="flex items-center gap-3 rounded-2xl border border-[#FAD2C8] bg-[#FFF5F2] p-4 text-[#C24B31]">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-[#E06D53]" />
+          <span className="font-bold text-sm sm:text-base">
+            Perubahan belum difinalisasi. Tekan tombol Finalisasi di bawah untuk mengunci pilihan.
+          </span>
+        </div>
+      )}
+
+      {/* Action Footer 3 Posisi */}
       <div className="w-full flex flex-col-reverse sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2.5 pt-6 border-t border-[#D5E5E5]">
-        {/* Kiri: Kembali */}
         <button
           type="button"
           onClick={onBack}
@@ -445,14 +452,13 @@ export default function StepRecommendation({
           <span>Kembali</span>
         </button>
 
-        {/* Tengah: Finalisasi Pilihan Investasi + Badge */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 w-full sm:w-auto">
           <button
             type="submit"
             className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0D7377] px-5 sm:px-6 py-3 text-[15px] sm:text-base font-bold text-white shadow-sm transition hover:bg-[#095255] focus:outline-none focus:ring-2 focus:ring-[#0D7377]/30 cursor-pointer"
           >
             <Lock className="h-4 w-4 shrink-0" />
-            <span>Finalisasi Pilihan Investasi</span>
+            <span>Finalisasi Pilihan Produk</span>
           </button>
           <span
             className={`min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-1.5 rounded-full border px-4 py-2 text-[14px] sm:text-base font-bold ${
@@ -475,7 +481,6 @@ export default function StepRecommendation({
           </span>
         </div>
 
-        {/* Kanan: Lanjut */}
         <button
           type="button"
           disabled={!isFinalized}
@@ -490,6 +495,80 @@ export default function StepRecommendation({
           <ArrowRight className="h-4 w-4 shrink-0" />
         </button>
       </div>
+
+      {/* Head-to-Head Compare Modal */}
+      {compareModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-3xl rounded-2xl bg-white p-6 shadow-xl max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b pb-4">
+              <h3 className="text-xl font-extrabold text-[#1E293B]">
+                Bandingkan 2 Produk Head-to-Head
+              </h3>
+              <button
+                type="button"
+                onClick={() => setCompareModalOpen(false)}
+                className="rounded-lg bg-gray-100 px-3 py-1.5 text-sm font-bold text-gray-700 hover:bg-gray-200"
+              >
+                Tutup
+              </button>
+            </div>
+
+            <div className="mt-4 grid grid-cols-2 gap-4">
+              {[0, 1].map((compareIdx) => (
+                <div key={compareIdx} className="space-y-3">
+                  <select
+                    value={compareIds[compareIdx]}
+                    onChange={(e) => {
+                      const updated = [...compareIds];
+                      updated[compareIdx] = e.target.value;
+                      setCompareIds(updated);
+                    }}
+                    className="w-full rounded-xl border border-[#D5E5E5] bg-[#F4F9F9] p-2.5 text-sm font-bold text-[#1E293B]"
+                  >
+                    {ALL_INSTRUMENTS.map((i) => (
+                      <option key={i.id} value={i.id}>
+                        {i.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  {(() => {
+                    const inst =
+                      ALL_INSTRUMENTS.find(
+                        (i) => i.id === compareIds[compareIdx]
+                      ) || ALL_INSTRUMENTS[0];
+                    return (
+                      <div className="rounded-xl border border-[#D5E5E5] bg-[#F4F9F9] p-4 space-y-2 text-xs sm:text-sm">
+                        <div>
+                          <strong>Kategori:</strong> {inst.category}
+                        </div>
+                        <div>
+                          <strong>Return Kotor:</strong> {inst.grossReturnPct}%/thn
+                        </div>
+                        <div>
+                          <strong>Pajak:</strong> {inst.taxLabel}
+                        </div>
+                        <div>
+                          <strong>Risiko Utama:</strong> {inst.mainRisk}
+                        </div>
+                        <div>
+                          <strong>Likuiditas:</strong> {inst.liquidity}
+                        </div>
+                        <div>
+                          <strong>Min Modal:</strong> {inst.minInvestment}
+                        </div>
+                        <div>
+                          <strong>Platform Resmi:</strong> {inst.platforms?.[0]}
+                        </div>
+                      </div>
+                    );
+                  })()}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </form>
   );
 }

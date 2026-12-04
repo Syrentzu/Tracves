@@ -18,6 +18,7 @@ import {
   X,
   ChevronDown,
   Home as HomeIcon,
+  RefreshCw,
 } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 import ToastNotification from "@/components/ToastNotification";
@@ -36,7 +37,7 @@ export default function AppShell({ children }) {
   const router = useRouter();
   const [isStepMenuOpen, setIsStepMenuOpen] = useState(false);
 
-  const { finalizationStatus, handleResetAll } = useInvestment();
+  const { finalizationStatus, liveSyncedState, handleResetAll } = useInvestment();
 
   const isHomeActive = pathname === "/home" || pathname === "/";
   const isCalculatorActive = pathname.startsWith("/kalkulator");
@@ -52,7 +53,7 @@ export default function AppShell({ children }) {
     router.push("/kalkulator/tujuan");
   };
 
-  const handleHamburgerStepClick = (stepPath) => {
+  const handleMenuStepClick = (stepPath) => {
     setIsStepMenuOpen(false);
     router.push(stepPath);
   };
@@ -79,7 +80,7 @@ export default function AppShell({ children }) {
                     Perencana Investasi Pintar
                   </div>
                   <p className="text-sm sm:text-base text-[#475569]">
-                    v0.5.3 · 100% Client-Side &amp; Privat
+                    v0.5.4 · 5 Menu Terhubung · Client-Side
                   </p>
                 </div>
               </div>
@@ -116,7 +117,7 @@ export default function AppShell({ children }) {
                   <span>Beranda</span>
                 </Link>
                 <Link
-                  href="/kalkulator"
+                  href="/kalkulator/tujuan"
                   onClick={() => setIsStepMenuOpen(false)}
                   className={`min-h-[44px] md:flex-initial inline-flex items-center justify-center gap-1 sm:gap-1.5 rounded-xl px-1.5 sm:px-3.5 py-2 text-[13px] sm:text-base font-bold whitespace-nowrap transition ${
                     isCalculatorActive
@@ -157,101 +158,164 @@ export default function AppShell({ children }) {
             </div>
           </div>
 
-          {/* Centered Hamburger Menu 5 Langkah (Hanya saat rute /kalkulator/* aktif) */}
+          {/* Bar Navigasi 5 Menu Mandiri Saling Terhubung (Hanya saat rute /kalkulator/* aktif) */}
           {isCalculatorActive && (
-            <div className="w-full border-t border-[#D5E5E5] pt-2.5 sm:pt-3 flex flex-col items-center">
-              <button
-                type="button"
-                aria-expanded={isStepMenuOpen}
-                aria-controls="tracves-step-horizontal-menu"
-                onClick={() => setIsStepMenuOpen((prev) => !prev)}
-                className="w-full sm:w-auto max-w-full min-h-[44px] inline-flex items-center justify-center gap-2 rounded-full border border-[#D5E5E5] bg-white px-3.5 sm:px-5 py-2 text-[14px] sm:text-base font-bold text-[#1E293B] shadow-xs transition hover:border-[#0D7377] hover:bg-[#E6F4F4] focus:outline-none focus:ring-2 focus:ring-[#0D7377]/30 cursor-pointer"
+            <div className="w-full border-t border-[#D5E5E5] pt-2.5 sm:pt-3">
+              {/* Desktop & Tablet (md+): Horizontal Pill Tabs */}
+              <nav
+                aria-label="Navigasi 5 Menu Terhubung Kalkulator"
+                className="hidden md:flex flex-wrap items-center justify-center gap-2"
               >
-                {isStepMenuOpen ? (
-                  <X className="h-5 w-5 shrink-0 text-[#0D7377]" />
-                ) : (
-                  <Menu className="h-5 w-5 shrink-0 text-[#0D7377]" />
-                )}
-                <span className="text-center leading-snug break-words">
-                  <span className="sm:hidden">
-                    Langkah {activeStep.id}/5: {activeStep.title}
-                  </span>
-                  <span className="hidden sm:inline">
-                    Langkah {activeStep.id} dari 5: {activeStep.fullTitle}
-                  </span>
-                </span>
-                <ChevronDown
-                  className={`h-4 w-4 shrink-0 text-[#475569] transition-transform duration-200 ${
-                    isStepMenuOpen ? "rotate-180" : ""
-                  }`}
-                />
-              </button>
+                {WIZARD_STEPS.map((step) => {
+                  const Icon = STEP_ICONS[step.iconKey] || Target;
+                  const isActive = pathname.startsWith(step.path);
+                  const isStepLocked = Boolean(
+                    finalizationStatus[`step${step.id}`]
+                  );
 
-              {/* Anchored Hamburger Menu tepat di bawah tombol: Grid 2 kolom rapi di mobile 320px-375px, Flex-wrap di tablet/desktop */}
-              {isStepMenuOpen && (
-                <nav
-                  id="tracves-step-horizontal-menu"
-                  aria-label="Navigasi Horizontal 5 Langkah Investasi"
-                  className="mt-2.5 w-full flex justify-center"
-                >
-                  <div className="w-full sm:w-auto max-w-full grid grid-cols-1 min-[330px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:justify-center gap-2 rounded-2xl border border-[#D5E5E5] bg-white p-2 shadow-[0_2px_12px_-4px_rgba(13,115,119,0.12)]">
-                    {WIZARD_STEPS.map((step, index) => {
-                      const Icon = STEP_ICONS[step.iconKey] || Target;
-                      const isActive = pathname.startsWith(step.path);
-                      const isStepFinalized = Boolean(
-                        finalizationStatus[`step${step.id}`]
-                      );
-                      const isLastStep = index === WIZARD_STEPS.length - 1;
-
-                      return (
-                        <button
-                          key={step.id}
-                          type="button"
-                          onClick={() => handleHamburgerStepClick(step.path)}
-                          aria-current={isActive ? "step" : undefined}
-                          className={`min-h-[44px] inline-flex items-center justify-between sm:justify-start gap-1.5 sm:gap-2 rounded-xl border px-2.5 sm:px-3.5 py-2 text-[13px] sm:text-base font-bold transition cursor-pointer ${
-                            isLastStep ? "min-[330px]:col-span-2 sm:col-span-1" : ""
-                          } ${
-                            isActive
-                              ? "border-[#0D7377] bg-[#0D7377] text-white shadow-xs"
-                              : isStepFinalized
-                              ? "border-[#B8DFDF] bg-[#E6F4F4] text-[#1E293B] hover:border-[#0D7377]"
-                              : "border-[#D5E5E5] bg-[#F4F9F9] text-[#475569] hover:bg-[#E6F4F4]/60 hover:text-[#1E293B]"
+                  return (
+                    <Link
+                      key={step.id}
+                      href={step.path}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`min-h-[44px] inline-flex items-center gap-2 rounded-full border px-3.5 lg:px-4 py-2 text-[14px] lg:text-[15px] font-bold transition ${
+                        isActive
+                          ? "border-[#0D7377] bg-[#0D7377] text-white shadow-xs"
+                          : isStepLocked
+                          ? "border-[#B8DFDF] bg-[#E6F4F4] text-[#0D7377] hover:border-[#0D7377]"
+                          : "border-[#D5E5E5] bg-[#F4F9F9] text-[#475569] hover:border-[#B8DFDF] hover:bg-white hover:text-[#1E293B]"
+                      }`}
+                    >
+                      <span
+                        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-extrabold ${
+                          isActive
+                            ? "bg-white text-[#0D7377]"
+                            : isStepLocked
+                            ? "bg-[#14B8A6] text-white"
+                            : "bg-white border border-[#D5E5E5] text-[#1E293B]"
+                        }`}
+                      >
+                        {isStepLocked ? (
+                          <Check className="h-3.5 w-3.5" />
+                        ) : (
+                          <Icon className="h-3.5 w-3.5" />
+                        )}
+                      </span>
+                      <span className="whitespace-nowrap">
+                        {step.id}. {step.title}
+                      </span>
+                      {isStepLocked && (
+                        <Lock
+                          className={`h-3.5 w-3.5 shrink-0 ${
+                            isActive ? "text-[#B8DFDF]" : "text-[#0D7377]"
                           }`}
-                        >
-                          <span className="inline-flex items-center gap-1.5 sm:gap-2 min-w-0">
-                            <span
-                              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs sm:text-sm font-bold ${
-                                isActive
-                                  ? "bg-white text-[#0D7377]"
-                                  : isStepFinalized
-                                  ? "bg-[#14B8A6] text-white"
-                                  : "bg-[#D5E5E5]/80 text-[#1E293B]"
-                              }`}
-                            >
-                              {isStepFinalized ? (
-                                <Check className="h-3.5 w-3.5" />
-                              ) : (
-                                <Icon className="h-3.5 w-3.5" />
-                              )}
+                        />
+                      )}
+                    </Link>
+                  );
+                })}
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3 py-1.5 text-[13px] font-bold text-[#0D7377]">
+                  <RefreshCw className="h-3.5 w-3.5 text-[#14B8A6]" />
+                  <span>{liveSyncedState.lockedMenusCount}/5 Terkunci</span>
+                </span>
+              </nav>
+
+              {/* Mobile (320px - <md): Centered Menu Drawer / Grid Kompak */}
+              <div className="flex flex-col items-center md:hidden">
+                <button
+                  type="button"
+                  aria-expanded={isStepMenuOpen}
+                  aria-controls="tracves-step-horizontal-menu"
+                  onClick={() => setIsStepMenuOpen((prev) => !prev)}
+                  className="w-full max-w-full min-h-[44px] inline-flex items-center justify-between gap-2 rounded-full border border-[#D5E5E5] bg-white px-3.5 py-2 text-[14px] font-bold text-[#1E293B] shadow-xs transition hover:border-[#0D7377] hover:bg-[#E6F4F4] focus:outline-none focus:ring-2 focus:ring-[#0D7377]/30 cursor-pointer"
+                >
+                  <span className="inline-flex items-center gap-2 min-w-0">
+                    {isStepMenuOpen ? (
+                      <X className="h-5 w-5 shrink-0 text-[#0D7377]" />
+                    ) : (
+                      <Menu className="h-5 w-5 shrink-0 text-[#0D7377]" />
+                    )}
+                    <span className="truncate">
+                      Menu {activeStep.id}/5: {activeStep.title}
+                    </span>
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 shrink-0">
+                    <span className="rounded-full bg-[#E6F4F4] px-2 py-0.5 text-[12px] font-bold text-[#0D7377]">
+                      {liveSyncedState.lockedMenusCount}/5
+                    </span>
+                    <ChevronDown
+                      className={`h-4 w-4 text-[#475569] transition-transform duration-200 ${
+                        isStepMenuOpen ? "rotate-180" : ""
+                      }`}
+                    />
+                  </span>
+                </button>
+
+                {isStepMenuOpen && (
+                  <nav
+                    id="tracves-step-horizontal-menu"
+                    aria-label="Navigasi 5 Menu Kalkulator Mobile"
+                    className="mt-2.5 w-full flex justify-center"
+                  >
+                    <div className="w-full max-w-full grid grid-cols-1 min-[330px]:grid-cols-2 gap-2 rounded-2xl border border-[#D5E5E5] bg-white p-2 shadow-[0_2px_12px_-4px_rgba(13,115,119,0.12)]">
+                      {WIZARD_STEPS.map((step, index) => {
+                        const Icon = STEP_ICONS[step.iconKey] || Target;
+                        const isActive = pathname.startsWith(step.path);
+                        const isStepLocked = Boolean(
+                          finalizationStatus[`step${step.id}`]
+                        );
+                        const isLastStep = index === WIZARD_STEPS.length - 1;
+
+                        return (
+                          <button
+                            key={step.id}
+                            type="button"
+                            onClick={() => handleMenuStepClick(step.path)}
+                            aria-current={isActive ? "page" : undefined}
+                            className={`min-h-[44px] inline-flex items-center justify-between gap-1.5 rounded-xl border px-2.5 py-2 text-[13px] font-bold transition cursor-pointer ${
+                              isLastStep ? "min-[330px]:col-span-2" : ""
+                            } ${
+                              isActive
+                                ? "border-[#0D7377] bg-[#0D7377] text-white shadow-xs"
+                                : isStepLocked
+                                ? "border-[#B8DFDF] bg-[#E6F4F4] text-[#1E293B] hover:border-[#0D7377]"
+                                : "border-[#D5E5E5] bg-[#F4F9F9] text-[#475569] hover:bg-[#E6F4F4]/60 hover:text-[#1E293B]"
+                            }`}
+                          >
+                            <span className="inline-flex items-center gap-1.5 min-w-0">
+                              <span
+                                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                                  isActive
+                                    ? "bg-white text-[#0D7377]"
+                                    : isStepLocked
+                                    ? "bg-[#14B8A6] text-white"
+                                    : "bg-[#D5E5E5]/80 text-[#1E293B]"
+                                }`}
+                              >
+                                {isStepLocked ? (
+                                  <Check className="h-3.5 w-3.5" />
+                                ) : (
+                                  <Icon className="h-3.5 w-3.5" />
+                                )}
+                              </span>
+                              <span className="truncate">
+                                {step.id}. {step.shortTitle}
+                              </span>
                             </span>
-                            <span className="truncate">
-                              {step.id}. {step.title}
-                            </span>
-                          </span>
-                          {isStepFinalized && (
-                            <Lock
-                              className={`h-3.5 w-3.5 shrink-0 ${
-                                isActive ? "text-[#B8DFDF]" : "text-[#0D7377]"
-                              }`}
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </nav>
-              )}
+                            {isStepLocked && (
+                              <Lock
+                                className={`h-3.5 w-3.5 shrink-0 ${
+                                  isActive ? "text-[#B8DFDF]" : "text-[#0D7377]"
+                                }`}
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </nav>
+                )}
+              </div>
             </div>
           )}
         </div>
@@ -262,15 +326,15 @@ export default function AppShell({ children }) {
         {children}
       </main>
 
-      {/* Footer Full-Width & Kredit Resmi v0.5.3 */}
+      {/* Footer Full-Width & Kredit Resmi v0.5.4 */}
       <footer className="w-full max-w-full border-t border-[#D5E5E5] bg-white py-5">
         <div className="w-full max-w-full px-3 sm:px-6 lg:px-10 xl:px-12 flex flex-col gap-2 text-[14px] sm:text-base text-[#475569] lg:flex-row lg:items-center lg:justify-between">
           <p className="font-medium text-[#475569] break-words">
-            <strong className="text-[#1E293B]">tracves</strong> v0.5.3 —
+            <strong className="text-[#1E293B]">tracves</strong> v0.5.4 —
             Perencana Investasi Pintar &amp; Edukasi Keuangan (100% Client-Side).
           </p>
           <p className="leading-relaxed text-[#475569] break-words">
-            Catatan &amp; Kredit: Proyek tracves (v0.5.3) ini dibuat hanya untuk
+            Catatan &amp; Kredit: Proyek tracves (v0.5.4) ini dibuat hanya untuk
             iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial
             dan belum diseriusin. Seluruh perhitungan bersifat simulasi
             edukatif.
