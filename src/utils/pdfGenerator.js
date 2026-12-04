@@ -39,7 +39,7 @@ export async function generateMasterPDF(liveSyncedState) {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
     doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
-    doc.text("tracves v0.5.4 — Laporan Master Perencanaan Investasi Pintar", 15, 12);
+    doc.text("tracves v0.5.5 — Laporan Master Perencanaan Investasi Pintar", 15, 12);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
@@ -396,7 +396,7 @@ export async function generateMasterPDF(liveSyncedState) {
     "2. Lakukan autodebet setoran rutin tepat setelah tanggal gajian.",
     "3. Jangan panik saat pasar berfluktuasi jangka pendek; pertahankan DCA.",
     "4. Verifikasi status legalitas via Kontak OJK 157 (ojk.go.id).",
-    "5. Laporan ini diterbitkan non-komersial oleh tracves v0.5.4.",
+    "5. Laporan ini diterbitkan non-komersial oleh tracves v0.5.5.",
   ];
 
   yPos = 40;
@@ -408,5 +408,5 @@ export async function generateMasterPDF(liveSyncedState) {
     yPos += 12;
   });
 
-  doc.save(`tracves-laporan-master-v054-${goalData.goalName.toLowerCase().replace(/\s+/g, "-")}.pdf`);
+  doc.save(`tracves-laporan-master-v055-${goalData.goalName.toLowerCase().replace(/\s+/g, "-")}.pdf`);
 }

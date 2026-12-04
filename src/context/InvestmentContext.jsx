@@ -8,6 +8,7 @@ import {
   useCallback,
   useMemo,
 } from "react";
+import { useRateLimit } from "@/context/RateLimitContext";
 import {
   calculateRiskProfile,
   getInstrumentsForProfile,
@@ -24,8 +25,9 @@ import {
   toSafeNumber,
 } from "@/utils/investmentMath";
 
-const STORAGE_KEY = "tracves_perencana_investasi_v5_4";
+const STORAGE_KEY = "tracves_perencana_investasi_v5_5";
 const LEGACY_STORAGE_KEYS = [
+  "tracves_perencana_investasi_v5_4",
   "tracves_perencana_investasi_v4",
   "tracves_perencana_investasi_v3",
 ];
@@ -272,6 +274,8 @@ const emptySubscribe = () => () => {};
 const InvestmentContext = createContext(null);
 
 export function InvestmentProvider({ children }) {
+  const { recordAction } = useRateLimit();
+
   const appState = useSyncExternalStore(
     subscribeStorage,
     getClientSnapshot,
@@ -440,6 +444,7 @@ export function InvestmentProvider({ children }) {
 
   const handleFinalizeStep1 = useCallback(
     (cleanGoal) => {
+      if (!recordAction()) return;
       updateAppState((prev) => ({
         draftData: {
           ...prev.draftData,
@@ -463,7 +468,7 @@ export function InvestmentProvider({ children }) {
         nextStepPath: "/kalkulator/profil-risiko",
       });
     },
-    [updateAppState]
+    [updateAppState, recordAction]
   );
 
   // Handlers Menu 2 (Profil & Psikologi Risiko — 8 Pertanyaan)
@@ -501,6 +506,7 @@ export function InvestmentProvider({ children }) {
 
   const handleFinalizeStep2 = useCallback(
     (cleanAnswers) => {
+      if (!recordAction()) return;
       updateAppState((prev) => {
         const goalPriority = prev.draftData.goalData?.goalPriority || "fleksibel";
         const riskResult = calculateRiskProfile(cleanAnswers, goalPriority);
@@ -544,7 +550,7 @@ export function InvestmentProvider({ children }) {
         nextStepPath: "/kalkulator/simulasi",
       });
     },
-    [updateAppState]
+    [updateAppState, recordAction]
   );
 
   // Handlers Menu 3 (Simulasi Multi-Skenario & Stress Test Lanjutan)
@@ -566,6 +572,7 @@ export function InvestmentProvider({ children }) {
 
   const handleFinalizeStep3 = useCallback(
     (cleanStress) => {
+      if (!recordAction()) return;
       updateAppState((prev) => ({
         draftData: {
           ...prev.draftData,
@@ -589,7 +596,7 @@ export function InvestmentProvider({ children }) {
         nextStepPath: "/kalkulator/saran-investasi",
       });
     },
-    [updateAppState]
+    [updateAppState, recordAction]
   );
 
   // Handlers Menu 4 (Katalog, Filter, Perbandingan & Mix Portofolio OJK)
@@ -628,6 +635,7 @@ export function InvestmentProvider({ children }) {
 
   const handleFinalizeStep4 = useCallback(
     (chosenConfig) => {
+      if (!recordAction()) return;
       updateAppState((prev) => {
         const prevPortfolio =
           prev.draftData.portfolioConfig || DEFAULT_PORTFOLIO_CONFIG;
@@ -669,11 +677,12 @@ export function InvestmentProvider({ children }) {
         nextStepPath: "/kalkulator/hasil",
       });
     },
-    [updateAppState]
+    [updateAppState, recordAction]
   );
 
   // Handlers Menu 5 (Laporan Master & PDF 10 Halaman)
   const handleFinalizeStep5 = useCallback(() => {
+    if (!recordAction()) return;
     const nowLabel = new Date().toLocaleTimeString("id-ID", {
       hour: "2-digit",
       minute: "2-digit",
@@ -701,10 +710,11 @@ export function InvestmentProvider({ children }) {
       ctaLabel: "Menuju Tombol Unduh PDF 10 Halaman",
       nextStepPath: "",
     });
-  }, [updateAppState]);
+  }, [updateAppState, recordAction]);
 
   // Opsional: Kunci seluruh 5 menu sekaligus dari Menu 5
   const handleLockAllMenus = useCallback(() => {
+    if (!recordAction()) return;
     const nowLabel = new Date().toLocaleTimeString("id-ID", {
       hour: "2-digit",
       minute: "2-digit",
@@ -735,7 +745,7 @@ export function InvestmentProvider({ children }) {
       ctaLabel: "Menuju Tombol Unduh PDF",
       nextStepPath: "",
     });
-  }, [updateAppState]);
+  }, [updateAppState, recordAction]);
 
   const handleToggleChecklist = useCallback(
     (key) => {
@@ -750,13 +760,14 @@ export function InvestmentProvider({ children }) {
   );
 
   const handleSaveAndDownloadPDF = useCallback(() => {
+    if (!recordAction()) return;
     const nowLabel = new Date().toLocaleTimeString("id-ID", {
       hour: "2-digit",
       minute: "2-digit",
     });
     updateAppState({ savedAt: nowLabel });
     setExplicitSaveTime(`Disimpan & diunduh pukul ${nowLabel}`);
-  }, [updateAppState]);
+  }, [updateAppState, recordAction]);
 
   const handleResetAll = useCallback(() => {
     if (typeof window !== "undefined") {

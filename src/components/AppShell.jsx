@@ -23,6 +23,7 @@ import {
 import BrandLogo from "@/components/BrandLogo";
 import ToastNotification from "@/components/ToastNotification";
 import { WIZARD_STEPS, useInvestment } from "@/context/InvestmentContext";
+import { useRateLimit } from "@/context/RateLimitContext";
 
 const STEP_ICONS = {
   target: Target,
@@ -38,6 +39,7 @@ export default function AppShell({ children }) {
   const [isStepMenuOpen, setIsStepMenuOpen] = useState(false);
 
   const { finalizationStatus, liveSyncedState, handleResetAll } = useInvestment();
+  const { remainingQuota, maxActions } = useRateLimit();
 
   const isHomeActive = pathname === "/home" || pathname === "/";
   const isCalculatorActive = pathname.startsWith("/kalkulator");
@@ -80,7 +82,7 @@ export default function AppShell({ children }) {
                     Perencana Investasi Pintar
                   </div>
                   <p className="text-sm sm:text-base text-[#475569]">
-                    v0.5.4 · 5 Menu Terhubung · Client-Side
+                    v0.5.5 · Sisa kuota: {remainingQuota}/{maxActions} aksi
                   </p>
                 </div>
               </div>
@@ -326,15 +328,15 @@ export default function AppShell({ children }) {
         {children}
       </main>
 
-      {/* Footer Full-Width & Kredit Resmi v0.5.4 */}
+      {/* Footer Full-Width & Kredit Resmi v0.5.5 */}
       <footer className="w-full max-w-full border-t border-[#D5E5E5] bg-white py-5">
         <div className="w-full max-w-full px-3 sm:px-6 lg:px-10 xl:px-12 flex flex-col gap-2 text-[14px] sm:text-base text-[#475569] lg:flex-row lg:items-center lg:justify-between">
           <p className="font-medium text-[#475569] break-words">
-            <strong className="text-[#1E293B]">tracves</strong> v0.5.4 —
+            <strong className="text-[#1E293B]">tracves</strong> v0.5.5 —
             Perencana Investasi Pintar &amp; Edukasi Keuangan (100% Client-Side).
           </p>
           <p className="leading-relaxed text-[#475569] break-words">
-            Catatan &amp; Kredit: Proyek tracves (v0.5.4) ini dibuat hanya untuk
+            Catatan &amp; Kredit: Proyek tracves (v0.5.5) ini dibuat hanya untuk
             iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial
             dan belum diseriusin. Seluruh perhitungan bersifat simulasi
             edukatif.
