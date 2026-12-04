@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   Calculator,
   BookOpen,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import BrandLogo from "@/components/BrandLogo";
 import TypewriterAnimation from "@/components/TypewriterAnimation";
+import { useInvestment } from "@/context/InvestmentContext";
 
 const TYPEWRITER_PHRASES = [
   "mau invest, pelajari dan hitung di tracvest",
@@ -20,13 +22,19 @@ const TYPEWRITER_PHRASES = [
   "simulasikan target inflasi, profil risiko, dan stress test secara gratis & privat.",
 ];
 
-export default function HomePage({
-  onStartCalculator,
-  onOpenEducation,
-  hasSavedPlan,
-  savedGoalName,
-  onResumeCalculator,
-}) {
+export default function HomePage() {
+  const {
+    isHydrated,
+    hasSavedPlan,
+    finalizedData,
+    draftData,
+    getNextRequiredStep,
+  } = useInvestment();
+
+  const savedGoalName =
+    finalizedData.goalData?.goalName || draftData.goalData?.goalName;
+  const nextRequiredStep = getNextRequiredStep();
+
   return (
     <div className="w-full space-y-8">
       {/* Hero Section Full-Width Earth-Tone */}
@@ -62,27 +70,25 @@ export default function HomePage({
 
             {/* Dua Tombol CTA Utama Proporsional */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 pt-1">
-              <button
-                type="button"
-                onClick={onStartCalculator}
-                className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2.5 rounded-xl bg-amber-700 px-6 py-4 text-base font-bold text-white shadow-sm transition hover:bg-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer"
+              <Link
+                href="/kalkulator/tujuan"
+                className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2.5 rounded-xl bg-amber-700 px-6 py-4 text-base font-bold text-white shadow-sm transition hover:bg-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-300"
               >
                 <Calculator className="h-5 w-5 shrink-0" />
                 Mulai Hitung Rencana Investasi
                 <ArrowRight className="h-5 w-5 shrink-0" />
-              </button>
+              </Link>
 
-              <button
-                type="button"
-                onClick={onOpenEducation}
-                className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2.5 rounded-xl border border-stone-300 bg-stone-800 px-6 py-4 text-base font-bold text-stone-50 shadow-sm transition hover:bg-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300 cursor-pointer"
+              <Link
+                href="/edukasi"
+                className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2.5 rounded-xl border border-stone-300 bg-stone-800 px-6 py-4 text-base font-bold text-stone-50 shadow-sm transition hover:bg-stone-700 focus:outline-none focus:ring-2 focus:ring-stone-300"
               >
                 <BookOpen className="h-5 w-5 shrink-0 text-amber-300" />
                 Pelajari Instrumen Investasi
-              </button>
+              </Link>
             </div>
 
-            {hasSavedPlan && (
+            {isHydrated && hasSavedPlan && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-stone-50 px-4 py-3 text-base">
                 <span className="flex items-center gap-2 text-stone-700">
                   <CheckCircle2 className="h-5 w-5 shrink-0 text-amber-700" />
@@ -91,13 +97,13 @@ export default function HomePage({
                     {savedGoalName || "Tujuan Investasi"}
                   </strong>
                 </span>
-                <button
-                  type="button"
-                  onClick={onResumeCalculator}
-                  className="font-bold text-amber-700 underline underline-offset-4 hover:text-amber-800 cursor-pointer"
+                <Link
+                  href={nextRequiredStep.path}
+                  className="font-bold text-amber-700 underline underline-offset-4 hover:text-amber-800"
                 >
-                  Lanjutkan Rencana Tersimpan
-                </button>
+                  Lanjutkan (Langkah {nextRequiredStep.id}:{" "}
+                  {nextRequiredStep.title})
+                </Link>
               </div>
             )}
           </div>

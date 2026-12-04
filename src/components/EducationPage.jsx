@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import Link from "next/link";
 import {
   BookOpen,
   TrendingUp,
@@ -281,7 +282,7 @@ const RISK_FILTER_TABS = [
   { id: "Agresif", label: "Agresif" },
 ];
 
-export default function EducationPage({ onGoToCalculator }) {
+export default function EducationPage() {
   const [sectionFilter, setSectionFilter] = useState("semua"); // "semua" | "konsep" | "instrumen"
   const [riskFilter, setRiskFilter] = useState("semua");
   const [searchQuery, setSearchQuery] = useState("");
@@ -337,14 +338,13 @@ export default function EducationPage({ onGoToCalculator }) {
           </div>
 
           <div className="shrink-0">
-            <button
-              type="button"
-              onClick={onGoToCalculator}
-              className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-amber-700 px-6 py-4 text-base font-bold text-white shadow-sm transition hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-amber-300 cursor-pointer"
+            <Link
+              href="/kalkulator"
+              className="inline-flex items-center justify-center gap-2.5 rounded-xl bg-amber-700 px-6 py-4 text-base font-bold text-white shadow-sm transition hover:bg-yellow-600 focus:outline-none focus:ring-2 focus:ring-amber-300"
             >
               Buka Kalkulator Rencana
               <ArrowRight className="h-5 w-5" />
-            </button>
+            </Link>
           </div>
         </div>
 
