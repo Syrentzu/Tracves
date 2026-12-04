@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import {
   ShieldCheck,
   ArrowLeft,
@@ -10,8 +10,69 @@ import {
   AlertTriangle,
   Gauge,
   Lock,
+  Shuffle,
 } from "lucide-react";
-import { RISK_QUESTIONS, calculateRiskProfile } from "@/utils/riskScoring";
+import {
+  RISK_QUESTIONS,
+  calculateRiskProfile,
+  generateShuffledQuestionOrder,
+  isValidQuestionOrderMap,
+  getOrderedOptionsForQuestion,
+} from "@/utils/riskScoring";
+import { QUIZ_ORDER_STORAGE_KEY } from "@/context/InvestmentContext";
+
+const QUIZ_ORDER_EVENT = "tracves_quiz_order_change_v5";
+
+let cachedQuizOrderRaw = null;
+let cachedQuizOrderParsed = null;
+
+function getClientQuizOrderSnapshot() {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(QUIZ_ORDER_STORAGE_KEY);
+    if (!raw) return null;
+    if (raw === cachedQuizOrderRaw) return cachedQuizOrderParsed;
+    const parsed = JSON.parse(raw);
+    if (!isValidQuestionOrderMap(parsed, RISK_QUESTIONS)) return null;
+    cachedQuizOrderRaw = raw;
+    cachedQuizOrderParsed = parsed;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+function getServerQuizOrderSnapshot() {
+  return null;
+}
+
+function subscribeQuizOrder(callback) {
+  if (typeof window === "undefined") return () => {};
+  const onStorage = (e) => {
+    if (!e || !e.key || e.key === QUIZ_ORDER_STORAGE_KEY) {
+      callback();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  window.addEventListener(QUIZ_ORDER_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener(QUIZ_ORDER_EVENT, callback);
+  };
+}
+
+function writeQuizOrder(orderMap) {
+  if (typeof window === "undefined") return;
+  try {
+    const serialized = JSON.stringify(orderMap);
+    cachedQuizOrderRaw = serialized;
+    cachedQuizOrderParsed = orderMap;
+    window.localStorage.setItem(QUIZ_ORDER_STORAGE_KEY, serialized);
+    window.dispatchEvent(new Event(QUIZ_ORDER_EVENT));
+  } catch {
+    // Abaikan error kuota penyimpanan browser
+  }
+}
 
 export default function StepRiskQuiz({
   draftAnswers,
@@ -23,6 +84,22 @@ export default function StepRiskQuiz({
   onNext,
 }) {
   const [showValidationError, setShowValidationError] = useState(false);
+
+  const optionOrderMap = useSyncExternalStore(
+    subscribeQuizOrder,
+    getClientQuizOrderSnapshot,
+    getServerQuizOrderSnapshot
+  );
+
+  // Acak urutan opsi dengan Fisher-Yates hanya di sisi klien setelah mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const existing = getClientQuizOrderSnapshot();
+    if (!existing) {
+      const freshOrder = generateShuffledQuestionOrder(RISK_QUESTIONS);
+      writeQuizOrder(freshOrder);
+    }
+  }, []);
 
   const answeredCount = RISK_QUESTIONS.filter(
     (q) =>
@@ -50,6 +127,13 @@ export default function StepRiskQuiz({
     }
   };
 
+  const handleResetAndShuffle = () => {
+    onDraftChange({});
+    setShowValidationError(false);
+    const freshOrder = generateShuffledQuestionOrder(RISK_QUESTIONS);
+    writeQuizOrder(freshOrder);
+  };
+
   const handleFinalizeClick = (e) => {
     e.preventDefault();
     if (!isDraftComplete) {
@@ -74,7 +158,8 @@ export default function StepRiskQuiz({
               Kuesioner Profil Risiko
             </h2>
             <p className="mt-1.5 text-base leading-relaxed text-zinc-700">
-              Pilih jawaban yang paling sesuai, lalu tekan{" "}
+              Urutan pilihan A–D diacak secara objektif tiap sesi. Pilih jawaban
+              yang paling sesuai, lalu tekan{" "}
               <strong className="text-[#1F1F23]">
                 Finalisasi Jawaban Kuesioner
               </strong>{" "}
@@ -83,17 +168,29 @@ export default function StepRiskQuiz({
           </div>
 
           <div className="flex flex-col sm:items-end gap-2.5 shrink-0">
-            {isFinalized ? (
-              <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#A7F3D0] bg-[#F0FDF9] px-4 py-2 text-base font-bold text-[#1F5E4B]">
-                <CheckCircle2 className="h-4 w-4 text-[#257A61]" />
-                Sudah Difinalisasi
-              </span>
-            ) : (
-              <span className="inline-flex items-center justify-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-base font-bold text-[#92400E]">
-                <AlertTriangle className="h-4 w-4" />
-                Belum Difinalisasi
-              </span>
-            )}
+            <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+              {isFinalized ? (
+                <span className="inline-flex items-center justify-center gap-2 rounded-full border border-[#A7F3D0] bg-[#F0FDF9] px-4 py-2 text-base font-bold text-[#1F5E4B]">
+                  <CheckCircle2 className="h-4 w-4 text-[#257A61]" />
+                  Sudah Difinalisasi
+                </span>
+              ) : (
+                <span className="inline-flex items-center justify-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-base font-bold text-[#92400E]">
+                  <AlertTriangle className="h-4 w-4" />
+                  Belum Difinalisasi
+                </span>
+              )}
+
+              <button
+                type="button"
+                onClick={handleResetAndShuffle}
+                title="Reset jawaban kuesioner dan acak ulang posisi pilihan"
+                className="inline-flex items-center justify-center gap-1.5 rounded-full border border-zinc-300 bg-white px-4 py-2 text-base font-semibold text-zinc-700 transition hover:border-[#335C67] hover:bg-[#F0FDF9] hover:text-[#1F1F23] cursor-pointer"
+              >
+                <Shuffle className="h-4 w-4 text-[#335C67]" />
+                Reset Kuesioner
+              </button>
+            </div>
 
             <div className="rounded-xl border border-zinc-200 bg-gray-50 px-4 py-2.5 sm:text-right">
               <div className="text-base font-medium text-zinc-700">
@@ -119,6 +216,7 @@ export default function StepRiskQuiz({
         {RISK_QUESTIONS.map((q, index) => {
           const selectedScore = draftAnswers[q.id];
           const isUnanswered = showValidationError && !selectedScore;
+          const orderedOptions = getOrderedOptionsForQuestion(q, optionOrderMap);
 
           return (
             <div
@@ -154,12 +252,12 @@ export default function StepRiskQuiz({
 
               {/* Tata Letak Khusus Opsi A (Kiri Atas), B (Kiri Bawah), C (Kanan Atas), D (Kanan Bawah) */}
               <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 sm:grid-rows-2 sm:grid-flow-col gap-3.5">
-                {q.options.map((opt, optIndex) => {
-                  const isSelected = selectedScore === opt.score;
+                {orderedOptions.map((opt, optIndex) => {
+                  const isSelected = Number(selectedScore) === opt.score;
                   const optionLetter = ["A", "B", "C", "D"][optIndex] || "";
                   return (
                     <button
-                      key={opt.score}
+                      key={`${q.id}-${opt.score}`}
                       type="button"
                       onClick={() => handleSelectOption(q.id, opt.score)}
                       className={`flex items-start gap-3.5 p-4 rounded-xl border text-left transition-all cursor-pointer ${

@@ -14,11 +14,13 @@ import {
   FileText,
   Sparkles,
   Info,
+  ShieldCheck,
 } from "lucide-react";
 import {
   calculateRiskProfile,
   getInstrumentsForProfile,
   getInstrumentById,
+  OJK_VERIFICATION_NOTE,
 } from "@/utils/riskScoring";
 import {
   calculateNetReturn,
@@ -363,6 +365,19 @@ export default function StepRecommendation({
               </div>
             );
           })}
+        </div>
+
+        {/* Catatan Resmi Verifikasi Legalitas OJK */}
+        <div className="rounded-2xl border border-[#A7F3D0] bg-[#F0FDF9] p-4 sm:p-5 flex items-start gap-3">
+          <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-[#257A61]" />
+          <div className="space-y-1 text-base">
+            <div className="font-extrabold text-[#1F1F23]">
+              Verifikasi Legalitas Platform Resmi (OJK / Kemenkeu / LPS)
+            </div>
+            <p className="leading-relaxed text-zinc-700">
+              {OJK_VERIFICATION_NOTE}
+            </p>
+          </div>
         </div>
       </section>
 

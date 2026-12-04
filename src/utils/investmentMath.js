@@ -4,8 +4,22 @@
  */
 
 export function toSafeNumber(value, fallback = 0, min = -Infinity, max = Infinity) {
+  const safeFallback =
+    typeof fallback === "number" && Number.isFinite(fallback)
+      ? Math.min(max, Math.max(min, fallback))
+      : Math.min(max, Math.max(min, 0));
+
+  if (
+    value === "" ||
+    value === null ||
+    value === undefined ||
+    typeof value === "boolean"
+  ) {
+    return safeFallback;
+  }
+
   const num = typeof value === "number" ? value : Number(value);
-  if (!Number.isFinite(num)) return fallback;
+  if (!Number.isFinite(num)) return safeFallback;
   return Math.min(max, Math.max(min, num));
 }
 
@@ -63,7 +77,7 @@ export function formatDurationMonths(totalMonths) {
 export function calculateFutureValueInflation(presentValue, annualInflationPct, years) {
   const pv = toSafeNumber(presentValue, 0, 0);
   const inf = toSafeNumber(annualInflationPct, 0, 0, 100) / 100;
-  const n = toSafeNumber(years, 1, 1, 40);
+  const n = Math.round(toSafeNumber(years, 1, 1, 40));
 
   const fv = pv * Math.pow(1 + inf, n);
   return Number.isFinite(fv) ? fv : pv;
@@ -95,7 +109,7 @@ export function calculateNetReturn(instrument) {
 
   return {
     grossReturnPct: gross,
-    taxDragPct,
+    taxDragPct: Number.isFinite(taxDragPct) ? taxDragPct : 0,
     feeRatePct: feeRate,
     netReturnPct: Number.isFinite(netReturnPct) ? netReturnPct : 0,
   };
@@ -116,7 +130,7 @@ export function calculateRealReturn(netReturnPct, inflationPct) {
  */
 export function getMonthlyRate(annualReturnPct) {
   const annual = Math.max(-0.95, toSafeNumber(annualReturnPct, 0) / 100);
-  if (Math.abs(annual) < 1e-12) return 0;
+  if (Math.abs(annual) < 1e-10) return 0;
   return Math.pow(1 + annual, 1 / 12) - 1;
 }
 
@@ -132,8 +146,8 @@ export function calculateInvestmentPlan({
 }) {
   const safeTargetFV = toSafeNumber(targetFV, 0, 0);
   const safeInitial = toSafeNumber(initialCapital, 0, 0);
-  const safeYears = toSafeNumber(years, 1, 1, 40);
-  const months = Math.round(safeYears * 12);
+  const safeYears = Math.round(toSafeNumber(years, 1, 1, 40));
+  const months = Math.max(12, safeYears * 12);
   const monthlyRate = getMonthlyRate(annualNetReturnPct);
 
   const fvInitial = safeInitial * Math.pow(1 + monthlyRate, months);
@@ -145,11 +159,14 @@ export function calculateInvestmentPlan({
   if (remainingTarget <= 0) {
     monthlyContribution = 0;
     isCoveredByInitial = true;
-  } else if (Math.abs(monthlyRate) < 1e-12) {
+  } else if (Math.abs(monthlyRate) < 1e-10) {
     monthlyContribution = remainingTarget / months;
   } else {
     const annuityFactor = (Math.pow(1 + monthlyRate, months) - 1) / monthlyRate;
-    monthlyContribution = annuityFactor > 0 ? remainingTarget / annuityFactor : remainingTarget / months;
+    monthlyContribution =
+      Number.isFinite(annuityFactor) && annuityFactor > 0
+        ? remainingTarget / annuityFactor
+        : remainingTarget / months;
   }
 
   const safeMonthly = Number.isFinite(monthlyContribution)
@@ -160,7 +177,7 @@ export function calculateInvestmentPlan({
   const totalPrincipal = safeInitial + totalMonthlyDeposits;
 
   const fvAnnuity =
-    Math.abs(monthlyRate) < 1e-12
+    Math.abs(monthlyRate) < 1e-10
       ? totalMonthlyDeposits
       : safeMonthly * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
 

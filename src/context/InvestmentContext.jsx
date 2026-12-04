@@ -16,6 +16,7 @@ import {
 const STORAGE_KEY = "tracves_perencana_investasi_v4";
 const LEGACY_STORAGE_KEY = "tracves_perencana_investasi_v3";
 const STORAGE_EVENT = "tracves_storage_change_v4";
+export const QUIZ_ORDER_STORAGE_KEY = "tracves_quiz_option_order_v5";
 
 export const DEFAULT_GOAL_DATA = {
   goalName: "Dana Darurat",
@@ -520,6 +521,7 @@ export function InvestmentProvider({ children }) {
       try {
         window.localStorage.removeItem(STORAGE_KEY);
         window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+        window.localStorage.removeItem(QUIZ_ORDER_STORAGE_KEY);
       } catch {
         // Abaikan
       }

@@ -79,7 +79,7 @@ export default function AppShell({ children }) {
                     Perencana Investasi Pintar
                   </div>
                   <p className="text-base text-zinc-700">
-                    v0.4.1 · 100% Client-Side &amp; Privat
+                    v0.5.1 · 100% Client-Side &amp; Privat
                   </p>
                 </div>
               </div>
@@ -250,15 +250,15 @@ export default function AppShell({ children }) {
         {children}
       </main>
 
-      {/* Footer Full-Width & Kredit Resmi v0.4.1 */}
+      {/* Footer Full-Width & Kredit Resmi v0.5.1 */}
       <footer className="w-full border-t border-zinc-200 bg-white py-5">
         <div className="w-full px-4 sm:px-6 lg:px-10 xl:px-12 flex flex-col gap-2 text-base text-zinc-700 lg:flex-row lg:items-center lg:justify-between">
           <p className="font-medium text-zinc-700">
-            <strong className="text-[#1F1F23]">tracves</strong> v0.4.1 —
+            <strong className="text-[#1F1F23]">tracves</strong> v0.5.1 —
             Perencana Investasi Pintar &amp; Edukasi Keuangan (100% Client-Side).
           </p>
           <p className="leading-relaxed text-zinc-600">
-            Catatan &amp; Kredit: Proyek tracves (v0.4.1) ini dibuat hanya untuk
+            Catatan &amp; Kredit: Proyek tracves (v0.5.1) ini dibuat hanya untuk
             iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial
             dan belum diseriusin. Seluruh perhitungan bersifat simulasi
             edukatif.

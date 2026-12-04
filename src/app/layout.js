@@ -5,28 +5,28 @@ import AppShell from "@/components/AppShell";
 export const metadata = {
   metadataBase: new URL("https://www.whunder.space"),
   title: {
-    default: "tracves v0.4.1 — Perencana Investasi Pintar & Edukasi Keuangan",
+    default: "tracves v0.5.1 — Perencana Investasi Pintar & Edukasi Keuangan",
     template: "%s | tracves",
   },
   description:
-    "Aplikasi perencana investasi 5 langkah & pusat edukasi interaktif tracves v0.4.1 untuk menentukan target dana berbasis inflasi, profil risiko, simulasi stress test, pemilihan produk resmi Indonesia, dan laporan PDF 5 halaman.",
+    "Aplikasi perencana investasi 5 langkah & pusat edukasi interaktif tracves v0.5.1 untuk menentukan target dana berbasis inflasi, profil risiko, simulasi stress test, pemilihan produk resmi berizin OJK/Kemenkeu, dan laporan PDF 5 halaman.",
   alternates: {
     canonical: "/home",
   },
   openGraph: {
     type: "website",
     siteName: "tracves — Perencana Investasi Pintar",
-    title: "tracves v0.4.1 — Perencana Investasi Pintar & Edukasi Keuangan",
+    title: "tracves v0.5.1 — Perencana Investasi Pintar & Edukasi Keuangan",
     description:
-      "Simulasikan target dana berbasis inflasi, profil risiko, stress test, dan pemilihan produk investasi Indonesia secara 100% client-side dan gratis.",
+      "Simulasikan target dana berbasis inflasi, profil risiko, stress test, dan pemilihan produk investasi resmi Indonesia secara 100% client-side dan gratis.",
     url: "https://www.whunder.space/home",
     locale: "id_ID",
   },
   twitter: {
     card: "summary_large_image",
-    title: "tracves v0.4.1 — Perencana Investasi Pintar & Edukasi Keuangan",
+    title: "tracves v0.5.1 — Perencana Investasi Pintar & Edukasi Keuangan",
     description:
-      "Simulasikan target dana berbasis inflasi, profil risiko, stress test, dan pemilihan produk investasi Indonesia secara 100% client-side dan gratis.",
+      "Simulasikan target dana berbasis inflasi, profil risiko, stress test, dan pemilihan produk investasi resmi Indonesia secara 100% client-side dan gratis.",
   },
 };
 

@@ -17,11 +17,13 @@ import {
   Lock,
   Wallet,
   Target,
+  ShieldCheck,
 } from "lucide-react";
 import {
   calculateRiskProfile,
   getInstrumentById,
   getEvaluationSchedule,
+  OJK_VERIFICATION_NOTE,
 } from "@/utils/riskScoring";
 import {
   calculateFutureValueInflation,
@@ -36,8 +38,8 @@ import {
   formatDurationMonths,
   toSafeNumber,
 } from "@/utils/investmentMath";
-import { generateInvestmentPlanPDF } from "@/utils/pdfGenerator";
 import { checkRateLimit } from "@/utils/rateLimiter";
+import { QUIZ_ORDER_STORAGE_KEY } from "@/context/InvestmentContext";
 
 function GrowthComparisonChart({
   normalSeries,
@@ -356,6 +358,7 @@ export default function StepFinalResult({
 }) {
   const [pdfFeedback, setPdfFeedback] = useState("");
   const [pdfRateLimitedMsg, setPdfRateLimitedMsg] = useState("");
+  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const [showFullTable, setShowFullTable] = useState(false);
 
   const unfinalizedSteps = useMemo(() => {
@@ -487,8 +490,8 @@ export default function StepFinalResult({
   );
   const displayedRows = showFullTable ? yearlyRows : yearlyRows.slice(0, 6);
 
-  const handleDownloadPDF = () => {
-    if (!isFinalized || !allPriorFinalized) return;
+  const handleDownloadPDF = async () => {
+    if (!isFinalized || !allPriorFinalized || isGeneratingPdf) return;
 
     const rateCheck = checkRateLimit({
       key: "client:pdf_export",
@@ -505,23 +508,47 @@ export default function StepFinalResult({
     }
 
     setPdfRateLimitedMsg("");
-    onSaveAndDownloadPDF();
-    const downloadedName = generateInvestmentPlanPDF({
-      goalData: finalizedGoalData,
-      quizAnswers: finalizedQuizAnswers || {},
-      riskSummary,
-      activeInstrument: officialInstrument,
-      returnBreakdown,
-      realReturnPct,
-      targetFV,
-      plan,
-      normalSeries,
-      stressConfig: safeStressConfig,
-      stressResult,
-      evaluationSchedule,
-    });
-    setPdfFeedback(`Laporan PDF 5 halaman berhasil diunduh: ${downloadedName}`);
-    setTimeout(() => setPdfFeedback(""), 6000);
+    setIsGeneratingPdf(true);
+
+    try {
+      let quizOptionOrder = null;
+      if (typeof window !== "undefined") {
+        try {
+          const rawOrder = window.localStorage.getItem(QUIZ_ORDER_STORAGE_KEY);
+          quizOptionOrder = rawOrder ? JSON.parse(rawOrder) : null;
+        } catch {
+          quizOptionOrder = null;
+        }
+      }
+
+      onSaveAndDownloadPDF();
+      const { generateInvestmentPlanPDF } = await import(
+        "@/utils/pdfGenerator"
+      );
+      const downloadedName = await generateInvestmentPlanPDF({
+        goalData: finalizedGoalData,
+        quizAnswers: finalizedQuizAnswers || {},
+        quizOptionOrder,
+        riskSummary,
+        activeInstrument: officialInstrument,
+        returnBreakdown,
+        realReturnPct,
+        targetFV,
+        plan,
+        normalSeries,
+        stressConfig: safeStressConfig,
+        stressResult,
+        evaluationSchedule,
+      });
+      setPdfFeedback(`Laporan PDF 5 halaman berhasil diunduh: ${downloadedName}`);
+      setTimeout(() => setPdfFeedback(""), 6000);
+    } catch {
+      setPdfRateLimitedMsg(
+        "Gagal menyiapkan dokumen PDF di browser. Silakan coba klik ulang."
+      );
+    } finally {
+      setIsGeneratingPdf(false);
+    }
   };
 
   const isFullyLocked = isFinalized && allPriorFinalized;
@@ -896,6 +923,10 @@ export default function StepFinalResult({
                 )
               )}
             </ul>
+            <div className="mt-3 flex items-start gap-2 border-t border-[#CCFBF1] pt-3 text-base text-zinc-700">
+              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#257A61]" />
+              <span className="leading-relaxed">{OJK_VERIFICATION_NOTE}</span>
+            </div>
           </div>
         </div>
       </section>
@@ -1225,16 +1256,18 @@ export default function StepFinalResult({
         {/* Kanan: Simpan & Download Rencana (PDF) */}
         <button
           type="button"
-          disabled={!isFullyLocked}
+          disabled={!isFullyLocked || isGeneratingPdf}
           onClick={handleDownloadPDF}
           className={`inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-base font-bold transition ${
-            isFullyLocked
+            isFullyLocked && !isGeneratingPdf
               ? "bg-[#1F1F23] text-white shadow-sm hover:bg-zinc-700 cursor-pointer"
               : "border border-zinc-300 bg-zinc-100 text-zinc-600 cursor-not-allowed"
           }`}
         >
           <FileDown className="h-5 w-5" />
-          Simpan &amp; Download Rencana (PDF)
+          {isGeneratingPdf
+            ? "Menyiapkan PDF..."
+            : "Simpan & Download Rencana (PDF)"}
         </button>
       </div>
     </div>

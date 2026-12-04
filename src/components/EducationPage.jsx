@@ -22,8 +22,10 @@ import {
   Wallet,
   Clock,
   Receipt,
+  ShieldCheck,
 } from "lucide-react";
 import EducationFaqAccordion from "@/components/EducationFaqAccordion";
+import { OJK_VERIFICATION_NOTE } from "@/utils/riskScoring";
 
 const FUNDAMENTAL_CONCEPTS = [
   {
@@ -103,14 +105,15 @@ const INSTRUMENT_GUIDES = [
     icon: Wallet,
     estimatedReturn: "4,5% – 6,0% / tahun (bersih)",
     minCapital: "Mulai Rp 10.000",
-    liquidity: "T+1 s.d. T+2 hari bursa",
-    platforms: "Bibit, Bareksa, Makmur, Tanamduit",
+    liquidity: "T+1 s.d. T+2 hari bursa (maks. T+7 sesuai POJK)",
+    platforms:
+      "Bibit (PT Bibit Tumbuh Bersama), Bareksa (PT Bareksa Portal Investasi), Makmur (PT Inovasi Finansial Teknologi), Tanamduit (PT Star Mercato Capitale)",
     definition:
       "Wadah investasi kolektif yang dikelola Manajer Investasi dengan 100% aset ditempatkan pada instrumen pasar uang seperti deposito perbankan dan surat utang jatuh tempo di bawah 1 tahun.",
     profitMechanism:
       "Keuntungan berasal dari kenaikan Nilai Aktiva Bersih (NAB/unit) secara harian dan stabil yang bersumber dari bunga deposito serta kupon obligasi jangka pendek di dalam portofolio.",
     taxRule:
-      "0% (Bukan Objek Pajak PPh) berdasarkan UU PPh Indonesia. Imbal hasil yang Anda cairkan sudah bersih tanpa potongan pajak lagi, cukup dilaporkan pada kolom harta SPT Tahunan.",
+      "0% (Bukan Objek Pajak PPh) bagi pemegang unit penyertaan sesuai UU PPh Indonesia. Imbal hasil yang Anda cairkan sudah bersih tanpa potongan pajak lagi, cukup dilaporkan pada daftar harta SPT Tahunan.",
     suitableFor:
       "Profil Konservatif — sangat ideal untuk Dana Darurat, tabungan jangka pendek (<2 tahun), atau tempat parkir dana sambil menunggu peluang investasi lain.",
   },
@@ -123,14 +126,15 @@ const INSTRUMENT_GUIDES = [
     icon: Landmark,
     estimatedReturn: "6,0% – 8,5% / tahun (bersih)",
     minCapital: "Mulai Rp 10.000 – Rp 100.000",
-    liquidity: "T+2 s.d. T+4 hari bursa",
-    platforms: "Bibit, Bareksa, Ajaib, IPOT",
+    liquidity: "T+2 s.d. T+4 hari bursa (maks. T+7 sesuai POJK)",
+    platforms:
+      "Bibit (PT Bibit Tumbuh Bersama), Bareksa (PT Bareksa Portal Investasi), Makmur (PT Inovasi Finansial Teknologi), Tanamduit (PT Star Mercato Capitale)",
     definition:
       "Reksa dana yang menempatkan minimal 80% dananya pada efek bersifat utang (obligasi pemerintah maupun obligasi korporasi berperingkat baik).",
     profitMechanism:
       "Keuntungan berasal dari akumulasi kupon obligasi yang diterima reksa dana serta potensi kenaikan harga obligasi (capital gain) ketika suku bunga acuan turun, yang tercermin dalam kenaikan NAB/unit.",
     taxRule:
-      "0% (Bukan Objek Pajak PPh) bagi investor individu saat pencairan unit penyertaan reksa dana.",
+      "0% (Bukan Objek Pajak PPh) bagi investor individu pemegang unit penyertaan reksa dana saat pencairan.",
     suitableFor:
       "Profil Moderat — cocok untuk tujuan keuangan jangka menengah (2–5 tahun) seperti dana pendidikan anak, renovasi rumah, atau persiapan DP properti.",
   },
@@ -143,14 +147,15 @@ const INSTRUMENT_GUIDES = [
     icon: Layers,
     estimatedReturn: "7,5% – 10,5% / tahun (bersih)",
     minCapital: "Mulai Rp 50.000 – Rp 100.000",
-    liquidity: "T+2 s.d. T+5 hari bursa",
-    platforms: "Bibit, Bareksa, Tanamduit, IPOT",
+    liquidity: "T+2 s.d. T+5 hari bursa (maks. T+7 sesuai POJK)",
+    platforms:
+      "Bibit (PT Bibit Tumbuh Bersama), Bareksa (PT Bareksa Portal Investasi), Makmur (PT Inovasi Finansial Teknologi), Tanamduit (PT Star Mercato Capitale)",
     definition:
       "Reksa dana fleksibel yang mengombinasikan saham, obligasi, dan instrumen pasar uang dalam satu produk dengan bobot masing-masing maksimal 79%.",
     profitMechanism:
       "Keuntungan dihasilkan dari kombinasi pertumbuhan harga saham (capital gain & dividen) sekaligus kestabilan kupon obligasi yang dikelola aktif oleh Manajer Investasi.",
     taxRule:
-      "0% (Bukan Objek Pajak PPh) atas hasil pencairan unit bagi investor perorangan.",
+      "0% (Bukan Objek Pajak PPh) atas hasil pencairan unit penyertaan bagi pemegang unit perorangan.",
     suitableFor:
       "Profil Moderat menuju Agresif — tepat untuk investor berhorizon 3–7 tahun yang menginginkan pertumbuhan lebih tinggi dari RDPT tanpa fluktuasi penuh pasar saham.",
   },
@@ -163,14 +168,15 @@ const INSTRUMENT_GUIDES = [
     icon: BarChart3,
     estimatedReturn: "10,0% – 13,5% / tahun (jangka panjang)",
     minCapital: "Mulai Rp 10.000 – Rp 100.000",
-    liquidity: "T+2 s.d. T+7 hari bursa",
-    platforms: "Bibit, Bareksa, IPOT, Makmur",
+    liquidity: "T+2 s.d. T+7 hari bursa (maks. T+7 sesuai POJK)",
+    platforms:
+      "Bibit (PT Bibit Tumbuh Bersama), Bareksa (PT Bareksa Portal Investasi), Makmur (PT Inovasi Finansial Teknologi), Tanamduit (PT Star Mercato Capitale)",
     definition:
       "Reksa dana yang menempatkan minimal 80% asetnya pada efek ekuitas (saham) di Bursa Efek Indonesia, baik dikelola aktif oleh Manajer Investasi maupun mengikuti indeks seperti IDX30/LQ45.",
     profitMechanism:
       "Keuntungan berasal dari pertumbuhan jangka panjang nilai saham-saham di dalamnya (capital gain) dan pembagian dividen perusahaan yang otomatis direinvestasikan ke dalam NAB.",
     taxRule:
-      "0% (Bukan Objek Pajak PPh) saat investor mencairkan unit reksa dana, berbeda dengan transaksi saham langsung.",
+      "0% (Bukan Objek Pajak PPh) bagi pemegang unit penyertaan saat mencairkan unit reksa dana, berbeda dengan transaksi jual saham langsung.",
     suitableFor:
       "Profil Agresif — cocok untuk tujuan jangka panjang (>5 tahun) seperti dana pensiun atau dana kuliah anak bagi investor yang belum sempat menganalisis saham satuan.",
   },
@@ -184,13 +190,14 @@ const INSTRUMENT_GUIDES = [
     estimatedReturn: "3,5% – 5,5% / tahun (kotor)",
     minCapital: "Mulai Rp 1.000.000 – Rp 10.000.000",
     liquidity: "Sesuai tenor (1–12 bulan); cair awal kena penalti",
-    platforms: "myBCA/Blu, Livin' Mandiri, Bank Jago, SeaBank",
+    platforms:
+      "Bank Umum/Digital berizin OJK & peserta LPS: myBCA/Blu, Livin' by Mandiri, Bank Jago, SeaBank",
     definition:
-      "Produk simpanan berjangka di bank dengan tingkat bunga tetap yang disepakati di awal dan hanya dapat dicairkan tanpa penalti saat tanggal jatuh tempo berakhir.",
+      "Produk simpanan berjangka di Bank Umum atau Bank Digital berizin OJK dengan tingkat bunga tetap yang disepakati di awal dan hanya dapat dicairkan tanpa penalti saat jatuh tempo.",
     profitMechanism:
       "Keuntungan berasal dari bunga tetap (fixed interest) yang dibayarkan setiap bulan atau saat jatuh tempo sesuai nominal pokok dan jangka waktu tenor.",
     taxRule:
-      "PPh Final sebesar 20% atas bunga deposito (berlaku untuk total simpanan di atas Rp 7.500.000), dipotong otomatis oleh bank. Simpanan dijamin LPS hingga Rp 2 miliar selama bunga <= ketentuan LPS.",
+      "PPh Final sebesar 20% atas bunga deposito (berlaku untuk total simpanan di atas Rp 7.500.000), dipotong otomatis oleh bank. Simpanan dijamin LPS hingga Rp 2 miliar per nasabah per bank selama suku bunga tidak melebihi tingkat bunga penjaminan LPS.",
     suitableFor:
       "Profil Konservatif — ideal untuk dana parkir yang butuh kepastian nominal 100% dan tidak boleh berfluktuasi sama sekali dalam jangka pendek.",
   },
@@ -203,14 +210,16 @@ const INSTRUMENT_GUIDES = [
     icon: Shield,
     estimatedReturn: "5,8% – 6,7% / tahun (kotor)",
     minCapital: "Mulai Rp 1.000.000",
-    liquidity: "Pasar Sekunder (ORI/SR) / Early Redemption max 50% (SBR/ST)",
-    platforms: "SBN Online Bank Persepsi, Bibit, Bareksa, Stockbit",
+    liquidity:
+      "Pasar Sekunder T+2 (ORI/SR) / Early Redemption maks. 50% (SBR/ST)",
+    platforms:
+      "Mitra Distribusi Kemenkeu: Bibit (PT Bibit Tumbuh Bersama), Bareksa (PT Bareksa Portal Investasi), Tanamduit (PT Star Mercato Capitale), & SBN Online Bank Persepsi (BCA, Mandiri, BNI, BRI)",
     definition:
       "Instrumen surat utang resmi negara yang diterbitkan Kementerian Keuangan RI khusus untuk warga negara Indonesia, terdiri dari versi konvensional (ORI/SBR) dan syariah (SR/ST).",
     profitMechanism:
       "Keuntungan berupa kupon (imbal hasil) rutin yang ditransfer langsung ke rekening setiap bulan, serta potensi capital gain jika seri tradable (ORI/SR) dijual di atas harga beli di pasar sekunder.",
     taxRule:
-      "PPh Final atas kupon SBN hanya 10% (lebih rendah dibanding pajak bunga deposito 20%), dipotong otomatis sebelum kupon masuk ke rekening Anda.",
+      "PPh Final atas kupon SBN & obligasi hanya 10% (lebih rendah dibanding pajak bunga deposito 20%), dipotong otomatis sebelum kupon masuk ke rekening Anda.",
     suitableFor:
       "Profil Konservatif hingga Moderat — pilihan unggulan untuk pendapatan pasif bulanan yang aman dan dijamin negara 100%.",
   },
@@ -224,13 +233,14 @@ const INSTRUMENT_GUIDES = [
     estimatedReturn: "6,5% – 9,0% / tahun (kotor)",
     minCapital: "Mulai Rp 1.000.000 (FR Ritel) – Rp 5.000.000+",
     liquidity: "T+2 hari bursa di pasar sekunder",
-    platforms: "Bibit, Bareksa, Stockbit, Perusahaan Sekuritas",
+    platforms:
+      "Stockbit Sekuritas (PT Stockbit Sekuritas Digital), Ajaib Sekuritas (PT Ajaib Sekuritas Asia), IPOT (PT Indo Premier Sekuritas), Mirae Asset Sekuritas, Mandiri Sekuritas",
     definition:
       "Surat utang jangka menengah-panjang yang diterbitkan oleh pemerintah seri Fixed Rate (FR) atau perusahaan swasta/BUMN (Obligasi Korporasi) dengan peringkat kredit tertentu (misal AA–AAA).",
     profitMechanism:
       "Keuntungan berasal dari pembayaran kupon tetap secara berkala (setiap 3 atau 6 bulan) serta potensi capital gain saat harga obligasi naik di pasar sekunder ketika suku bunga turun.",
     taxRule:
-      "PPh Final sebesar 10% atas kupon maupun selisih jual (capital gain) bagi wajib pajak dalam negeri.",
+      "PPh Final sebesar 10% atas kupon maupun selisih jual (capital gain) obligasi bagi wajib pajak dalam negeri.",
     suitableFor:
       "Profil Moderat — cocok bagi investor yang ingin mengunci imbal hasil tetap jangka menengah-panjang serta memahami risiko kredit penerbit.",
   },
@@ -244,13 +254,14 @@ const INSTRUMENT_GUIDES = [
     estimatedReturn: "11,0% – 15,0%+ / tahun (jangka panjang)",
     minCapital: "Mulai Rp 100.000 (kelipatan 1 lot = 100 lembar)",
     liquidity: "T+2 hari bursa (Jam Bursa BEI)",
-    platforms: "Stockbit, Ajaib, IPOT, Mirae Asset (M-Stock)",
+    platforms:
+      "Stockbit Sekuritas (PT Stockbit Sekuritas Digital), Ajaib Sekuritas (PT Ajaib Sekuritas Asia), IPOT (PT Indo Premier Sekuritas), Mirae Asset Sekuritas (PT Mirae Asset Sekuritas Indonesia), Mandiri Sekuritas (PT Mandiri Sekuritas)",
     definition:
       "Bukti kepemilikan sah atas suatu perusahaan terbuka yang tercatat di Bursa Efek Indonesia. Saham Blue Chip adalah pemimpin pasar berfundamental kuat (seperti perbankan besar), sedangkan Growth berfokus pada ekspansi pendapatan cepat.",
     profitMechanism:
       "Dua sumber keuntungan utama: Capital Gain (selisih harga jual lebih tinggi dari harga beli) dan Dividen (pembagian laba bersih perusahaan kepada pemegang saham secara tahunan).",
     taxRule:
-      "Penjualan saham di BEI dikenakan PPh Final 0,1% dari nilai bruto transaksi (+ fee broker). Dividen dalam negeri bebas PPh Final jika diinvestasikan kembali di Indonesia sesuai syarat UU HPP/Cipta Kerja.",
+      "Penjualan saham di BEI dikenakan PPh Final 0,1% dari nilai bruto transaksi penjualan (selain brokerage fee beli/jual). Dividen dalam negeri bebas PPh Final (0%) apabila diinvestasikan kembali di Indonesia sesuai ketentuan perpajakan yang berlaku.",
     suitableFor:
       "Profil Agresif — cocok untuk tujuan jangka panjang (>5 tahun) dan investor yang siap belajar membaca laporan keuangan serta menghadapi volatilitas harian.",
   },
@@ -264,9 +275,10 @@ const INSTRUMENT_GUIDES = [
     estimatedReturn: "7,0% – 9,5% / tahun (historis jangka panjang)",
     minCapital: "Mulai Rp 10.000 (Digital) / ~Rp 1.500.000 (1 gram fisik)",
     liquidity: "Instan (Digital) / 1–2 hari kerja (Buyback Fisik)",
-    platforms: "Pegadaian Digital, Brankas Antam, Pluang, Bareksa Emas",
+    platforms:
+      "Pegadaian Digital (PT Pegadaian — diawasi OJK), Brankas LM Antam (PT Aneka Tambang Tbk), Bareksa Emas (pedagang emas fisik digital berizin BAPPEBTI)",
     definition:
-      "Logam mulia murni (kadar 99,99%) baik dalam bentuk batangan fisik bersertifikat maupun saldo emas digital yang disokong cadangan fisik.",
+      "Komoditas logam mulia murni (kadar 99,99%) baik dalam bentuk batangan fisik bersertifikat maupun saldo emas digital yang disokong cadangan fisik (bukan efek pasar modal).",
     profitMechanism:
       "Keuntungan murni berasal dari kenaikan harga emas jangka panjang (capital gain) seiring inflasi global dan dinamika nilai tukar Rupiah terhadap USD. Emas tidak menghasilkan bunga atau dividen rutin.",
     taxRule:
@@ -651,8 +663,8 @@ export default function EducationPage() {
                         {activeInstrument.riskLevel}
                       </strong>
                       . Selalu sesuaikan instrumen dengan jangka waktu tujuan
-                      dan pastikan lembaga penyelenggara terdaftar resmi di OJK
-                      atau BAPPEBTI.
+                      dan pastikan lembaga penyelenggara terdaftar resmi di OJK,
+                      Kemenkeu/LPS, atau BAPPEBTI (khusus komoditas emas digital).
                     </p>
                   </div>
 
@@ -677,6 +689,21 @@ export default function EducationPage() {
               </div>
             </div>
           )}
+
+          {/* Kotak Panduan Cek Legalitas Resmi OJK */}
+          <div className="rounded-2xl border border-[#A7F3D0] bg-[#F0FDF9] p-5 sm:p-6 flex flex-col sm:flex-row items-start gap-4">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#257A61] text-white">
+              <ShieldCheck className="h-6 w-6" />
+            </span>
+            <div className="space-y-1.5">
+              <h3 className="text-lg font-extrabold text-[#1F1F23]">
+                Cara Mengecek Legalitas Platform Investasi Secara Mandiri (OJK)
+              </h3>
+              <p className="text-base leading-relaxed text-zinc-700">
+                {OJK_VERIFICATION_NOTE}
+              </p>
+            </div>
+          </div>
         </section>
       )}
 

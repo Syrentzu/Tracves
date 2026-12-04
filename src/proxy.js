@@ -75,78 +75,82 @@ const RATE_LIMIT_HTML = `<!DOCTYPE html>
 </html>`;
 
 export function proxy(request) {
-  const { pathname } = request.nextUrl;
-  const ip = getClientIp(request);
+  try {
+    const pathname = request?.nextUrl?.pathname || "/";
+    const ip = getClientIp(request);
 
-  const isApiRoute = pathname.startsWith("/api/");
-  const isPrefetch =
-    request.headers.get("next-router-prefetch") === "1" ||
-    request.headers.get("purpose") === "prefetch";
+    const isApiRoute = pathname.startsWith("/api/");
+    const isPrefetch =
+      request?.headers?.get?.("next-router-prefetch") === "1" ||
+      request?.headers?.get?.("purpose") === "prefetch";
 
-  // Biarkan prefetch latar belakang Next.js Link lewat agar tidak menghabiskan kuota 20 viewer
-  if (isPrefetch && !isApiRoute) {
-    return NextResponse.next();
-  }
-
-  const result = checkRateLimit({
-    key: `viewer:${ip}`,
-    limit: VIEWER_LIMIT,
-    windowMs: WINDOW_MS,
-  });
-
-  const rateHeaders = {
-    "X-RateLimit-Limit": String(result.limit),
-    "X-RateLimit-Remaining": String(result.remaining),
-    "X-RateLimit-Reset": String(result.resetEpochSec),
-  };
-
-  if (!result.allowed) {
-    const wantsJson =
-      isApiRoute ||
-      (request.headers.get("accept") || "").includes("application/json");
-
-    if (wantsJson) {
-      return NextResponse.json(
-        {
-          error:
-            "Batas akses 20 permintaan per 2 menit tercapai. Silakan coba lagi dalam beberapa saat.",
-          retryAfterSeconds: result.retryAfterSec,
-        },
-        {
-          status: 429,
-          headers: {
-            ...rateHeaders,
-            "Retry-After": String(result.retryAfterSec),
-            "Cache-Control": "no-store",
-          },
-        }
-      );
+    // Biarkan prefetch latar belakang Next.js Link lewat agar tidak menghabiskan kuota 20 viewer
+    if (isPrefetch && !isApiRoute) {
+      return NextResponse.next();
     }
 
-    return new NextResponse(RATE_LIMIT_HTML, {
-      status: 429,
-      headers: {
-        ...rateHeaders,
-        "Content-Type": "text/html; charset=utf-8",
-        "Retry-After": String(result.retryAfterSec),
-        "Cache-Control": "no-store",
-      },
+    const result = checkRateLimit({
+      key: `viewer:${ip}`,
+      limit: VIEWER_LIMIT,
+      windowMs: WINDOW_MS,
     });
+
+    const rateHeaders = {
+      "X-RateLimit-Limit": String(result.limit),
+      "X-RateLimit-Remaining": String(result.remaining),
+      "X-RateLimit-Reset": String(result.resetEpochSec),
+    };
+
+    if (!result.allowed) {
+      const wantsJson =
+        isApiRoute ||
+        (request?.headers?.get?.("accept") || "").includes("application/json");
+
+      if (wantsJson) {
+        return NextResponse.json(
+          {
+            error:
+              "Batas akses 20 permintaan per 2 menit tercapai. Silakan coba lagi dalam beberapa saat.",
+            retryAfterSeconds: result.retryAfterSec,
+          },
+          {
+            status: 429,
+            headers: {
+              ...rateHeaders,
+              "Retry-After": String(result.retryAfterSec),
+              "Cache-Control": "no-store",
+            },
+          }
+        );
+      }
+
+      return new NextResponse(RATE_LIMIT_HTML, {
+        status: 429,
+        headers: {
+          ...rateHeaders,
+          "Content-Type": "text/html; charset=utf-8",
+          "Retry-After": String(result.retryAfterSec),
+          "Cache-Control": "no-store",
+        },
+      });
+    }
+
+    const response = NextResponse.next();
+    response.headers.set("X-RateLimit-Limit", rateHeaders["X-RateLimit-Limit"]);
+    response.headers.set(
+      "X-RateLimit-Remaining",
+      rateHeaders["X-RateLimit-Remaining"]
+    );
+    response.headers.set("X-RateLimit-Reset", rateHeaders["X-RateLimit-Reset"]);
+
+    return response;
+  } catch {
+    return NextResponse.next();
   }
-
-  const response = NextResponse.next();
-  response.headers.set("X-RateLimit-Limit", rateHeaders["X-RateLimit-Limit"]);
-  response.headers.set(
-    "X-RateLimit-Remaining",
-    rateHeaders["X-RateLimit-Remaining"]
-  );
-  response.headers.set("X-RateLimit-Reset", rateHeaders["X-RateLimit-Reset"]);
-
-  return response;
 }
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|xml|txt)$).*)",
   ],
 };

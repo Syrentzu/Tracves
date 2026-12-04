@@ -1,7 +1,10 @@
 "use client";
 
-import { jsPDF } from "jspdf";
-import { RISK_QUESTIONS } from "@/utils/riskScoring";
+import {
+  RISK_QUESTIONS,
+  OJK_VERIFICATION_NOTE,
+  getOrderedOptionsForQuestion,
+} from "@/utils/riskScoring";
 import {
   formatIDR,
   formatIDRCompact,
@@ -43,9 +46,10 @@ function slugifyFileName(text) {
  * Menghasilkan dan mengunduh dokumen PDF Laporan Rencana Investasi komprehensif (5 Halaman Presisi)
  * 100% di sisi browser (client-side) dengan palet Nordic Mist + Steel Slate + Seafoam + Anti-Overflow.
  */
-export function generateInvestmentPlanPDF({
+export async function generateInvestmentPlanPDF({
   goalData,
   quizAnswers = {},
+  quizOptionOrder = null,
   riskSummary,
   activeInstrument,
   returnBreakdown,
@@ -57,6 +61,7 @@ export function generateInvestmentPlanPDF({
   stressResult,
   evaluationSchedule,
 }) {
+  const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({
     orientation: "portrait",
     unit: "mm",
@@ -122,7 +127,7 @@ export function generateInvestmentPlanPDF({
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.2);
     doc.setTextColor(...ZINC_MUTED);
-    doc.text("v0.4.1 · Client-Side Planner", logoX, topY + 20.5);
+    doc.text("v0.5.1 · Client-Side Planner", logoX, topY + 20.5);
 
     const rightMaxW = 102;
     doc.setFont("helvetica", "bold");
@@ -470,8 +475,9 @@ export function generateInvestmentPlanPDF({
 
   RISK_QUESTIONS.forEach((q, qIdx) => {
     const selectedScore = Number(quizAnswers?.[q.id] || 0);
-    const optIndex = q.options.findIndex((o) => o.score === selectedScore);
-    const chosenOpt = optIndex >= 0 ? q.options[optIndex] : null;
+    const orderedOpts = getOrderedOptionsForQuestion(q, quizOptionOrder);
+    const optIndex = orderedOpts.findIndex((o) => o.score === selectedScore);
+    const chosenOpt = optIndex >= 0 ? orderedOpts[optIndex] : null;
     const optLetter = optIndex >= 0 ? OPTION_LETTERS[optIndex] : "-";
 
     const qHeader = `${qIdx + 1}. ${q.category}: ${q.question}`;
@@ -787,43 +793,54 @@ export function generateInvestmentPlanPDF({
 
   y += 5;
 
-  // Platform Resmi
+  // Platform Resmi + Verifikasi OJK
   y = drawSectionHeading(y, "8. Aplikasi / Platform Resmi & Syarat Ketentuan");
 
   const platformStr = (activeInstrument.platforms || []).join("  ·  ");
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
+  doc.setFontSize(9);
   const platLines = doc.splitTextToSize(platformStr, contentWidth - 10);
-  const platBoxH = 12 + platLines.length * 4.5;
+  doc.setFontSize(8.2);
+  const ojkLines = doc.splitTextToSize(OJK_VERIFICATION_NOTE, contentWidth - 10);
+  const platBoxH = 14 + platLines.length * 4.2 + ojkLines.length * 3.8 + 2.5;
 
   doc.setFillColor(...MINT_FROST);
   doc.setDrawColor(...MINT_BORDER);
   doc.roundedRect(marginX, y, contentWidth, platBoxH, 2.5, 2.5, "FD");
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.8);
+  doc.setFontSize(9.5);
   doc.setTextColor(...GRAPHITE);
-  doc.text("Aplikasi / Platform Resmi yang Dapat Digunakan:", marginX + 5, y + 6.5);
+  doc.text(
+    "Aplikasi / Platform Resmi (Berizin OJK / Kemenkeu / LPS):",
+    marginX + 5,
+    y + 6
+  );
 
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
+  doc.setFontSize(9);
   doc.setTextColor(...STEEL);
-  doc.text(platLines, marginX + 5, y + 12.2);
+  doc.text(platLines, marginX + 5, y + 11.5);
 
-  y += platBoxH + 6;
+  const ojkNoteY = y + 11.5 + platLines.length * 4.2 + 1.5;
+  doc.setFontSize(8.2);
+  doc.setTextColor(...GRAPHITE_BODY);
+  doc.text(ojkLines, marginX + 5, ojkNoteY);
+
+  y += platBoxH + 5;
 
   // Syarat & Ketentuan Penting
   const termsList = activeInstrument.requirements || activeInstrument.rules || [];
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.5);
+  doc.setFontSize(9);
   let termsBoxH = 12;
   const wrappedTerms = termsList.map((rule) => {
     const lines = doc.splitTextToSize(`•  ${rule}`, contentWidth - 10);
-    termsBoxH += lines.length * 4.4 + 2;
+    termsBoxH += lines.length * 4.2 + 1.8;
     return lines;
   });
 
-  const availForTerms = maxContentY - y;
+  const availForTerms = Math.max(24, maxContentY - y);
   const finalTermsBoxH = Math.min(termsBoxH, availForTerms);
 
   doc.setFillColor(...CLOUD_BG);
@@ -831,18 +848,18 @@ export function generateInvestmentPlanPDF({
   doc.roundedRect(marginX, y, contentWidth, finalTermsBoxH, 2.5, 2.5, "FD");
 
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(9.8);
+  doc.setFontSize(9.5);
   doc.setTextColor(...GRAPHITE);
-  doc.text("Syarat, Ketentuan & Catatan Operasional:", marginX + 5, y + 6.5);
+  doc.text("Syarat, Ketentuan & Catatan Operasional:", marginX + 5, y + 6.2);
 
-  let termY = y + 12.5;
+  let termY = y + 12;
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(9.3);
+  doc.setFontSize(9);
   doc.setTextColor(...GRAPHITE_BODY);
   wrappedTerms.forEach((lines) => {
-    if (termY + lines.length * 4.4 <= y + finalTermsBoxH - 2) {
+    if (termY + lines.length * 4.2 <= y + finalTermsBoxH - 2) {
       doc.text(lines, marginX + 5, termY);
-      termY += lines.length * 4.4 + 2;
+      termY += lines.length * 4.2 + 1.8;
     }
   });
 
@@ -1009,9 +1026,9 @@ export function generateInvestmentPlanPDF({
     y += needed;
   });
 
-  // Kotak Disclaimer & Kredit Resmi v0.4.1 di bagian bawah Halaman 5
+  // Kotak Disclaimer & Kredit Resmi v0.5.1 di bagian bawah Halaman 5
   const creditText =
-    "Catatan & Kredit: Proyek tracves (v0.4.1) ini dibuat hanya untuk iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial dan belum diseriusin. Seluruh perhitungan bersifat simulasi edukatif.";
+    "Catatan & Kredit: Proyek tracves (v0.5.1) ini dibuat hanya untuk iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial dan belum diseriusin. Seluruh perhitungan bersifat simulasi edukatif.";
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.6);
   const creditLines = doc.splitTextToSize(creditText, contentWidth - 10);
@@ -1025,7 +1042,7 @@ export function generateInvestmentPlanPDF({
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.8);
   doc.setTextColor(...STEEL);
-  doc.text("Disclaimer & Kredit Aplikasi (tracves v0.4.1)", marginX + 5, creditY + 5.2);
+  doc.text("Disclaimer & Kredit Aplikasi (tracves v0.5.1)", marginX + 5, creditY + 5.2);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
@@ -1046,7 +1063,7 @@ export function generateInvestmentPlanPDF({
     doc.setFontSize(8.8);
     doc.setTextColor(...ZINC_MUTED);
     doc.text(
-      "tracves v0.4.1 — Simulasi edukatif perencanaan investasi pribadi (100% Client-Side).",
+      "tracves v0.5.1 — Simulasi edukatif perencanaan investasi pribadi (100% Client-Side).",
       marginX,
       pageHeight - 8.5
     );

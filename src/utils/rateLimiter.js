@@ -37,11 +37,14 @@ function pruneStore(store, now, windowMs) {
  * Ekstraksi alamat IP klien secara aman & tervalidasi dari NextRequest headers.
  */
 export function getClientIp(request) {
+  if (!request) return "unknown-client";
+  const headers = request.headers;
   const candidates = [
     request.ip,
-    request.headers.get("cf-connecting-ip"),
-    request.headers.get("x-real-ip"),
-    request.headers.get("x-forwarded-for")?.split(",")[0],
+    headers?.get?.("cf-connecting-ip"),
+    headers?.get?.("x-nf-client-connection-ip"),
+    headers?.get?.("x-real-ip"),
+    headers?.get?.("x-forwarded-for")?.split(",")[0],
   ];
 
   for (const raw of candidates) {

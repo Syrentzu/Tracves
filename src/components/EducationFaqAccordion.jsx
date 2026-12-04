@@ -10,7 +10,7 @@ const FAQ_ITEMS = [
     question:
       "Apa perbedaan utama antara Reksa Dana Pasar Uang (RDPU) dan Deposito Berjangka?",
     answer:
-      "RDPU dapat dimulai dari Rp 10.000, bebas pajak final (0% bukan objek pajak PPh), dan bisa dicairkan kapan saja dalam T+1 hingga T+2 hari bursa tanpa penalti. Sementara itu, Deposito umumnya membutuhkan minimal modal lebih besar (Rp 1 juta–Rp 10 juta), bunganya dipotong PPh Final 20% (untuk simpanan di atas Rp 7,5 juta), dan memiliki tenor jatuh tempo tertentu dengan penalti jika dicairkan lebih awal.",
+      "RDPU dapat dimulai dari Rp 10.000, bukan objek pajak penghasilan (PPh 0%), dan umumnya dicairkan dalam T+1 hingga T+2 hari bursa (maksimal T+7 hari bursa sesuai POJK) tanpa penalti. Sementara itu, Deposito membutuhkan minimal modal lebih besar (Rp 1 juta–Rp 10 juta), bunganya dipotong PPh Final 20% (untuk total simpanan di atas Rp 7,5 juta), dan memiliki tenor jatuh tempo tertentu dengan penalti jika dicairkan lebih awal.",
   },
   {
     id: "faq-sbn-ritel",
@@ -74,7 +74,7 @@ const FAQ_ITEMS = [
     question:
       "Apakah keuntungan investasi reksa dana, SBN, atau saham perlu dilaporkan di SPT Tahunan?",
     answer:
-      "Seluruh kepemilikan saldo aset investasi pada akhir tahun pajak (per 31 Desember) perlu dicantumkan pada daftar harta SPT Tahunan. Keuntungan reksa dana termasuk bukan objek pajak (0%), pajak kupon SBN bersifat final (10%), dan transaksi jual saham di BEI dikenakan PPh Final 0,1% sehingga cukup dilaporkan pada kolom penghasilan yang dikenakan PPh Final / bukan objek pajak sesuai aturan perpajakan yang berlaku.",
+      "Seluruh kepemilikan saldo aset investasi pada akhir tahun pajak (per 31 Desember) perlu dicantumkan pada daftar harta SPT Tahunan. Keuntungan reksa dana bukan objek pajak (PPh 0%), kupon SBN/obligasi dikenakan PPh Final 10%, penjualan saham di BEI dikenakan PPh Final 0,1% bruto, dan dividen dalam negeri bebas PPh Final apabila diinvestasikan kembali di Indonesia sesuai aturan perpajakan yang berlaku.",
   },
 ];
 
