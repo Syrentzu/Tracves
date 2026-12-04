@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/utils/rateLimiter";
 
-const VIEWER_LIMIT = 10; // Maksimal 10 permintaan viewer per 5 menit
-const WINDOW_MS = 5 * 60 * 1000; // Jendela waktu 5 menit (300.000 ms)
+const VIEWER_LIMIT = 20; // Maksimal 20 permintaan viewer per 2 menit
+const WINDOW_MS = 2 * 60 * 1000; // Jendela waktu 2 menit (120.000 ms)
 
 const RATE_LIMIT_HTML = `<!DOCTYPE html>
 <html lang="id">
@@ -17,25 +17,25 @@ const RATE_LIMIT_HTML = `<!DOCTYPE html>
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #fafaf9;
-      color: #292524;
+      background: #f9fafb;
+      color: #1f1f23;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       padding: 24px;
     }
     .card {
       max-width: 520px;
       width: 100%;
-      background: #f5f5f4;
-      border: 1px solid #e7e5e4;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
       border-radius: 20px;
       padding: 32px;
-      box-shadow: 0 4px 16px rgba(41, 37, 36, 0.06);
+      box-shadow: 0 4px 16px rgba(31, 31, 35, 0.06);
     }
     .badge {
       display: inline-block;
-      background: #fff7ed;
-      color: #9a3412;
-      border: 1px solid #fed7aa;
+      background: #fffbeb;
+      color: #92400e;
+      border: 1px solid #fde68a;
       border-radius: 9999px;
       padding: 6px 14px;
       font-size: 14px;
@@ -44,17 +44,17 @@ const RATE_LIMIT_HTML = `<!DOCTYPE html>
     h1 {
       margin: 16px 0 8px;
       font-size: 24px;
-      color: #292524;
+      color: #1f1f23;
     }
     p {
       margin: 0 0 20px;
       font-size: 16px;
       line-height: 1.6;
-      color: #44403c;
+      color: #3f3f46;
     }
     a {
       display: inline-block;
-      background: #a16207;
+      background: #335c67;
       color: #ffffff;
       text-decoration: none;
       font-weight: 700;
@@ -66,9 +66,9 @@ const RATE_LIMIT_HTML = `<!DOCTYPE html>
 </head>
 <body>
   <main class="card">
-    <span class="badge">HTTP 429 · Batas Akses Tercapai (10 / 5 Menit)</span>
+    <span class="badge">HTTP 429 · Batas Akses Tercapai (20 / 2 Menit)</span>
     <h1>Terlalu Banyak Permintaan</h1>
-    <p>Batas akses sebesar 10 permintaan viewer per 5 menit telah tercapai. Silakan tunggu hingga jendela waktu 5 menit berakhir sebelum memuat ulang halaman tracves.</p>
+    <p>Batas akses sebesar 20 permintaan viewer per 2 menit telah tercapai. Silakan tunggu hingga jendela waktu 2 menit berakhir sebelum memuat ulang halaman tracves.</p>
     <a href="/home">Kembali ke Beranda</a>
   </main>
 </body>
@@ -83,7 +83,7 @@ export function proxy(request) {
     request.headers.get("next-router-prefetch") === "1" ||
     request.headers.get("purpose") === "prefetch";
 
-  // Biarkan prefetch latar belakang Next.js Link lewat agar tidak menghabiskan kuota 10 viewer
+  // Biarkan prefetch latar belakang Next.js Link lewat agar tidak menghabiskan kuota 20 viewer
   if (isPrefetch && !isApiRoute) {
     return NextResponse.next();
   }
@@ -109,7 +109,7 @@ export function proxy(request) {
       return NextResponse.json(
         {
           error:
-            "Batas akses 10 permintaan per 5 menit tercapai. Silakan coba lagi setelah beberapa menit.",
+            "Batas akses 20 permintaan per 2 menit tercapai. Silakan coba lagi dalam beberapa saat.",
           retryAfterSeconds: result.retryAfterSec,
         },
         {

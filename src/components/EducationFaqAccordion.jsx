@@ -101,21 +101,21 @@ export default function EducationFaqAccordion() {
   return (
     <section
       aria-labelledby="faq-edukasi-heading"
-      className="space-y-5 border-t border-stone-200 pt-8"
+      className="space-y-5 border-t border-zinc-200 pt-8"
     >
       <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-yellow-50 px-3.5 py-1 text-base font-bold text-amber-800">
-            <HelpCircle className="h-4 w-4 text-amber-700" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#CCFBF1] bg-[#F0FDF9] px-3.5 py-1 text-base font-bold text-[#1F5E4B]">
+            <HelpCircle className="h-4 w-4 text-[#257A61]" />
             Bagian 3 · Tanya Jawab Populer (FAQ)
           </span>
           <h2
             id="faq-edukasi-heading"
-            className="mt-2.5 text-2xl font-extrabold text-stone-800 sm:text-3xl"
+            className="mt-2.5 text-2xl font-extrabold text-[#1F1F23] sm:text-3xl"
           >
             Pertanyaan Umum Seputar Investasi &amp; Manajemen Risiko
           </h2>
-          <p className="mt-1 text-base text-stone-600">
+          <p className="mt-1 text-base text-zinc-700">
             Klik pertanyaan di bawah untuk membaca jawaban ringkas mengenai
             jenis instrumen, pengendalian risiko, dan strategi perencanaan
             keuangan.
@@ -139,8 +139,8 @@ export default function EducationFaqAccordion() {
                 }}
                 className={`rounded-xl border px-3.5 py-2 text-base font-bold transition cursor-pointer ${
                   isActive
-                    ? "border-amber-700 bg-amber-700 text-white"
-                    : "border-stone-300 bg-stone-50 text-stone-700 hover:bg-stone-200/70"
+                    ? "border-[#335C67] bg-[#335C67] text-white"
+                    : "border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100"
                 }`}
               >
                 {category}
@@ -161,8 +161,8 @@ export default function EducationFaqAccordion() {
               key={item.id}
               className={`rounded-2xl border transition ${
                 isOpen
-                  ? "border-amber-300 bg-yellow-50/70 shadow-xs"
-                  : "border-stone-200 bg-stone-100 hover:border-stone-300"
+                  ? "border-[#257A61] bg-[#F0FDF9] shadow-xs"
+                  : "border-zinc-200 bg-white hover:border-zinc-300"
               }`}
             >
               <h3>
@@ -175,18 +175,18 @@ export default function EducationFaqAccordion() {
                   className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left cursor-pointer"
                 >
                   <div className="space-y-1.5">
-                    <span className="inline-block rounded-lg border border-stone-300 bg-stone-50 px-2.5 py-0.5 text-base font-bold text-stone-700">
+                    <span className="inline-block rounded-lg border border-zinc-200 bg-gray-50 px-2.5 py-0.5 text-base font-bold text-zinc-700">
                       {item.category}
                     </span>
-                    <div className="text-lg font-extrabold text-stone-800 leading-snug">
+                    <div className="text-lg font-extrabold text-[#1F1F23] leading-snug">
                       {item.question}
                     </div>
                   </div>
                   <span
                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition ${
                       isOpen
-                        ? "border-amber-700 bg-amber-700 text-white"
-                        : "border-stone-300 bg-stone-50 text-stone-700"
+                        ? "border-[#335C67] bg-[#335C67] text-white"
+                        : "border-zinc-200 bg-gray-50 text-zinc-700"
                     }`}
                   >
                     <ChevronDown
@@ -204,9 +204,9 @@ export default function EducationFaqAccordion() {
                   id={panelId}
                   role="region"
                   aria-labelledby={buttonId}
-                  className="border-t border-amber-200/80 px-5 pb-5 pt-4 sm:px-6 sm:pb-6"
+                  className="border-t border-[#CCFBF1] px-5 pb-5 pt-4 sm:px-6 sm:pb-6"
                 >
-                  <p className="text-base leading-relaxed text-stone-700">
+                  <p className="text-base leading-relaxed text-zinc-700">
                     {item.answer}
                   </p>
                 </div>

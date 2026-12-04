@@ -63,15 +63,15 @@ export default function TypewriterAnimation({
 
   return (
     <div
-      className="min-h-[84px] sm:min-h-[76px] flex items-center rounded-2xl border border-amber-200 bg-stone-50 px-5 py-4 shadow-xs"
+      className="min-h-[84px] sm:min-h-[76px] flex items-center rounded-2xl border border-[#CCFBF1] bg-[#F0FDF9] px-5 py-4 shadow-xs"
       aria-live="polite"
     >
-      <p className="text-lg sm:text-xl font-bold leading-relaxed text-stone-800">
-        <span className="text-amber-700 mr-2">&gt;</span>
+      <p className="text-lg sm:text-xl font-bold leading-relaxed text-[#1F1F23]">
+        <span className="text-[#335C67] mr-2">&gt;</span>
         <span>{typedText}</span>
         <span
           aria-hidden="true"
-          className="ml-1 inline-block h-6 w-[3px] align-middle bg-[#CA8A04] animate-pulse"
+          className="ml-1 inline-block h-6 w-[3px] align-middle bg-[#257A61] animate-pulse"
         />
       </p>
     </div>

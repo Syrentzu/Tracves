@@ -11,20 +11,21 @@ import {
   toSafeNumber,
 } from "@/utils/investmentMath";
 
-// Palet Warna Global v0.4.0: Espresso Brown + Warm Ochre / Pasir + Soft Cream + Terracotta
-const ESPRESSO = [41, 37, 36]; // #292524
-const ESPRESSO_BODY = [68, 64, 60]; // #44403C
-const STONE_MUTED = [120, 113, 108]; // #78716C
-const STONE_BORDER = [231, 229, 228]; // #E7E5E4
-const CREAM_BG = [245, 245, 244]; // #F5F5F4
-const IVORY_BG = [250, 250, 249]; // #FAFAF9
-const OCHRE = [161, 98, 7]; // #A16207
-const OCHRE_SAND = [202, 138, 4]; // #CA8A04
-const OCHRE_TINT = [254, 252, 232]; // #FEFCE8
-const OCHRE_BORDER = [253, 230, 138]; // #FDE68A
-const TERRACOTTA = [154, 52, 18]; // #9A3412
-const TERRACOTTA_BG = [255, 247, 237]; // #FFF7ED
-const TERRACOTTA_BORDER = [254, 215, 170]; // #FED7AA
+// Palet Warna Global v0.4.1: Nordic Mist + Steel Slate + Seafoam + Muted Amber (WCAG 2.1 AA)
+const GRAPHITE = [31, 31, 35]; // #1F1F23 (15.7:1)
+const GRAPHITE_BODY = [63, 63, 70]; // #3F3F46 (10.0:1)
+const ZINC_MUTED = [82, 82, 91]; // #52525B (7.4:1)
+const ZINC_BORDER = [228, 228, 231]; // #E4E4E7
+const CLOUD_BG = [249, 250, 251]; // #F9FAFB
+const PURE_WHITE = [255, 255, 255]; // #FFFFFF
+const STEEL = [51, 92, 103]; // #335C67 (7.0:1)
+const SEAFOAM = [37, 122, 97]; // #257A61 (5.0:1)
+const SEAFOAM_DARK = [31, 94, 75]; // #1F5E4B (7.3:1)
+const MINT_FROST = [240, 253, 249]; // #F0FDF9
+const MINT_BORDER = [167, 243, 208]; // #A7F3D0
+const AMBER_STRESS = [146, 64, 14]; // #92400E (6.8:1)
+const AMBER_BG = [255, 251, 235]; // #FFFBEB
+const AMBER_BORDER = [253, 230, 138]; // #FDE68A
 
 const OPTION_LETTERS = ["A", "B", "C", "D"];
 
@@ -40,7 +41,7 @@ function slugifyFileName(text) {
 
 /**
  * Menghasilkan dan mengunduh dokumen PDF Laporan Rencana Investasi komprehensif (5 Halaman Presisi)
- * 100% di sisi browser (client-side) dengan palet Espresso Brown + Warm Ochre + Anti-Overflow.
+ * 100% di sisi browser (client-side) dengan palet Nordic Mist + Steel Slate + Seafoam + Anti-Overflow.
  */
 export function generateInvestmentPlanPDF({
   goalData,
@@ -91,8 +92,8 @@ export function generateInvestmentPlanPDF({
 
   const drawPageHeader = (pageTitle, pageLabel) => {
     const topY = 13;
-    doc.setFillColor(...CREAM_BG);
-    doc.setDrawColor(...STONE_BORDER);
+    doc.setFillColor(...CLOUD_BG);
+    doc.setDrawColor(...ZINC_BORDER);
     doc.roundedRect(marginX, topY, contentWidth, 24, 3, 3, "FD");
 
     const logoX = marginX + 6;
@@ -100,31 +101,33 @@ export function generateInvestmentPlanPDF({
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(21);
-    doc.setTextColor(...ESPRESSO);
+    doc.setTextColor(...GRAPHITE);
     doc.text("trac", logoX, logoY);
     const tracWidth = doc.getTextWidth("trac");
 
-    doc.setTextColor(...OCHRE);
+    doc.setTextColor(...STEEL);
     doc.text("ves", logoX + tracWidth, logoY);
     const vesWidth = doc.getTextWidth("ves");
 
-    doc.setFillColor(...OCHRE_SAND);
+    doc.setFillColor(...SEAFOAM);
     doc.circle(logoX + tracWidth + vesWidth + 1.8, logoY - 1, 1.0, "F");
 
-    doc.setFillColor(...ESPRESSO);
-    doc.rect(logoX, logoY + 2.6, 9, 1.0, "F");
-    doc.setFillColor(...OCHRE_SAND);
-    doc.rect(logoX + 10.5, logoY + 2.6, 11, 1.0, "F");
+    doc.setFillColor(...GRAPHITE);
+    doc.rect(logoX, logoY + 2.6, 8, 1.0, "F");
+    doc.setFillColor(...STEEL);
+    doc.rect(logoX + 9.2, logoY + 2.6, 8, 1.0, "F");
+    doc.setFillColor(...SEAFOAM);
+    doc.rect(logoX + 18.4, logoY + 2.6, 5, 1.0, "F");
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.2);
-    doc.setTextColor(...STONE_MUTED);
-    doc.text("v0.4.0 · Client-Side Planner", logoX, topY + 20.5);
+    doc.setTextColor(...ZINC_MUTED);
+    doc.text("v0.4.1 · Client-Side Planner", logoX, topY + 20.5);
 
     const rightMaxW = 102;
     doc.setFont("helvetica", "bold");
     doc.setFontSize(11.5);
-    doc.setTextColor(...ESPRESSO);
+    doc.setTextColor(...GRAPHITE);
     const titleLines = doc.splitTextToSize(pageTitle, rightMaxW);
     doc.text(titleLines[0] || pageTitle, pageWidth - marginX - 6, topY + 8.5, {
       align: "right",
@@ -132,7 +135,7 @@ export function generateInvestmentPlanPDF({
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.setTextColor(...STONE_MUTED);
+    doc.setTextColor(...ZINC_MUTED);
     doc.text(
       `${pageLabel} · ${generatedDate}`,
       pageWidth - marginX - 6,
@@ -142,7 +145,7 @@ export function generateInvestmentPlanPDF({
 
     const goalText = `Tujuan: ${goalData?.goalName || "Tujuan Investasi"}`;
     const goalLines = doc.splitTextToSize(goalText, rightMaxW);
-    doc.setTextColor(...ESPRESSO_BODY);
+    doc.setTextColor(...GRAPHITE_BODY);
     doc.text(goalLines[0] || goalText, pageWidth - marginX - 6, topY + 19.6, {
       align: "right",
     });
@@ -153,23 +156,23 @@ export function generateInvestmentPlanPDF({
   const drawSectionHeading = (cursorY, title) => {
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12.2);
-    doc.setTextColor(...ESPRESSO);
+    doc.setTextColor(...GRAPHITE);
     const headingLines = doc.splitTextToSize(String(title), contentWidth);
     doc.text(headingLines, marginX, cursorY);
 
     const lineY = cursorY + (headingLines.length - 1) * 5 + 2.4;
-    doc.setDrawColor(...OCHRE);
+    doc.setDrawColor(...STEEL);
     doc.setLineWidth(0.8);
     doc.line(marginX, lineY, marginX + 26, lineY);
 
-    doc.setDrawColor(...STONE_BORDER);
+    doc.setDrawColor(...ZINC_BORDER);
     doc.setLineWidth(0.3);
     doc.line(marginX + 26, lineY, pageWidth - marginX, lineY);
 
     return lineY + 6;
   };
 
-  const drawKeyValueRow = (cursorY, label, value, valueColor = ESPRESSO) => {
+  const drawKeyValueRow = (cursorY, label, value, valueColor = GRAPHITE) => {
     const labelMaxW = 78;
     const valMaxW = 88;
 
@@ -182,7 +185,7 @@ export function generateInvestmentPlanPDF({
     const valLines = doc.splitTextToSize(String(value), valMaxW);
 
     doc.setFont("helvetica", "normal");
-    doc.setTextColor(...ESPRESSO_BODY);
+    doc.setTextColor(...GRAPHITE_BODY);
     doc.text(labelLines, marginX + 3, cursorY);
 
     doc.setFont("helvetica", "bold");
@@ -193,7 +196,7 @@ export function generateInvestmentPlanPDF({
 
     const maxLines = Math.max(labelLines.length, valLines.length);
     const rowBottom = cursorY + (maxLines - 1) * 4.4 + 2.4;
-    doc.setDrawColor(...STONE_BORDER);
+    doc.setDrawColor(...ZINC_BORDER);
     doc.setLineWidth(0.22);
     doc.line(marginX + 3, rowBottom, pageWidth - marginX - 3, rowBottom);
 
@@ -208,7 +211,7 @@ export function generateInvestmentPlanPDF({
     "Halaman 1 — Sampul & Tujuan"
   );
 
-  // Executive Hero Banner (Ochre Tint)
+  // Executive Hero Banner (Mint Frost)
   const heroSubText = plan.isCoveredByInitial
     ? "Modal awal sudah mencukupi untuk mencapai target dana tanpa setoran bulanan tambahan."
     : `Setoran rutin selama ${plan.months} bulan (${safeYears} tahun) pada ${activeInstrument.shortName}`;
@@ -217,38 +220,38 @@ export function generateInvestmentPlanPDF({
   const heroLeftSubLines = doc.splitTextToSize(heroSubText, 96);
   const heroBoxHeight = Math.max(32, 22 + heroLeftSubLines.length * 4.3);
 
-  doc.setFillColor(...OCHRE_TINT);
-  doc.setDrawColor(...OCHRE_BORDER);
+  doc.setFillColor(...MINT_FROST);
+  doc.setDrawColor(...MINT_BORDER);
   doc.roundedRect(marginX, y, contentWidth, heroBoxHeight, 3, 3, "FD");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9.2);
-  doc.setTextColor(...OCHRE);
+  doc.setTextColor(...SEAFOAM_DARK);
   doc.text("KEBUTUHAN SETORAN RUTIN BULANAN", marginX + 6, y + 7.5);
 
   doc.setFontSize(19);
-  doc.setTextColor(...ESPRESSO);
+  doc.setTextColor(...GRAPHITE);
   doc.text(formatIDR(plan.monthlyContribution), marginX + 6, y + 16.5);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
-  doc.setTextColor(...ESPRESSO_BODY);
+  doc.setTextColor(...GRAPHITE_BODY);
   doc.text(heroLeftSubLines, marginX + 6, y + 23);
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
-  doc.setTextColor(...STONE_MUTED);
+  doc.setTextColor(...ZINC_MUTED);
   doc.text("TARGET DANA MASA DEPAN (FV)", pageWidth - marginX - 6, y + 7.5, {
     align: "right",
   });
   doc.setFontSize(14.5);
-  doc.setTextColor(...OCHRE);
+  doc.setTextColor(...STEEL);
   doc.text(formatIDR(targetFV), pageWidth - marginX - 6, y + 16, {
     align: "right",
   });
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.2);
-  doc.setTextColor(...ESPRESSO_BODY);
+  doc.setTextColor(...GRAPHITE_BODY);
   doc.text(
     `Return Bersih: ${formatPercent(returnBreakdown.netReturnPct, 2)}/thn`,
     pageWidth - marginX - 6,
@@ -270,13 +273,13 @@ export function generateInvestmentPlanPDF({
     y,
     "Target Dana Setelah Inflasi (Future Value)",
     formatIDR(targetFV),
-    OCHRE
+    STEEL
   );
   y = drawKeyValueRow(
     y,
     "Selisih Dampak Inflasi",
     `+${formatIDR(Math.max(0, targetFV - safeTargetPV))}`,
-    TERRACOTTA
+    AMBER_STRESS
   );
   y = drawKeyValueRow(y, "Modal Awal Tersedia", formatIDR(safeInitial));
   y = drawKeyValueRow(
@@ -293,7 +296,7 @@ export function generateInvestmentPlanPDF({
     y,
     "Jadwal Evaluasi Berkala",
     `${evaluationSchedule.label} (${evaluationSchedule.intervalLabel})`,
-    OCHRE
+    STEEL
   );
 
   y += 5;
@@ -327,23 +330,28 @@ export function generateInvestmentPlanPDF({
   const cardH = 26;
   summaryCards.forEach((card, idx) => {
     const cx = marginX + idx * (cardW + cardGap);
-    doc.setFillColor(...CREAM_BG);
-    doc.setDrawColor(...STONE_BORDER);
+    if (idx === 1) {
+      doc.setFillColor(...MINT_FROST);
+      doc.setDrawColor(...MINT_BORDER);
+    } else {
+      doc.setFillColor(...PURE_WHITE);
+      doc.setDrawColor(...ZINC_BORDER);
+    }
     doc.roundedRect(cx, y, cardW, cardH, 2.5, 2.5, "FD");
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8.5);
-    doc.setTextColor(...STONE_MUTED);
+    doc.setTextColor(...ZINC_MUTED);
     doc.text(card.title, cx + 4, y + 6.5);
 
     doc.setFontSize(11);
-    doc.setTextColor(...(idx === 1 ? OCHRE : ESPRESSO));
+    doc.setTextColor(...(idx === 1 ? SEAFOAM_DARK : GRAPHITE));
     const valLines = doc.splitTextToSize(card.value, cardW - 8);
     doc.text(valLines[0], cx + 4, y + 14);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8);
-    doc.setTextColor(...ESPRESSO_BODY);
+    doc.setTextColor(...GRAPHITE_BODY);
     const subLines = doc.splitTextToSize(card.sub, cardW - 8);
     doc.text(subLines[0], cx + 4, y + 21);
   });
@@ -357,17 +365,17 @@ export function generateInvestmentPlanPDF({
   const execNoteLines = doc.splitTextToSize(execNote, contentWidth - 10);
   const execBoxH = 11 + execNoteLines.length * 4.5;
 
-  doc.setFillColor(...IVORY_BG);
-  doc.setDrawColor(...STONE_BORDER);
+  doc.setFillColor(...CLOUD_BG);
+  doc.setDrawColor(...ZINC_BORDER);
   doc.roundedRect(marginX, y, contentWidth, execBoxH, 2.5, 2.5, "FD");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9.5);
-  doc.setTextColor(...ESPRESSO);
+  doc.setTextColor(...GRAPHITE);
   doc.text("Ringkasan Arah Strategi:", marginX + 5, y + 6.5);
 
   doc.setFont("helvetica", "normal");
-  doc.setTextColor(...ESPRESSO_BODY);
+  doc.setTextColor(...GRAPHITE_BODY);
   doc.text(execNoteLines, marginX + 5, y + 12);
 
   // =========================================================================
@@ -386,7 +394,7 @@ export function generateInvestmentPlanPDF({
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
-  doc.setTextColor(...OCHRE);
+  doc.setTextColor(...STEEL);
   const taglineLines = doc.splitTextToSize(
     riskSummary.profile.tagline,
     contentWidth - 4
@@ -396,7 +404,7 @@ export function generateInvestmentPlanPDF({
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
-  doc.setTextColor(...ESPRESSO_BODY);
+  doc.setTextColor(...GRAPHITE_BODY);
   const profileDescLines = doc.splitTextToSize(
     riskSummary.profile.description,
     contentWidth - 4
@@ -409,13 +417,13 @@ export function generateInvestmentPlanPDF({
   const allocRows = Math.ceil(allocList.length / 2);
   const allocBoxH = 18 + allocRows * 5.6;
 
-  doc.setFillColor(...CREAM_BG);
-  doc.setDrawColor(...STONE_BORDER);
+  doc.setFillColor(...CLOUD_BG);
+  doc.setDrawColor(...ZINC_BORDER);
   doc.roundedRect(marginX, y, contentWidth, allocBoxH, 2.5, 2.5, "FD");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9.5);
-  doc.setTextColor(...ESPRESSO);
+  doc.setTextColor(...GRAPHITE);
   doc.text("Rekomendasi Alokasi Aset Ideal:", marginX + 5, y + 6);
 
   // Segmented Allocation Bar
@@ -423,7 +431,7 @@ export function generateInvestmentPlanPDF({
   const barY = y + 9;
   const barTotalW = contentWidth - 10;
   let segX = barX;
-  const segPalette = [ESPRESSO, OCHRE, STONE_MUTED, ESPRESSO_BODY];
+  const segPalette = [STEEL, SEAFOAM, ZINC_MUTED, GRAPHITE];
   allocList.forEach((alloc, idx) => {
     const segW = (barTotalW * alloc.percentage) / 100;
     const col = segPalette[idx % segPalette.length];
@@ -446,12 +454,12 @@ export function generateInvestmentPlanPDF({
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.8);
-    doc.setTextColor(...ESPRESSO_BODY);
+    doc.setTextColor(...GRAPHITE_BODY);
     const labelShort = doc.splitTextToSize(alloc.label, legColW - 14);
     doc.text(labelShort[0], lx + 4.5, ly);
 
     doc.setFont("helvetica", "bold");
-    doc.setTextColor(...OCHRE);
+    doc.setTextColor(...STEEL);
     doc.text(`${alloc.percentage}%`, lx + legColW, ly, { align: "right" });
   });
 
@@ -482,18 +490,18 @@ export function generateInvestmentPlanPDF({
     const cardHeight = 5.5 + qLines.length * 3.8 + aLines.length * 3.8 + 2.5;
     if (y + cardHeight > maxContentY) return;
 
-    doc.setFillColor(...IVORY_BG);
-    doc.setDrawColor(...STONE_BORDER);
+    doc.setFillColor(...PURE_WHITE);
+    doc.setDrawColor(...ZINC_BORDER);
     doc.roundedRect(marginX, y, contentWidth, cardHeight, 2, 2, "FD");
 
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8.8);
-    doc.setTextColor(...ESPRESSO);
+    doc.setTextColor(...GRAPHITE);
     doc.text(qLines, marginX + 4, y + 5);
 
     const ansY = y + 5 + qLines.length * 3.8 + 0.8;
     doc.setFont("helvetica", "normal");
-    doc.setTextColor(...OCHRE);
+    doc.setTextColor(...STEEL);
     doc.text(aLines, marginX + 4, ansY);
 
     y += cardHeight + 3;
@@ -516,20 +524,20 @@ export function generateInvestmentPlanPDF({
   const halfW = (contentWidth - 6) / 2;
   const compBoxH = 44;
 
-  // Kotak Kiri: Skenario Normal
-  doc.setFillColor(...CREAM_BG);
-  doc.setDrawColor(...STONE_BORDER);
+  // Kotak Kiri: Skenario Normal (Mint Frost / Steel)
+  doc.setFillColor(...MINT_FROST);
+  doc.setDrawColor(...MINT_BORDER);
   doc.roundedRect(marginX, y, halfW, compBoxH, 2.5, 2.5, "FD");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
-  doc.setTextColor(...OCHRE);
+  doc.setTextColor(...STEEL);
   doc.text("SKENARIO NORMAL (ACUAN)", marginX + 5, y + 7.5);
 
-  const drawBoxStat = (bx, by, lbl, val, valCol = ESPRESSO) => {
+  const drawBoxStat = (bx, by, lbl, val, valCol = GRAPHITE) => {
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9);
-    doc.setTextColor(...ESPRESSO_BODY);
+    doc.setTextColor(...GRAPHITE_BODY);
     doc.text(lbl, bx + 5, by);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(...valCol);
@@ -541,7 +549,7 @@ export function generateInvestmentPlanPDF({
     y + 15,
     "Return Bersih / Thn",
     formatPercent(returnBreakdown.netReturnPct, 2),
-    OCHRE
+    STEEL
   );
   drawBoxStat(
     marginX,
@@ -555,18 +563,18 @@ export function generateInvestmentPlanPDF({
     y + 36,
     "Setoran Rutin / Bln",
     formatIDR(plan.monthlyContribution),
-    ESPRESSO
+    GRAPHITE
   );
 
-  // Kotak Kanan: Skenario Stress Test (Terracotta)
+  // Kotak Kanan: Skenario Stress Test (Muted Amber)
   const rightBoxX = marginX + halfW + 6;
-  doc.setFillColor(...TERRACOTTA_BG);
-  doc.setDrawColor(...TERRACOTTA_BORDER);
+  doc.setFillColor(...AMBER_BG);
+  doc.setDrawColor(...AMBER_BORDER);
   doc.roundedRect(rightBoxX, y, halfW, compBoxH, 2.5, 2.5, "FD");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(10);
-  doc.setTextColor(...TERRACOTTA);
+  doc.setTextColor(...AMBER_STRESS);
   doc.text("SKENARIO STRESS TEST (PESIMIS)", rightBoxX + 5, y + 7.5);
 
   drawBoxStat(
@@ -574,28 +582,28 @@ export function generateInvestmentPlanPDF({
     y + 15,
     `Return (${formatPercent(stressConfig.returnDeltaPct, 1)})`,
     formatPercent(stressResult.stressedNetReturnPct, 2),
-    TERRACOTTA
+    AMBER_STRESS
   );
   drawBoxStat(
     rightBoxX,
     y + 22,
     `Inflasi (+${formatPercent(stressConfig.inflationDeltaPct, 1)})`,
     formatPercent(stressResult.stressedInflationPct, 1),
-    TERRACOTTA
+    AMBER_STRESS
   );
   drawBoxStat(
     rightBoxX,
     y + 29,
     "Target Dana Stres",
     formatIDR(stressResult.stressedTargetFV),
-    TERRACOTTA
+    AMBER_STRESS
   );
   drawBoxStat(
     rightBoxX,
     y + 36,
     "Setoran Tetap / Bln",
     formatIDR(plan.monthlyContribution),
-    ESPRESSO
+    GRAPHITE
   );
 
   y += compBoxH + 8;
@@ -607,7 +615,7 @@ export function generateInvestmentPlanPDF({
     y,
     "Selisih Kenaikan Target Akibat Lonjakan Inflasi",
     `+${formatIDR(Math.max(0, stressResult.stressedTargetFV - targetFV))}`,
-    TERRACOTTA
+    AMBER_STRESS
   );
   y = drawKeyValueRow(
     y,
@@ -630,8 +638,8 @@ export function generateInvestmentPlanPDF({
     "Dampak Keterlambatan Pencapaian Target",
     delayLabelText,
     stressResult.delayMonths > 0 || stressResult.isUnreachableWithinCap
-      ? TERRACOTTA
-      : OCHRE
+      ? AMBER_STRESS
+      : SEAFOAM_DARK
   );
 
   y += 6;
@@ -664,18 +672,18 @@ export function generateInvestmentPlanPDF({
   const solDetailLines = doc.splitTextToSize(solutionDetail, contentWidth - 12);
   const solBoxH = 22 + solDetailLines.length * 4.6;
 
-  doc.setFillColor(...OCHRE_TINT);
-  doc.setDrawColor(...OCHRE_BORDER);
+  doc.setFillColor(...MINT_FROST);
+  doc.setDrawColor(...MINT_BORDER);
   doc.roundedRect(marginX, y, contentWidth, solBoxH, 3, 3, "FD");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
-  doc.setTextColor(...OCHRE);
+  doc.setTextColor(...SEAFOAM_DARK);
   doc.text(solutionHeadline, marginX + 6, y + 8.5);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.8);
-  doc.setTextColor(...ESPRESSO_BODY);
+  doc.setTextColor(...GRAPHITE_BODY);
   doc.text(solDetailLines, marginX + 6, y + 15.5);
 
   y += solBoxH + 8;
@@ -687,8 +695,8 @@ export function generateInvestmentPlanPDF({
     "Tetap jaga dana darurat likuid terpisah agar investasi jangka panjang tidak perlu dicairkan saat nilai sedang turun.",
   ];
 
-  doc.setFillColor(...CREAM_BG);
-  doc.setDrawColor(...STONE_BORDER);
+  doc.setFillColor(...CLOUD_BG);
+  doc.setDrawColor(...ZINC_BORDER);
   let mitTextTotalH = 12;
   const wrappedMitItems = mitigationItems.map((item) => {
     const lines = doc.splitTextToSize(`•  ${item}`, contentWidth - 12);
@@ -700,13 +708,13 @@ export function generateInvestmentPlanPDF({
     doc.roundedRect(marginX, y, contentWidth, mitTextTotalH, 2.5, 2.5, "FD");
     doc.setFont("helvetica", "bold");
     doc.setFontSize(10);
-    doc.setTextColor(...ESPRESSO);
+    doc.setTextColor(...GRAPHITE);
     doc.text("Langkah Mitigasi Praktis:", marginX + 6, y + 7);
 
     let mitY = y + 13;
     doc.setFont("helvetica", "normal");
     doc.setFontSize(9.4);
-    doc.setTextColor(...ESPRESSO_BODY);
+    doc.setTextColor(...GRAPHITE_BODY);
     wrappedMitItems.forEach((lines) => {
       doc.text(lines, marginX + 6, mitY);
       mitY += lines.length * 4.5 + 2;
@@ -756,25 +764,25 @@ export function generateInvestmentPlanPDF({
     y,
     `Pajak (${activeInstrument.taxLabel})`,
     `-${formatPercent(returnBreakdown.taxDragPct, 2)}`,
-    TERRACOTTA
+    AMBER_STRESS
   );
   y = drawKeyValueRow(
     y,
     `Biaya Pengelolaan (${activeInstrument.feeLabel})`,
     `-${formatPercent(returnBreakdown.feeRatePct, 2)}`,
-    TERRACOTTA
+    AMBER_STRESS
   );
   y = drawKeyValueRow(
     y,
     "Estimasi Return Bersih Tahunan",
     formatPercent(returnBreakdown.netReturnPct, 2),
-    OCHRE
+    STEEL
   );
   y = drawKeyValueRow(
     y,
     "Return Riil (Setelah Inflasi)",
     `${realReturnPct >= 0 ? "+" : ""}${formatPercent(realReturnPct, 2)} / tahun`,
-    realReturnPct >= 0 ? ESPRESSO : TERRACOTTA
+    realReturnPct >= 0 ? SEAFOAM_DARK : AMBER_STRESS
   );
 
   y += 5;
@@ -788,18 +796,18 @@ export function generateInvestmentPlanPDF({
   const platLines = doc.splitTextToSize(platformStr, contentWidth - 10);
   const platBoxH = 12 + platLines.length * 4.5;
 
-  doc.setFillColor(...CREAM_BG);
-  doc.setDrawColor(...STONE_BORDER);
+  doc.setFillColor(...MINT_FROST);
+  doc.setDrawColor(...MINT_BORDER);
   doc.roundedRect(marginX, y, contentWidth, platBoxH, 2.5, 2.5, "FD");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9.8);
-  doc.setTextColor(...ESPRESSO);
+  doc.setTextColor(...GRAPHITE);
   doc.text("Aplikasi / Platform Resmi yang Dapat Digunakan:", marginX + 5, y + 6.5);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
-  doc.setTextColor(...OCHRE);
+  doc.setTextColor(...STEEL);
   doc.text(platLines, marginX + 5, y + 12.2);
 
   y += platBoxH + 6;
@@ -818,19 +826,19 @@ export function generateInvestmentPlanPDF({
   const availForTerms = maxContentY - y;
   const finalTermsBoxH = Math.min(termsBoxH, availForTerms);
 
-  doc.setFillColor(...IVORY_BG);
-  doc.setDrawColor(...STONE_BORDER);
+  doc.setFillColor(...CLOUD_BG);
+  doc.setDrawColor(...ZINC_BORDER);
   doc.roundedRect(marginX, y, contentWidth, finalTermsBoxH, 2.5, 2.5, "FD");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9.8);
-  doc.setTextColor(...ESPRESSO);
+  doc.setTextColor(...GRAPHITE);
   doc.text("Syarat, Ketentuan & Catatan Operasional:", marginX + 5, y + 6.5);
 
   let termY = y + 12.5;
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.3);
-  doc.setTextColor(...ESPRESSO_BODY);
+  doc.setTextColor(...GRAPHITE_BODY);
   wrappedTerms.forEach((lines) => {
     if (termY + lines.length * 4.4 <= y + finalTermsBoxH - 2) {
       doc.text(lines, marginX + 5, termY);
@@ -853,7 +861,7 @@ export function generateInvestmentPlanPDF({
   );
 
   if (yearlyRows.length <= 16) {
-    doc.setFillColor(...ESPRESSO);
+    doc.setFillColor(...STEEL);
     doc.rect(marginX, y, contentWidth, 7, "F");
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9.2);
@@ -869,32 +877,32 @@ export function generateInvestmentPlanPDF({
     const rowH = yearlyRows.length > 12 ? 5.2 : 5.8;
     yearlyRows.forEach((row, idx) => {
       if (idx % 2 === 0) {
-        doc.setFillColor(...CREAM_BG);
+        doc.setFillColor(...CLOUD_BG);
         doc.rect(marginX, y, contentWidth, rowH, "F");
       }
-      doc.setDrawColor(...STONE_BORDER);
+      doc.setDrawColor(...ZINC_BORDER);
       doc.setLineWidth(0.18);
       doc.line(marginX, y + rowH, pageWidth - marginX, y + rowH);
 
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8.8);
-      doc.setTextColor(...ESPRESSO);
+      doc.setTextColor(...GRAPHITE);
       doc.text(`Tahun ${row.year}`, marginX + 4, y + rowH - 1.7);
 
       doc.setFont("helvetica", "normal");
-      doc.setTextColor(...ESPRESSO_BODY);
+      doc.setTextColor(...GRAPHITE_BODY);
       doc.text(
         formatIDR(row.totalPrincipal),
         marginX + 68,
         y + rowH - 1.7,
         { align: "right" }
       );
-      doc.setTextColor(...OCHRE);
+      doc.setTextColor(...SEAFOAM_DARK);
       doc.text(formatIDR(row.totalProfit), marginX + 120, y + rowH - 1.7, {
         align: "right",
       });
       doc.setFont("helvetica", "bold");
-      doc.setTextColor(...ESPRESSO);
+      doc.setTextColor(...GRAPHITE);
       doc.text(
         formatIDR(row.balance),
         pageWidth - marginX - 4,
@@ -914,7 +922,7 @@ export function generateInvestmentPlanPDF({
 
     const drawCompactSubTable = (rows, startX, startY) => {
       let cy = startY;
-      doc.setFillColor(...ESPRESSO);
+      doc.setFillColor(...STEEL);
       doc.rect(startX, cy, subWidth, 6.2, "F");
       doc.setFont("helvetica", "bold");
       doc.setFontSize(8.5);
@@ -928,20 +936,20 @@ export function generateInvestmentPlanPDF({
 
       rows.forEach((row, idx) => {
         if (idx % 2 === 0) {
-          doc.setFillColor(...CREAM_BG);
+          doc.setFillColor(...CLOUD_BG);
           doc.rect(startX, cy, subWidth, rowH, "F");
         }
-        doc.setDrawColor(...STONE_BORDER);
+        doc.setDrawColor(...ZINC_BORDER);
         doc.setLineWidth(0.15);
         doc.line(startX, cy + rowH, startX + subWidth, cy + rowH);
 
         doc.setFont("helvetica", "bold");
         doc.setFontSize(8.2);
-        doc.setTextColor(...ESPRESSO);
+        doc.setTextColor(...GRAPHITE);
         doc.text(`${row.year}`, startX + 3, cy + rowH - 1.3);
 
         doc.setFont("helvetica", "normal");
-        doc.setTextColor(...ESPRESSO_BODY);
+        doc.setTextColor(...GRAPHITE_BODY);
         doc.text(
           formatIDRCompact(row.totalPrincipal),
           startX + 44,
@@ -950,7 +958,7 @@ export function generateInvestmentPlanPDF({
         );
 
         doc.setFont("helvetica", "bold");
-        doc.setTextColor(...OCHRE);
+        doc.setTextColor(...SEAFOAM_DARK);
         doc.text(
           formatIDRCompact(row.balance),
           startX + subWidth - 3,
@@ -978,7 +986,7 @@ export function generateInvestmentPlanPDF({
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.setTextColor(...STONE_MUTED);
+  doc.setTextColor(...ZINC_MUTED);
   const schedIntro = `${evaluationSchedule.intervalLabel} — ${evaluationSchedule.description}`;
   const schedIntroLines = doc.splitTextToSize(schedIntro, contentWidth - 4);
   doc.text(schedIntroLines, marginX + 2, y);
@@ -990,38 +998,38 @@ export function generateInvestmentPlanPDF({
     if (y + needed > maxContentY - 28) return;
 
     // Checkbox vector kotak rapi
-    doc.setDrawColor(...OCHRE);
+    doc.setDrawColor(...STEEL);
     doc.setLineWidth(0.35);
     doc.rect(marginX + 2, y - 2.8, 3.2, 3.2);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.9);
-    doc.setTextColor(...ESPRESSO);
+    doc.setTextColor(...GRAPHITE);
     doc.text(lines, marginX + 7.5, y);
     y += needed;
   });
 
-  // Kotak Disclaimer & Kredit Resmi v0.4.0 di bagian bawah Halaman 5
+  // Kotak Disclaimer & Kredit Resmi v0.4.1 di bagian bawah Halaman 5
   const creditText =
-    "Catatan & Kredit: Proyek tracves (v0.4.0) ini dibuat hanya untuk iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial dan belum diseriusin. Seluruh perhitungan bersifat simulasi edukatif.";
+    "Catatan & Kredit: Proyek tracves (v0.4.1) ini dibuat hanya untuk iseng-isengan dan eksplorasi belajar semata, bukan proyek komersial dan belum diseriusin. Seluruh perhitungan bersifat simulasi edukatif.";
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.6);
   const creditLines = doc.splitTextToSize(creditText, contentWidth - 10);
   const creditBoxH = 9.5 + creditLines.length * 3.9;
   const creditY = Math.max(y + 3, maxContentY - creditBoxH);
 
-  doc.setFillColor(...CREAM_BG);
-  doc.setDrawColor(...OCHRE_BORDER);
+  doc.setFillColor(...MINT_FROST);
+  doc.setDrawColor(...MINT_BORDER);
   doc.roundedRect(marginX, creditY, contentWidth, creditBoxH, 2.5, 2.5, "FD");
 
   doc.setFont("helvetica", "bold");
   doc.setFontSize(8.8);
-  doc.setTextColor(...OCHRE);
-  doc.text("Disclaimer & Kredit Aplikasi (tracves v0.4.0)", marginX + 5, creditY + 5.2);
+  doc.setTextColor(...STEEL);
+  doc.text("Disclaimer & Kredit Aplikasi (tracves v0.4.1)", marginX + 5, creditY + 5.2);
 
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8.5);
-  doc.setTextColor(...ESPRESSO_BODY);
+  doc.setTextColor(...GRAPHITE_BODY);
   doc.text(creditLines, marginX + 5, creditY + 9.5);
 
   // =========================================================================
@@ -1030,20 +1038,20 @@ export function generateInvestmentPlanPDF({
   const totalPages = doc.internal.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     doc.setPage(p);
-    doc.setDrawColor(...STONE_BORDER);
+    doc.setDrawColor(...ZINC_BORDER);
     doc.setLineWidth(0.3);
     doc.line(marginX, footerLineY, pageWidth - marginX, footerLineY);
 
     doc.setFont("helvetica", "normal");
     doc.setFontSize(8.8);
-    doc.setTextColor(...STONE_MUTED);
+    doc.setTextColor(...ZINC_MUTED);
     doc.text(
-      "tracves v0.4.0 — Simulasi edukatif perencanaan investasi pribadi (100% Client-Side).",
+      "tracves v0.4.1 — Simulasi edukatif perencanaan investasi pribadi (100% Client-Side).",
       marginX,
       pageHeight - 8.5
     );
     doc.setFont("helvetica", "bold");
-    doc.setTextColor(...ESPRESSO);
+    doc.setTextColor(...GRAPHITE);
     doc.text(
       `Halaman ${p} dari ${totalPages}`,
       pageWidth - marginX,

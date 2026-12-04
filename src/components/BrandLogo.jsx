@@ -2,8 +2,9 @@
 
 /**
  * BrandLogo — Wordmark tipografi murni "tracves"
- * Palet Earth-Tone: Cokelat Espresso (#292524 / stone-800) untuk "trac"
- * & Warm Ochre (#A16207 / amber-700) untuk "ves" serta aksen Pasir (#CA8A04 / yellow-600).
+ * Palet Nordic Mist + Steel Slate + Seafoam:
+ * Cool Graphite (#1F1F23) untuk "trac", Steel (#335C67) untuk "ves",
+ * dan titik/aksen geometris Seafoam (#257A61).
  */
 export default function BrandLogo({
   size = "md",
@@ -40,24 +41,25 @@ export default function BrandLogo({
           className={`font-extrabold tracking-tight leading-none ${current.text}`}
           aria-label="tracves"
         >
-          <span className="text-stone-800">trac</span>
-          <span className="text-amber-700">ves</span>
+          <span className="text-[#1F1F23]">trac</span>
+          <span className="text-[#335C67]">ves</span>
         </span>
         <span
           aria-hidden="true"
-          className={`inline-block rounded-full bg-yellow-600 ${current.dot}`}
+          className={`inline-block rounded-full bg-[#257A61] ${current.dot}`}
         />
       </div>
 
-      {/* Garis aksen tipografi dua warna Espresso & Warm Ochre */}
+      {/* Garis aksen tipografi Cool Graphite, Steel & Seafoam */}
       <div aria-hidden="true" className="mt-1.5 flex items-center gap-1">
-        <span className="h-[3px] w-8 rounded-full bg-stone-800" />
-        <span className={`${current.bar} rounded-full bg-amber-700`} />
+        <span className="h-[3px] w-8 rounded-full bg-[#1F1F23]" />
+        <span className={`${current.bar} rounded-full bg-[#335C67]`} />
+        <span className="h-[3px] w-2.5 rounded-full bg-[#257A61]" />
       </div>
 
       {showSublabel && (
         <span
-          className={`mt-1.5 font-semibold tracking-wide text-stone-600 ${current.sub}`}
+          className={`mt-1.5 font-semibold tracking-wide text-zinc-700 ${current.sub}`}
         >
           Perencana Investasi Pintar
         </span>
