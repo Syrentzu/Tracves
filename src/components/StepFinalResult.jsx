@@ -37,6 +37,7 @@ import {
   toSafeNumber,
 } from "@/utils/investmentMath";
 import { generateInvestmentPlanPDF } from "@/utils/pdfGenerator";
+import { checkRateLimit } from "@/utils/rateLimiter";
 
 function GrowthComparisonChart({
   normalSeries,
@@ -354,6 +355,7 @@ export default function StepFinalResult({
   lastSavedText,
 }) {
   const [pdfFeedback, setPdfFeedback] = useState("");
+  const [pdfRateLimitedMsg, setPdfRateLimitedMsg] = useState("");
   const [showFullTable, setShowFullTable] = useState(false);
 
   const unfinalizedSteps = useMemo(() => {
@@ -487,6 +489,22 @@ export default function StepFinalResult({
 
   const handleDownloadPDF = () => {
     if (!isFinalized || !allPriorFinalized) return;
+
+    const rateCheck = checkRateLimit({
+      key: "client:pdf_export",
+      limit: 3,
+      windowMs: 30_000,
+    });
+
+    if (!rateCheck.allowed) {
+      setPdfFeedback("");
+      setPdfRateLimitedMsg(
+        `Batas unduh PDF tercapai (maks. 3 kali per 30 detik). Silakan tunggu ${rateCheck.retryAfterSec} detik sebelum mengunduh ulang.`
+      );
+      return;
+    }
+
+    setPdfRateLimitedMsg("");
     onSaveAndDownloadPDF();
     const downloadedName = generateInvestmentPlanPDF({
       goalData: finalizedGoalData,
@@ -589,6 +607,13 @@ export default function StepFinalResult({
             browser (LocalStorage).
           </span>
           <span className="font-bold text-stone-800">{lastSavedText}</span>
+        </div>
+      )}
+
+      {pdfRateLimitedMsg && (
+        <div className="flex items-center gap-2.5 rounded-xl border border-orange-300 bg-orange-50 px-4 py-3.5 text-base font-semibold text-orange-800">
+          <AlertTriangle className="h-5 w-5 shrink-0 text-orange-800" />
+          {pdfRateLimitedMsg}
         </div>
       )}
 
