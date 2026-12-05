@@ -7,11 +7,13 @@ import {
   useEffect,
   useCallback,
   useMemo,
+  useSyncExternalStore,
 } from "react";
 import { Lock } from "lucide-react";
 
-const RATE_LIMIT_STORAGE_KEY = "tracves_rate_limit_v102";
+const RATE_LIMIT_STORAGE_KEY = "tracves_rate_limit_v110";
 const LEGACY_STORAGE_KEYS = [
+  "tracves_rate_limit_v102",
   "tracves_rate_limit_v101",
   "tracves_rate_limit_state_v055",
 ];
@@ -20,10 +22,16 @@ const WINDOW_MS = 120 * 1000; // 2 menit (120 detik)
 const LOCK_DURATION_MS = 120 * 1000; // Durasi lock 2 menit
 
 const RateLimitContext = createContext(null);
+const emptySubscribe = () => () => {};
+const DEFAULT_RATE_LIMIT_STATE = {
+  actions: [],
+  isLocked: false,
+  lockExpiresAt: null,
+};
 
 function getInitialRateLimitState() {
   if (typeof window === "undefined") {
-    return { actions: [], isLocked: false, lockExpiresAt: null };
+    return DEFAULT_RATE_LIMIT_STATE;
   }
   try {
     let raw = window.localStorage.getItem(RATE_LIMIT_STORAGE_KEY);
@@ -52,10 +60,15 @@ function getInitialRateLimitState() {
   } catch {
     // ignore
   }
-  return { actions: [], isLocked: false, lockExpiresAt: null };
+  return DEFAULT_RATE_LIMIT_STATE;
 }
 
 export function RateLimitProvider({ children }) {
+  const isHydrated = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [state, setState] = useState(getInitialRateLimitState);
   const [secondsRemaining, setSecondsRemaining] = useState(() => {
     if (state.isLocked && state.lockExpiresAt) {
@@ -135,19 +148,23 @@ export function RateLimitProvider({ children }) {
   }, [state.isLocked, state.actions, saveState]);
 
   const remainingQuota = useMemo(() => {
+    if (!isHydrated) return MAX_ACTIONS_PER_WINDOW;
     const activeCount = state.actions.length;
     return Math.max(0, MAX_ACTIONS_PER_WINDOW - activeCount);
-  }, [state.actions]);
+  }, [isHydrated, state.actions]);
+
+  const effectiveLocked = isHydrated ? state.isLocked : false;
+  const effectiveSeconds = isHydrated ? secondsRemaining : 0;
 
   const value = useMemo(
     () => ({
-      isLocked: state.isLocked,
-      secondsRemaining,
+      isLocked: effectiveLocked,
+      secondsRemaining: effectiveSeconds,
       remainingQuota,
       maxActions: MAX_ACTIONS_PER_WINDOW,
       recordAction,
     }),
-    [state.isLocked, secondsRemaining, remainingQuota, recordAction]
+    [effectiveLocked, effectiveSeconds, remainingQuota, recordAction]
   );
 
   const formatTimerMMSS = (sec) => {
@@ -161,7 +178,7 @@ export function RateLimitProvider({ children }) {
       {children}
 
       {/* FULL-SCREEN ZERO-ESCAPE HARD LOCK SCREEN */}
-      {state.isLocked && (
+      {effectiveLocked && (
         <div
           aria-modal="true"
           role="dialog"
@@ -201,7 +218,7 @@ export function RateLimitProvider({ children }) {
             </div>
 
             <div className="text-xs text-slate-500 font-medium pt-2">
-              tracves v1.0.2 — Zero-Escape Hard Lock
+              tracves v1.1.0 — Zero-Escape Hard Lock
             </div>
           </div>
         </div>

@@ -353,10 +353,10 @@ export default function EducationPage() {
 
           <div className="shrink-0 w-full sm:w-auto">
             <Link
-              href="/kalkulator"
+              href="/planner"
               className="min-h-[48px] w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-xl bg-white px-5 sm:px-6 py-3.5 text-[15px] sm:text-base font-bold text-[#0D7377] shadow-sm transition hover:bg-[#E6F4F4] focus:outline-none focus:ring-2 focus:ring-[#B8DFDF]"
             >
-              <span>Buka Kalkulator Rencana</span>
+              <span>Buka Planner Rencana</span>
               <ArrowRight className="h-5 w-5 shrink-0" />
             </Link>
           </div>

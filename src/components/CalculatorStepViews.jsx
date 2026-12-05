@@ -32,9 +32,9 @@ export function TujuanStepView() {
         onFinalize={handleFinalizeStep1}
         onReset={() => {
           handleResetAll();
-          router.push("/kalkulator/tujuan");
+          router.push("/planner/tujuan");
         }}
-        onNext={() => router.push("/kalkulator/profil-risiko")}
+        onNext={() => router.push("/planner/profil-risiko")}
       />
     </CalculatorStepShell>
   );
@@ -60,8 +60,8 @@ export function ProfilRisikoStepView() {
         isFinalized={finalizationStatus.step2}
         onDraftChange={handleDraftQuizChange}
         onFinalize={handleFinalizeStep2}
-        onBack={() => router.push("/kalkulator/tujuan")}
-        onNext={() => router.push("/kalkulator/simulasi")}
+        onBack={() => router.push("/planner/tujuan")}
+        onNext={() => router.push("/planner/simulasi")}
       />
     </CalculatorStepShell>
   );
@@ -87,8 +87,8 @@ export function SimulasiStepView() {
         isFinalized={finalizationStatus.step3}
         onDraftChange={handleDraftStressChange}
         onFinalize={handleFinalizeStep3}
-        onBack={() => router.push("/kalkulator/profil-risiko")}
-        onNext={() => router.push("/kalkulator/saran-investasi")}
+        onBack={() => router.push("/planner/profil-risiko")}
+        onNext={() => router.push("/planner/saran-investasi")}
       />
     </CalculatorStepShell>
   );
@@ -114,8 +114,8 @@ export function SaranInvestasiStepView() {
         isFinalized={finalizationStatus.step4}
         onDraftInstrumentChange={handleDraftInstrumentChange}
         onFinalize={handleFinalizeStep4}
-        onBack={() => router.push("/kalkulator/simulasi")}
-        onNext={() => router.push("/kalkulator/hasil")}
+        onBack={() => router.push("/planner/simulasi")}
+        onNext={() => router.push("/planner/hasil")}
       />
     </CalculatorStepShell>
   );
@@ -146,7 +146,7 @@ export function HasilStepView() {
         checkedChecklist={checkedChecklist}
         onToggleChecklist={handleToggleChecklist}
         onBackToRecommendation={() =>
-          router.push("/kalkulator/saran-investasi")
+          router.push("/planner/saran-investasi")
         }
         onGoToStep={(stepId) => {
           const target = WIZARD_STEPS.find((s) => s.id === stepId);
@@ -155,7 +155,7 @@ export function HasilStepView() {
         onSaveAndDownloadPDF={handleSaveAndDownloadPDF}
         onResetAll={() => {
           handleResetAll();
-          router.push("/kalkulator/tujuan");
+          router.push("/planner/tujuan");
         }}
         lastSavedText={lastSavedText}
       />

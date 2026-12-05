@@ -147,13 +147,28 @@ export default function StepRecommendation({
   return (
     <form onSubmit={handleFinalizeClick} className="space-y-6" noValidate>
       {/* Header Section + Status Badge */}
-      <div className="flex flex-col gap-4 border-b border-[#D5E5E5] pb-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
+      <div className="flex flex-col gap-3.5 border-b border-[#D5E5E5] pb-5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-1.5 text-[14px] sm:text-base font-semibold text-[#0D7377]">
             <Sparkles className="h-4 w-4 shrink-0 text-[#0D7377]" />
             <span>Langkah 4 dari 5 — Katalog &amp; Saran Produk OJK</span>
           </div>
-          <h2 className="mt-3 text-2xl font-extrabold text-[#1E293B] sm:text-3xl lg:text-4xl break-words">
+
+          {isFinalized ? (
+            <span className="min-h-[40px] inline-flex items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-4 py-1.5 text-[14px] font-bold text-[#0D7377]">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#14B8A6]" />
+              <span>Terkunci</span>
+            </span>
+          ) : (
+            <span className="min-h-[40px] inline-flex items-center gap-2 rounded-full border border-[#FAD2C8] bg-[#FFF5F2] px-4 py-1.5 text-[14px] font-bold text-[#C24B31]">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-[#E06D53]" />
+              <span>Belum Terkunci</span>
+            </span>
+          )}
+        </div>
+
+        <div className="min-w-0">
+          <h2 className="text-2xl font-extrabold text-[#1E293B] sm:text-3xl break-words">
             Pilih Instrumen atau Portofolio Resmi OJK
           </h2>
           <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
@@ -162,7 +177,7 @@ export default function StepRecommendation({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
           <button
             type="button"
             onClick={() => setCompareModalOpen(true)}
@@ -171,17 +186,6 @@ export default function StepRecommendation({
             <Scale className="h-4 w-4 shrink-0" />
             <span>Bandingkan 2 Produk</span>
           </button>
-          {isFinalized ? (
-            <span className="min-h-[44px] inline-flex items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-4 py-2 text-[14px] sm:text-base font-bold text-[#0D7377]">
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#14B8A6]" />
-              <span>Terkunci</span>
-            </span>
-          ) : (
-            <span className="min-h-[44px] inline-flex items-center gap-2 rounded-full border border-[#FAD2C8] bg-[#FFF5F2] px-4 py-2 text-[14px] sm:text-base font-bold text-[#C24B31]">
-              <AlertTriangle className="h-4 w-4 shrink-0 text-[#E06D53]" />
-              <span>Belum Terkunci</span>
-            </span>
-          )}
         </div>
       </div>
 

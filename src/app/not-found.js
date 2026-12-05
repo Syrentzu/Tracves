@@ -37,11 +37,11 @@ export default function NotFoundPage() {
             <span>Ke Beranda</span>
           </Link>
           <Link
-            href="/kalkulator/tujuan"
+            href="/planner/tujuan"
             className="min-h-[44px] inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-xl border border-[#1E293B] bg-[#1E293B] px-6 py-3.5 text-[15px] sm:text-base font-bold text-white transition hover:bg-slate-800"
           >
             <Calculator className="h-4 w-4 shrink-0 text-[#14B8A6]" />
-            <span>Kalkulator 5 Langkah</span>
+            <span>Planner 5 Langkah</span>
           </Link>
           <Link
             href="/edukasi"

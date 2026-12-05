@@ -1,5 +1,5 @@
 /**
- * Utilitas perhitungan finansial untuk Perencana Investasi Pintar tracves v0.5.4.
+ * Utilitas perhitungan finansial untuk Perencana Investasi Pintar tracves v1.1.0.
  * Mendukung Annual Step-Up DCA, Analisis Arus Kas, 3 Skenario (Optimis/Normal/Pesimis),
  * Market Crash Shock, Contribution Pause, dan Nilai Daya Beli Riil.
  */

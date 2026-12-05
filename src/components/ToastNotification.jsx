@@ -18,9 +18,12 @@ export default function ToastNotification() {
 
   if (!activeToast) return null;
 
-  const handleScrollToPdf = () => {
+  const isDismissOnlyAction =
+    activeToast.ctaLabel === "Selesai" || activeToast.ctaLabel === "Tutup";
+
+  const handleActionClick = () => {
     dismissToast();
-    if (typeof window !== "undefined") {
+    if (!isDismissOnlyAction && typeof window !== "undefined") {
       window.scrollTo({
         top: document.body.scrollHeight,
         behavior: "smooth",
@@ -32,7 +35,7 @@ export default function ToastNotification() {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-3 right-3 left-3 sm:bottom-5 sm:right-4 sm:left-auto sm:w-full sm:max-w-md z-50"
+      className="fixed bottom-20 md:bottom-5 right-3 left-3 sm:right-4 sm:left-auto sm:w-full sm:max-w-md z-40"
     >
       <div className="rounded-2xl border border-[#0D7377] bg-[#1E293B] p-4 sm:p-5 text-white shadow-xl">
         <div className="flex items-start gap-3">
@@ -72,10 +75,12 @@ export default function ToastNotification() {
               ) : (
                 <button
                   type="button"
-                  onClick={handleScrollToPdf}
+                  onClick={handleActionClick}
                   className="min-h-[44px] w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-[#0D7377] px-4 py-2.5 text-[15px] sm:text-base font-bold text-white transition hover:bg-[#095255] cursor-pointer"
                 >
-                  <FileDown className="h-4 w-4 shrink-0" />
+                  {!isDismissOnlyAction && (
+                    <FileDown className="h-4 w-4 shrink-0" />
+                  )}
                   <span>{activeToast.ctaLabel}</span>
                 </button>
               )}

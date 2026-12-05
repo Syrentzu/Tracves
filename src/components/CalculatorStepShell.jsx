@@ -4,7 +4,6 @@ import Link from "next/link";
 import { RefreshCw, Lock, CheckCircle2 } from "lucide-react";
 import { WIZARD_STEPS, useInvestment } from "@/context/InvestmentContext";
 import { formatIDRCompact, formatPercent } from "@/utils/investmentMath";
-import CalculatorBreadcrumb from "@/components/CalculatorBreadcrumb";
 
 export default function CalculatorStepShell({ stepNumber, children }) {
   const { isHydrated, finalizationStatus, liveSyncedState } = useInvestment();
@@ -17,9 +16,6 @@ export default function CalculatorStepShell({ stepNumber, children }) {
 
   return (
     <div className="w-full max-w-full space-y-4">
-      {/* Breadcrumb Navigation di atas seluruh rute /kalkulator/* */}
-      <CalculatorBreadcrumb currentStepNumber={currentStepMeta.id} />
-
       {/* Live Interconnected Sync Strip lintas ke-5 Menu */}
       {isHydrated && (
         <div className="rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-3 sm:px-5 sm:py-3.5 flex flex-col gap-2.5 lg:flex-row lg:items-center lg:justify-between text-[14px] sm:text-[15px]">
@@ -38,7 +34,7 @@ export default function CalculatorStepShell({ stepNumber, children }) {
 
           <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-[13px] sm:text-[14px]">
             <Link
-              href="/kalkulator/tujuan"
+              href="/planner/tujuan"
               className="rounded-lg border border-[#B8DFDF] bg-white px-2.5 py-1 font-bold text-[#1E293B] hover:border-[#0D7377]"
             >
               Target FV:{" "}
@@ -47,7 +43,7 @@ export default function CalculatorStepShell({ stepNumber, children }) {
               </span>
             </Link>
             <Link
-              href="/kalkulator/profil-risiko"
+              href="/planner/profil-risiko"
               className="rounded-lg border border-[#B8DFDF] bg-white px-2.5 py-1 font-bold text-[#1E293B] hover:border-[#0D7377]"
             >
               Profil:{" "}
@@ -56,7 +52,7 @@ export default function CalculatorStepShell({ stepNumber, children }) {
               </span>
             </Link>
             <Link
-              href="/kalkulator/saran-investasi"
+              href="/planner/saran-investasi"
               className="rounded-lg border border-[#B8DFDF] bg-white px-2.5 py-1 font-bold text-[#1E293B] hover:border-[#0D7377]"
             >
               Return Bersih:{" "}

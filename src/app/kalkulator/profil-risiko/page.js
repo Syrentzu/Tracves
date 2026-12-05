@@ -1,20 +1,5 @@
-import { ProfilRisikoStepView } from "@/components/CalculatorStepViews";
+import { redirect } from "next/navigation";
 
-export const metadata = {
-  title: "Langkah 2: Kuesioner Profil Risiko Investor",
-  description:
-    "Jawab 8 pertanyaan kuesioner profil risiko untuk mengetahui kategori investor (Konservatif, Moderat, atau Agresif) beserta saran alokasi aset.",
-  alternates: {
-    canonical: "/kalkulator/profil-risiko",
-  },
-  openGraph: {
-    title: "Langkah 2: Kuesioner Profil Risiko | tracves",
-    description:
-      "Analisis toleransi risiko dan horizon investasi Anda dengan kuesioner 8 pertanyaan terstruktur.",
-    url: "https://www.whunder.space/kalkulator/profil-risiko",
-  },
-};
-
-export default function ProfilRisikoRoutePage() {
-  return <ProfilRisikoStepView />;
+export default function KalkulatorProfilRisikoRedirectPage() {
+  redirect("/planner/profil-risiko");
 }

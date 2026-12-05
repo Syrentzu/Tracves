@@ -3,7 +3,7 @@ import { TujuanStepView } from "@/components/CalculatorStepViews";
 export const metadata = {
   title: "Langkah 1: Tujuan Investasi & Jadwal Evaluasi",
   description:
-    "Tentukan target dana investasi, modal awal, jangka waktu, asumsi inflasi, dan jadwal evaluasi berkala di tracves v1.0.2.",
+    "Tentukan target dana investasi, modal awal, jangka waktu, asumsi inflasi, dan jadwal evaluasi berkala di tracves v1.1.0.",
   alternates: {
     canonical: "/planner/tujuan",
   },

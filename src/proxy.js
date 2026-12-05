@@ -10,7 +10,7 @@ function getRateLimitHtml(retryAfterSeconds = 120) {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>HTTP 429 — Akses Aplikasi Terkunci | tracves v1.0.2</title>
+  <title>HTTP 429 — Akses Aplikasi Terkunci | tracves v1.1.0</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -132,7 +132,7 @@ function getRateLimitHtml(retryAfterSeconds = 120) {
       <div class="timer-footer">Jangan menutup atau memuat ulang halaman; akses akan pulih otomatis saat waktu habis.</div>
     </div>
 
-    <div class="credit">tracves v1.0.2 — Zero-Escape Hard Lock</div>
+    <div class="credit">tracves v1.1.0 — Zero-Escape Hard Lock</div>
   </main>
 
   <script>
@@ -140,7 +140,7 @@ function getRateLimitHtml(retryAfterSeconds = 120) {
       var remaining = ${Math.max(1, retryAfterSeconds)};
       var unlockTimestamp = Date.now() + (remaining * 1000);
       try {
-        var existing = localStorage.getItem("tracves_rate_limit_v102");
+        var existing = localStorage.getItem("tracves_rate_limit_v110");
         if (existing) {
           var parsed = JSON.parse(existing);
           if (parsed && parsed.lockExpiresAt && parsed.lockExpiresAt > Date.now()) {
@@ -148,7 +148,7 @@ function getRateLimitHtml(retryAfterSeconds = 120) {
             remaining = Math.ceil((unlockTimestamp - Date.now()) / 1000);
           }
         } else {
-          localStorage.setItem("tracves_rate_limit_v102", JSON.stringify({
+          localStorage.setItem("tracves_rate_limit_v110", JSON.stringify({
             actions: [Date.now()],
             isLocked: true,
             lockExpiresAt: unlockTimestamp,
@@ -163,7 +163,7 @@ function getRateLimitHtml(retryAfterSeconds = 120) {
         var diff = Math.ceil((unlockTimestamp - now) / 1000);
         if (diff <= 0) {
           try {
-            localStorage.removeItem("tracves_rate_limit_v102");
+            localStorage.removeItem("tracves_rate_limit_v110");
           } catch(e) {}
           el.textContent = "00:00";
           window.location.reload();

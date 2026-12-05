@@ -25,8 +25,9 @@ import {
   toSafeNumber,
 } from "@/utils/investmentMath";
 
-const STORAGE_KEY = "tracves_perencana_investasi_v5_5";
+const STORAGE_KEY = "tracves_perencana_investasi_v110";
 const LEGACY_STORAGE_KEYS = [
+  "tracves_perencana_investasi_v5_5",
   "tracves_perencana_investasi_v5_4",
   "tracves_perencana_investasi_v4",
   "tracves_perencana_investasi_v3",
@@ -295,6 +296,10 @@ export function InvestmentProvider({ children }) {
     setActiveToast(null);
   }, []);
 
+  const showToast = useCallback((toast) => {
+    setActiveToast(toast);
+  }, []);
+
   const {
     draftData,
     finalizedData,
@@ -465,7 +470,7 @@ export function InvestmentProvider({ children }) {
         message:
           "Tujuan, arus kas, Step-Up DCA, dan jadwal evaluasi kini terkunci & tersinkron ke seluruh menu.",
         ctaLabel: "Buka Menu 2: Profil & Risiko",
-        nextStepPath: "/kalkulator/profil-risiko",
+        nextStepPath: "/planner/profil-risiko",
       });
     },
     [updateAppState, recordAction]
@@ -547,7 +552,7 @@ export function InvestmentProvider({ children }) {
         message:
           "Profil risiko 3 dimensi telah dikunci dan langsung menyelaraskan rekomendasi produk di Menu 4.",
         ctaLabel: "Buka Menu 3: Simulasi & Stres",
-        nextStepPath: "/kalkulator/simulasi",
+        nextStepPath: "/planner/simulasi",
       });
     },
     [updateAppState, recordAction]
@@ -593,7 +598,7 @@ export function InvestmentProvider({ children }) {
         message:
           "Skenario Optimis, Normal, Pesimis, Market Crash & Jeda Setoran telah tersinkron ke Laporan Master.",
         ctaLabel: "Buka Menu 4: Katalog Produk OJK",
-        nextStepPath: "/kalkulator/saran-investasi",
+        nextStepPath: "/planner/saran-investasi",
       });
     },
     [updateAppState, recordAction]
@@ -674,7 +679,7 @@ export function InvestmentProvider({ children }) {
         message:
           "Instrumen/portofolio OJK pilihan Anda telah dikunci dan langsung memperbarui proyeksi akhir di Menu 5.",
         ctaLabel: "Buka Menu 5: Laporan & PDF 10 Hal",
-        nextStepPath: "/kalkulator/hasil",
+        nextStepPath: "/planner/hasil",
       });
     },
     [updateAppState, recordAction]
@@ -760,13 +765,14 @@ export function InvestmentProvider({ children }) {
   );
 
   const handleSaveAndDownloadPDF = useCallback(() => {
-    if (!recordAction()) return;
+    if (!recordAction()) return false;
     const nowLabel = new Date().toLocaleTimeString("id-ID", {
       hour: "2-digit",
       minute: "2-digit",
     });
     updateAppState({ savedAt: nowLabel });
     setExplicitSaveTime(`Disimpan & diunduh pukul ${nowLabel}`);
+    return true;
   }, [updateAppState, recordAction]);
 
   const handleResetAll = useCallback(() => {
@@ -818,6 +824,7 @@ export function InvestmentProvider({ children }) {
       hasSavedPlan,
       activeToast,
       dismissToast,
+      showToast,
       getNextRequiredStep,
       handleDraftGoalChange,
       handleFinalizeStep1,
@@ -845,6 +852,7 @@ export function InvestmentProvider({ children }) {
       hasSavedPlan,
       activeToast,
       dismissToast,
+      showToast,
       getNextRequiredStep,
       handleDraftGoalChange,
       handleFinalizeStep1,

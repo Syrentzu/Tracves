@@ -15,6 +15,7 @@ import {
   Printer,
   Layers,
   ArrowRight,
+  Eye,
 } from "lucide-react";
 import {
   generateYearlyProjection,
@@ -24,7 +25,8 @@ import {
   toSafeNumber,
 } from "@/utils/investmentMath";
 import { generateMasterPDF } from "@/utils/pdfGenerator";
-import { WIZARD_STEPS } from "@/context/InvestmentContext";
+import { WIZARD_STEPS, useInvestment } from "@/context/InvestmentContext";
+import PdfPreviewModal from "@/components/PdfPreviewModal";
 
 export default function StepFinalResult({
   liveSyncedState,
@@ -40,6 +42,7 @@ export default function StepFinalResult({
   onResetAll,
   lastSavedText,
 }) {
+  const { showToast } = useInvestment();
   const {
     goalData,
     riskSummary,
@@ -55,6 +58,7 @@ export default function StepFinalResult({
   } = liveSyncedState;
 
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const yearlySeries = generateYearlyProjection({
     initialCapital: goalData.initialCapital,
@@ -66,38 +70,69 @@ export default function StepFinalResult({
   });
 
   const handleDownloadPDFClick = async () => {
+    if (isGeneratingPDF) return;
+    const allowed = onSaveAndDownloadPDF();
+    if (!allowed) return;
+
     setIsGeneratingPDF(true);
     try {
-      onSaveAndDownloadPDF();
       await generateMasterPDF(liveSyncedState);
+      if (showToast) {
+        showToast({
+          id: Date.now(),
+          title: "Laporan PDF Berhasil Diunduh!",
+          message:
+            "Laporan Master 10 Halaman tracves v1.1.0 telah berhasil dibuat dan disimpan ke perangkat Anda.",
+          ctaLabel: "Selesai",
+          nextStepPath: "",
+        });
+      }
     } catch (err) {
       console.error("Gagal membuat PDF:", err);
+      if (showToast) {
+        showToast({
+          id: Date.now(),
+          title: "Gagal Mengunduh PDF",
+          message:
+            "Terjadi kendala saat menyusun dokumen PDF. Silakan coba beberapa saat lagi.",
+          ctaLabel: "Tutup",
+          nextStepPath: "",
+        });
+      }
     } finally {
       setIsGeneratingPDF(false);
+      setIsPreviewOpen(false);
     }
   };
 
   return (
     <div className="space-y-8">
       {/* Header Section + 5-Menu Lock Status Overview */}
-      <div className="flex flex-col gap-4 border-b border-[#D5E5E5] pb-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="min-w-0">
-          <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-1.5 text-[14px] sm:text-base font-semibold text-[#0D7377]">
+      <div className="flex flex-col gap-4 border-b border-[#D5E5E5] pb-6">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl sm:rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-1.5 text-[14px] sm:text-base font-semibold text-[#0D7377]">
             <FileText className="h-4 w-4 shrink-0 text-[#0D7377]" />
             <span>Langkah 5 dari 5 — Laporan Master &amp; PDF 10 Halaman</span>
           </div>
-          <h2 className="mt-3 text-2xl font-extrabold text-[#1E293B] sm:text-3xl lg:text-4xl break-words">
+
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E5E5] bg-[#F4F9F9] px-3.5 py-1.5 text-[13px] sm:text-sm font-semibold text-[#475569]">
+            Sinkronisasi:{" "}
+            <strong className="text-[#0D7377] font-bold">
+              {lockedMenusCount}/5 Menu Terkunci
+            </strong>
+          </span>
+        </div>
+
+        <div className="min-w-0">
+          <h2 className="text-2xl font-extrabold text-[#1E293B] sm:text-3xl break-words">
             Dashboard Master &amp; Ekspor Laporan PDF 10 Halaman
           </h2>
           <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
-            Status Sinkronisasi 5 Menu:{" "}
-            <strong className="text-[#0D7377] font-bold">
-              {lockedMenusCount} dari 5 Menu Terkunci
-            </strong>
+            Tinjau ringkasan rencana investasi Anda, lihat pratinjau 10 halaman, lalu unduh Laporan Master PDF resmi tracves v1.1.0.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
           {lockedMenusCount < 5 && (
             <button
               type="button"
@@ -111,13 +146,22 @@ export default function StepFinalResult({
 
           <button
             type="button"
+            onClick={() => setIsPreviewOpen(true)}
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-[#0D7377] bg-white px-4 py-2.5 text-[14px] sm:text-base font-bold text-[#0D7377] shadow-xs transition hover:bg-[#E6F4F4] cursor-pointer"
+          >
+            <Eye className="h-4 w-4 shrink-0" />
+            <span>Pratinjau Laporan (10 Hal)</span>
+          </button>
+
+          <button
+            type="button"
             disabled={isGeneratingPDF}
             onClick={handleDownloadPDFClick}
-            className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-[#0D7377] px-5 py-3 text-[15px] sm:text-base font-bold text-white shadow-sm transition hover:bg-[#095255] cursor-pointer disabled:opacity-50"
+            className="min-h-[44px] inline-flex items-center gap-2 rounded-xl bg-[#0D7377] px-5 py-2.5 text-[14px] sm:text-base font-bold text-white shadow-sm transition hover:bg-[#095255] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Download className="h-4 w-4 shrink-0" />
             <span>
-              {isGeneratingPDF ? "Membuat PDF 10 Hal..." : "Unduh Laporan Master PDF (10 Hal)"}
+              {isGeneratingPDF ? "Menyusun Laporan PDF (Halaman 1-10)..." : "Unduh Laporan Master PDF (10 Hal)"}
             </span>
           </button>
         </div>
@@ -352,6 +396,15 @@ export default function StepFinalResult({
           <span>Reset Semua Data</span>
         </button>
       </div>
+
+      {/* Modal Pratinjau Read-Only 10 Halaman PDF */}
+      <PdfPreviewModal
+        isOpen={isPreviewOpen}
+        onClose={() => setIsPreviewOpen(false)}
+        liveSyncedState={liveSyncedState}
+        isGeneratingPDF={isGeneratingPDF}
+        onConfirmDownload={handleDownloadPDFClick}
+      />
     </div>
   );
 }
