@@ -11,18 +11,18 @@ export const viewport = {
 export const metadata = {
   metadataBase: new URL("https://www.whunder.space"),
   title: {
-    default: "tracves v0.5.5 — Perencana Investasi Pintar & Edukasi Keuangan",
+    default: "tracves v1.0.0 — Perencana Investasi Pintar & Edukasi Keuangan",
     template: "%s | tracves",
   },
   description:
-    "Aplikasi perencana investasi 5 menu terhubung & pusat edukasi interaktif tracves v0.5.5 dengan strict rate limiter & hard lock system untuk menentukan target dana, profil risiko 8 pertanyaan, stress test, katalog OJK, dan PDF 10 halaman.",
+    "Aplikasi perencana investasi 5 menu terhubung & pusat edukasi interaktif tracves v1.0.0 dengan total UI/UX redesign, mobile-first architecture, strict rate limiter, dan laporan PDF 10 halaman.",
   alternates: {
     canonical: "/home",
   },
   openGraph: {
     type: "website",
     siteName: "tracves — Perencana Investasi Pintar",
-    title: "tracves v0.5.5 — Perencana Investasi Pintar & Edukasi Keuangan",
+    title: "tracves v1.0.0 — Perencana Investasi Pintar & Edukasi Keuangan",
     description:
       "Simulasikan target dana berbasis inflasi, profil risiko 3 dimensi, stress test, dan pemilihan produk investasi resmi Indonesia secara 100% client-side dan gratis.",
     url: "https://www.whunder.space/home",
@@ -30,7 +30,7 @@ export const metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "tracves v0.5.5 — Perencana Investasi Pintar & Edukasi Keuangan",
+    title: "tracves v1.0.0 — Perencana Investasi Pintar & Edukasi Keuangan",
     description:
       "Simulasikan target dana berbasis inflasi, profil risiko 3 dimensi, stress test, dan pemilihan produk investasi resmi Indonesia secara 100% client-side dan gratis.",
   },
