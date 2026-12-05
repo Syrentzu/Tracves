@@ -44,7 +44,7 @@ export default function HomePage() {
           <div className="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-1.5 text-[14px] sm:text-base font-bold text-[#0D7377]">
               <Sparkles className="h-4 w-4 shrink-0 text-[#E06D53]" />
-              <span>tracves v0.5.4 · 100% Client-Side &amp; Gratis</span>
+              <span>tracves v1.0.1 · 100% Client-Side &amp; Gratis</span>
             </div>
 
             <div className="space-y-2.5 sm:space-y-3">
@@ -65,13 +65,13 @@ export default function HomePage() {
               gratis, tanpa server database, seluruh data tersimpan privat di
               browser Anda, dan masih dalam tahap pengembangan). Pelajari konsep
               dasar instrumen Indonesia lalu hitung strategi investasimu secara
-              terstruktur dalam 5 menu terhubung.
+              terstruktur dalam menu <strong className="text-[#1E293B]">Planner</strong>.
             </p>
 
             {/* Dua Tombol CTA Utama Proporsional */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
               <Link
-                href="/kalkulator/tujuan"
+                href="/planner/tujuan"
                 className="min-h-[48px] inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-xl bg-[#0D7377] px-5 sm:px-6 py-3.5 text-[15px] sm:text-base font-bold text-white shadow-sm transition hover:bg-[#095255] focus:outline-none focus:ring-2 focus:ring-[#0D7377]/30"
               >
                 <Calculator className="h-5 w-5 shrink-0" />

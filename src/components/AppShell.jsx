@@ -36,12 +36,12 @@ export default function AppShell({ children }) {
   const { remainingQuota, maxActions } = useRateLimit();
 
   const isHomeActive = pathname === "/home" || pathname === "/";
-  const isCalculatorActive = pathname.startsWith("/kalkulator");
+  const isPlannerActive = pathname.startsWith("/planner") || pathname.startsWith("/kalkulator");
   const isEducationActive = pathname.startsWith("/edukasi");
 
   const handleResetAndNavigate = () => {
     handleResetAll();
-    router.push("/kalkulator/tujuan");
+    router.push("/planner/tujuan");
   };
 
   const completedStepsCount = [
@@ -65,7 +65,7 @@ export default function AppShell({ children }) {
           >
             <BrandLogo size="sm" />
             <span className="rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-2 py-0.5 text-[11px] font-extrabold text-[#0D7377]">
-              v1.0.0
+              v1.0.1
             </span>
           </Link>
         </div>
@@ -74,7 +74,7 @@ export default function AppShell({ children }) {
           <span className="hidden sm:inline text-xs font-semibold text-[#475569]">
             Kuotaku: {remainingQuota}/{maxActions}
           </span>
-          {isCalculatorActive && (
+          {isPlannerActive && (
             <button
               type="button"
               onClick={handleResetAndNavigate}
@@ -88,13 +88,13 @@ export default function AppShell({ children }) {
         </div>
       </header>
 
-      {/* Horizontal Stepper Bar Ringkas (Khusus Halaman Kalkulator) */}
-      {isCalculatorActive && (
+      {/* Horizontal Stepper Bar Ringkas (Khusus Halaman Planner) */}
+      {isPlannerActive && (
         <div className="w-full bg-white border-b border-[#D5E5E5] px-4 py-2.5">
           <div className="max-w-3xl mx-auto space-y-2">
             <nav
-              aria-label="Stepper Kalkulator v1.0.0"
-              className="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-py-1"
+              aria-label="Stepper Planner v1.0.1"
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap py-1"
             >
               {WIZARD_STEPS.map((step) => {
                 const isActive = pathname.startsWith(step.path);
@@ -151,13 +151,13 @@ export default function AppShell({ children }) {
           <span className="text-[11px]">Beranda</span>
         </Link>
         <Link
-          href="/kalkulator/tujuan"
+          href="/planner/tujuan"
           className={`flex flex-col items-center justify-center gap-1 py-1 px-4 rounded-xl transition ${
-            isCalculatorActive ? "text-[#0D7377] font-bold" : "text-[#475569]"
+            isPlannerActive ? "text-[#0D7377] font-bold" : "text-[#475569]"
           }`}
         >
           <Calculator className="h-5 w-5" />
-          <span className="text-[11px]">Kalkulator</span>
+          <span className="text-[11px]">Planner</span>
         </Link>
         <Link
           href="/edukasi"
@@ -174,7 +174,7 @@ export default function AppShell({ children }) {
       <footer className="hidden md:block w-full border-t border-[#D5E5E5] bg-white py-5 mt-auto">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 flex items-center justify-between text-xs text-[#475569]">
           <p>
-            <strong className="text-[#1E293B]">tracves</strong> v1.0.0 — Perencana Investasi Pintar (100% Client-Side).
+            <strong className="text-[#1E293B]">tracves</strong> v1.0.1 — Perencana Investasi Pintar (100% Client-Side).
           </p>
           <p>Simulasi edukatif non-komersial.</p>
         </div>

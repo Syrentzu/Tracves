@@ -10,10 +10,10 @@ import {
 } from "react";
 import { Lock, ShieldAlert } from "lucide-react";
 
-const RATE_LIMIT_STORAGE_KEY = "tracves_rate_limit_state_v055";
-const MAX_ACTIONS_PER_MINUTE = 15;
-const WINDOW_MS = 60 * 1000;
-const LOCK_DURATION_MS = 60 * 1000;
+const RATE_LIMIT_STORAGE_KEY = "tracves_rate_limit_v101";
+const MAX_ACTIONS_PER_WINDOW = 20;
+const WINDOW_MS = 120 * 1000; // 2 menit (120 detik)
+const LOCK_DURATION_MS = 120 * 1000; // Durasi lock 2 menit
 
 const RateLimitContext = createContext(null);
 
@@ -92,7 +92,7 @@ export function RateLimitProvider({ children }) {
     const recentActions = state.actions.filter((t) => now - t < WINDOW_MS);
     const nextActions = [...recentActions, now];
 
-    if (nextActions.length > MAX_ACTIONS_PER_MINUTE) {
+    if (nextActions.length > MAX_ACTIONS_PER_WINDOW) {
       const expires = now + LOCK_DURATION_MS;
       setState({
         actions: nextActions,
@@ -114,7 +114,7 @@ export function RateLimitProvider({ children }) {
 
   const remainingQuota = useMemo(() => {
     const activeCount = state.actions.length;
-    return Math.max(0, MAX_ACTIONS_PER_MINUTE - activeCount);
+    return Math.max(0, MAX_ACTIONS_PER_WINDOW - activeCount);
   }, [state.actions]);
 
   const value = useMemo(
@@ -122,7 +122,7 @@ export function RateLimitProvider({ children }) {
       isLocked: state.isLocked,
       secondsRemaining,
       remainingQuota,
-      maxActions: MAX_ACTIONS_PER_MINUTE,
+      maxActions: MAX_ACTIONS_PER_WINDOW,
       recordAction,
     }),
     [state.isLocked, secondsRemaining, remainingQuota, recordAction]
@@ -144,7 +144,7 @@ export function RateLimitProvider({ children }) {
           role="dialog"
           aria-label="Akses Sementara Dikunci karena Rate Limit"
           onKeyDown={(e) => e.preventDefault()}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-4 select-none overflow-hidden pointer-events-auto"
+          className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-4 select-none overflow-hidden pointer-events-auto"
         >
           <div className="w-full max-w-md rounded-3xl border border-[#FAD2C8] bg-white p-6 sm:p-8 shadow-2xl text-center space-y-6">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF5F2] border border-[#FAD2C8] text-[#C24B31]">
@@ -157,11 +157,11 @@ export function RateLimitProvider({ children }) {
                 <span>Hard Lock Sistem Keamanan</span>
               </div>
               <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E293B]">
-                Akses Sementara Dikunci (Rate Limit Tercapai)
+                Akses Sementara Dikunci (Rate Limit v1.0.1)
               </h2>
               <p className="text-sm sm:text-base leading-relaxed text-[#475569]">
-                Anda telah melakukan terlalu banyak aksi dalam waktu singkat.
-                Untuk menjaga stabilitas sistem, akses sementara dikunci selama beberapa saat.
+                Anda telah melakukan terlalu banyak aksi eksplisit dalam waktu singkat.
+                Akses terkunci sementara untuk menjaga kestabilan sesi Planner Anda.
               </p>
             </div>
 
@@ -173,12 +173,12 @@ export function RateLimitProvider({ children }) {
                 {formatTimerMMSS(secondsRemaining)}
               </div>
               <p className="text-xs text-[#475569]">
-                Kunci akan terbuka otomatis dan data input kalkulator Anda tetap aman.
+                Kunci akan terbuka otomatis dan progres Planner Anda aman tersimpan.
               </p>
             </div>
 
             <div className="text-xs text-slate-400 font-medium">
-              tracves v0.5.5 — Strict Security Guard
+              tracves v1.0.1 — Strict Security Guard
             </div>
           </div>
         </div>

@@ -96,7 +96,7 @@ export const DEFAULT_APP_STATE = {
 export const WIZARD_STEPS = [
   {
     id: 1,
-    path: "/kalkulator/tujuan",
+    path: "/planner/tujuan",
     title: "Tujuan & Arus Kas",
     shortTitle: "Tujuan",
     fullTitle: "Tujuan & Arus Kas",
@@ -105,7 +105,7 @@ export const WIZARD_STEPS = [
   },
   {
     id: 2,
-    path: "/kalkulator/profil-risiko",
+    path: "/planner/profil-risiko",
     title: "Profil & Risiko",
     shortTitle: "Risiko",
     fullTitle: "Profil & Psikologi Risiko",
@@ -114,7 +114,7 @@ export const WIZARD_STEPS = [
   },
   {
     id: 3,
-    path: "/kalkulator/simulasi",
+    path: "/planner/simulasi",
     title: "Simulasi & Stres",
     shortTitle: "Simulasi",
     fullTitle: "Simulasi & Stress Test",
@@ -123,7 +123,7 @@ export const WIZARD_STEPS = [
   },
   {
     id: 4,
-    path: "/kalkulator/saran-investasi",
+    path: "/planner/saran-investasi",
     title: "Produk OJK",
     shortTitle: "Produk OJK",
     fullTitle: "Katalog & Saran Produk OJK",
@@ -132,7 +132,7 @@ export const WIZARD_STEPS = [
   },
   {
     id: 5,
-    path: "/kalkulator/hasil",
+    path: "/planner/hasil",
     title: "Laporan & PDF",
     shortTitle: "Hasil & PDF",
     fullTitle: "Laporan Master & PDF 10 Halaman",
