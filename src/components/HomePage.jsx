@@ -44,7 +44,7 @@ export default function HomePage() {
           <div className="lg:col-span-7 space-y-5 sm:space-y-6 min-w-0">
             <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-1.5 text-[14px] sm:text-base font-bold text-[#0D7377]">
               <Sparkles className="h-4 w-4 shrink-0 text-[#E06D53]" />
-              <span>tracves v1.0.1 · 100% Client-Side &amp; Gratis</span>
+              <span>tracves v1.0.2 · 100% Client-Side &amp; Gratis</span>
             </div>
 
             <div className="space-y-2.5 sm:space-y-3">

@@ -3,7 +3,7 @@ import CalculatorRedirectView from "@/components/CalculatorRedirectView";
 export const metadata = {
   title: "Planner Rencana Investasi 5 Langkah",
   description:
-    "Simulasi perencanaan investasi 5 langkah terstruktur: penentuan tujuan, profil risiko, uji stress test, pemilihan produk, dan ekspor laporan PDF v1.0.1.",
+    "Simulasi perencanaan investasi 5 langkah terstruktur: penentuan tujuan, profil risiko, uji stress test, pemilihan produk, dan ekspor laporan PDF v1.0.2.",
   alternates: {
     canonical: "/planner/tujuan",
   },

@@ -8,9 +8,13 @@ import {
   useCallback,
   useMemo,
 } from "react";
-import { Lock, ShieldAlert } from "lucide-react";
+import { Lock } from "lucide-react";
 
-const RATE_LIMIT_STORAGE_KEY = "tracves_rate_limit_v101";
+const RATE_LIMIT_STORAGE_KEY = "tracves_rate_limit_v102";
+const LEGACY_STORAGE_KEYS = [
+  "tracves_rate_limit_v101",
+  "tracves_rate_limit_state_v055",
+];
 const MAX_ACTIONS_PER_WINDOW = 20;
 const WINDOW_MS = 120 * 1000; // 2 menit (120 detik)
 const LOCK_DURATION_MS = 120 * 1000; // Durasi lock 2 menit
@@ -22,13 +26,23 @@ function getInitialRateLimitState() {
     return { actions: [], isLocked: false, lockExpiresAt: null };
   }
   try {
-    const raw = window.localStorage.getItem(RATE_LIMIT_STORAGE_KEY);
+    let raw = window.localStorage.getItem(RATE_LIMIT_STORAGE_KEY);
+    if (!raw) {
+      for (const legacyKey of LEGACY_STORAGE_KEYS) {
+        const found = window.localStorage.getItem(legacyKey);
+        if (found) {
+          raw = found;
+          break;
+        }
+      }
+    }
     if (raw) {
       const parsed = JSON.parse(raw);
       if (parsed && typeof parsed === "object") {
         const now = Date.now();
-        const isLocked = Boolean(parsed.lockExpiresAt && parsed.lockExpiresAt > now);
-        const lockExpiresAt = isLocked ? parsed.lockExpiresAt : null;
+        const expires = parsed.lockExpiresAt || parsed.unlockTimestamp;
+        const isLocked = Boolean(expires && expires > now);
+        const lockExpiresAt = isLocked ? expires : null;
         const validActions = Array.isArray(parsed.actions)
           ? parsed.actions.filter((t) => now - t < WINDOW_MS)
           : [];
@@ -53,16 +67,24 @@ export function RateLimitProvider({ children }) {
   const saveState = useCallback((nextActions, isLocked, lockExpiresAt) => {
     if (typeof window === "undefined") return;
     try {
+      if (!isLocked) {
+        window.localStorage.removeItem(RATE_LIMIT_STORAGE_KEY);
+      }
       window.localStorage.setItem(
         RATE_LIMIT_STORAGE_KEY,
-        JSON.stringify({ actions: nextActions, isLocked, lockExpiresAt })
+        JSON.stringify({
+          actions: nextActions,
+          isLocked,
+          lockExpiresAt,
+          unlockTimestamp: lockExpiresAt,
+        })
       );
     } catch {
       // ignore
     }
   }, []);
 
-  // Countdown timer effect
+  // Countdown timer effect & auto-unlock
   useEffect(() => {
     if (!state.isLocked || !state.lockExpiresAt) return;
 
@@ -138,47 +160,48 @@ export function RateLimitProvider({ children }) {
     <RateLimitContext.Provider value={value}>
       {children}
 
+      {/* FULL-SCREEN ZERO-ESCAPE HARD LOCK SCREEN */}
       {state.isLocked && (
         <div
           aria-modal="true"
           role="dialog"
-          aria-label="Akses Sementara Dikunci karena Rate Limit"
+          aria-label="Akses Aplikasi Terkunci"
           onKeyDown={(e) => e.preventDefault()}
-          className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/90 backdrop-blur-md p-4 select-none overflow-hidden pointer-events-auto"
+          className="fixed inset-0 z-[9999] min-h-screen w-full flex items-center justify-center p-4 bg-slate-950/95 backdrop-blur-md select-none overflow-hidden pointer-events-auto"
         >
-          <div className="w-full max-w-md rounded-3xl border border-[#FAD2C8] bg-white p-6 sm:p-8 shadow-2xl text-center space-y-6">
-            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#FFF5F2] border border-[#FAD2C8] text-[#C24B31]">
-              <ShieldAlert className="h-8 w-8 animate-pulse" />
+          <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/95 p-6 sm:p-8 shadow-2xl text-center space-y-4 animate-in fade-in zoom-in duration-200">
+            {/* Ikon Gembok Utama dengan Animasi Pulse Halus */}
+            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 p-5 mx-auto mb-5 shadow-inner">
+              <Lock className="w-12 h-12 animate-pulse" />
             </div>
 
             <div className="space-y-2">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#FFF5F2] px-3 py-1 text-xs font-bold text-[#C24B31] border border-[#FAD2C8]">
-                <Lock className="h-3.5 w-3.5" />
-                <span>Hard Lock Sistem Keamanan</span>
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 px-3.5 py-1 text-xs font-bold text-amber-400">
+                <span>HTTP 429 • SESI DIKUNCI SEMENTARA</span>
               </div>
-              <h2 className="text-xl sm:text-2xl font-extrabold text-[#1E293B]">
-                Akses Sementara Dikunci (Rate Limit v1.0.1)
+              <h2 className="text-2xl font-bold text-white text-center">
+                Akses Aplikasi Terkunci
               </h2>
-              <p className="text-sm sm:text-base leading-relaxed text-[#475569]">
-                Anda telah melakukan terlalu banyak aksi eksplisit dalam waktu singkat.
-                Akses terkunci sementara untuk menjaga kestabilan sesi Planner Anda.
+              <p className="text-sm text-slate-300 text-center leading-relaxed">
+                Batas 20 aksi dalam 2 menit telah tercapai. Demi menjaga kestabilan sistem Tracves, seluruh navigasi dan fitur dikunci sementara hingga waktu tunggu selesai.
               </p>
             </div>
 
-            <div className="rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] p-5 space-y-2">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#0D7377]">
-                Waktu Tunggu Tersisa
+            {/* Kotak Countdown Timer Real-Time (Pengganti Tombol Kembali ke Beranda) */}
+            <div className="bg-slate-900 border border-slate-800 rounded-2xl p-4 mt-6 text-center space-y-1">
+              <div className="text-xs uppercase tracking-wider text-slate-400 font-medium">
+                Kunci terbuka otomatis dalam:
               </div>
-              <div className="text-3xl sm:text-4xl font-extrabold tabular-nums text-[#0D7377] tracking-wider">
+              <div className="text-3xl font-mono font-bold text-teal-400 mt-1 tabular-nums tracking-wider">
                 {formatTimerMMSS(secondsRemaining)}
               </div>
-              <p className="text-xs text-[#475569]">
-                Kunci akan terbuka otomatis dan progres Planner Anda aman tersimpan.
+              <p className="text-xs text-slate-500 mt-3">
+                Jangan menutup atau memuat ulang halaman; akses akan pulih otomatis saat waktu habis.
               </p>
             </div>
 
-            <div className="text-xs text-slate-400 font-medium">
-              tracves v1.0.1 — Strict Security Guard
+            <div className="text-xs text-slate-500 font-medium pt-2">
+              tracves v1.0.2 — Zero-Escape Hard Lock
             </div>
           </div>
         </div>

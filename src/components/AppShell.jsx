@@ -65,7 +65,7 @@ export default function AppShell({ children }) {
           >
             <BrandLogo size="sm" />
             <span className="rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-2 py-0.5 text-[11px] font-extrabold text-[#0D7377]">
-              v1.0.1
+              v1.0.2
             </span>
           </Link>
         </div>
@@ -93,7 +93,7 @@ export default function AppShell({ children }) {
         <div className="w-full bg-white border-b border-[#D5E5E5] px-4 py-2.5">
           <div className="max-w-3xl mx-auto space-y-2">
             <nav
-              aria-label="Stepper Planner v1.0.1"
+              aria-label="Stepper Planner v1.0.2"
               className="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap py-1"
             >
               {WIZARD_STEPS.map((step) => {
@@ -174,7 +174,7 @@ export default function AppShell({ children }) {
       <footer className="hidden md:block w-full border-t border-[#D5E5E5] bg-white py-5 mt-auto">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 flex items-center justify-between text-xs text-[#475569]">
           <p>
-            <strong className="text-[#1E293B]">tracves</strong> v1.0.1 — Perencana Investasi Pintar (100% Client-Side).
+            <strong className="text-[#1E293B]">tracves</strong> v1.0.2 — Perencana Investasi Pintar (100% Client-Side).
           </p>
           <p>Simulasi edukatif non-komersial.</p>
         </div>

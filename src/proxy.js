@@ -1,78 +1,185 @@
 import { NextResponse } from "next/server";
 import { checkRateLimit, getClientIp } from "@/utils/rateLimiter";
 
-const VIEWER_LIMIT = 20; // Maksimal 20 permintaan viewer per 2 menit
+const VIEWER_LIMIT = 20; // Maksimal 20 permintaan per 2 menit
 const WINDOW_MS = 2 * 60 * 1000; // Jendela waktu 2 menit (120.000 ms)
 
-const RATE_LIMIT_HTML = `<!DOCTYPE html>
+function getRateLimitHtml(retryAfterSeconds = 120) {
+  return `<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>429 — Terlalu Banyak Permintaan | tracves</title>
+  <title>HTTP 429 — Akses Aplikasi Terkunci | tracves v1.0.2</title>
   <style>
+    * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      background: #f9fafb;
-      color: #1f1f23;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      padding: 24px;
+      background-color: #020617;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
+      user-select: none;
     }
-    .card {
-      max-width: 520px;
+    .lock-card {
+      max-width: 448px;
       width: 100%;
-      background: #ffffff;
-      border: 1px solid #e4e4e7;
-      border-radius: 20px;
+      background-color: rgba(15, 23, 42, 0.95);
+      border: 1px solid #1e293b;
+      border-radius: 24px;
       padding: 32px;
-      box-shadow: 0 4px 16px rgba(31, 31, 35, 0.06);
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+      text-align: center;
+    }
+    .icon-wrapper {
+      width: 80px;
+      height: 80px;
+      border-radius: 9999px;
+      background-color: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 20px;
+      animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.75; transform: scale(0.98); }
     }
     .badge {
       display: inline-block;
-      background: #fffbeb;
-      color: #92400e;
-      border: 1px solid #fde68a;
+      background-color: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
       border-radius: 9999px;
-      padding: 6px 14px;
-      font-size: 14px;
+      padding: 4px 14px;
+      font-size: 12px;
       font-weight: 700;
+      letter-spacing: 0.05em;
+      margin-bottom: 12px;
     }
     h1 {
-      margin: 16px 0 8px;
+      margin: 0 0 10px;
       font-size: 24px;
-      color: #1f1f23;
-    }
-    p {
-      margin: 0 0 20px;
-      font-size: 16px;
-      line-height: 1.6;
-      color: #3f3f46;
-    }
-    a {
-      display: inline-block;
-      background: #335c67;
-      color: #ffffff;
-      text-decoration: none;
       font-weight: 700;
-      font-size: 16px;
-      padding: 12px 20px;
-      border-radius: 12px;
+      color: #ffffff;
+    }
+    p.desc {
+      margin: 0 0 20px;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .timer-panel {
+      background-color: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 24px;
+      text-align: center;
+    }
+    .timer-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #94a3b8;
+      font-weight: 600;
+    }
+    .timer-digits {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 32px;
+      font-weight: 700;
+      color: #2dd4bf;
+      margin-top: 4px;
+      letter-spacing: 0.05em;
+    }
+    .timer-footer {
+      font-size: 12px;
+      color: #64748b;
+      margin-top: 12px;
+      line-height: 1.4;
+    }
+    .credit {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 20px;
+      font-weight: 500;
     }
   </style>
 </head>
 <body>
-  <main class="card">
-    <span class="badge">HTTP 429 · Batas Akses Tercapai (20 / 2 Menit)</span>
-    <h1>Terlalu Banyak Permintaan</h1>
-    <p>Batas akses sebesar 20 permintaan viewer per 2 menit telah tercapai. Silakan tunggu hingga jendela waktu 2 menit berakhir sebelum memuat ulang halaman tracves.</p>
-    <a href="/home">Kembali ke Beranda</a>
+  <main class="lock-card">
+    <div class="icon-wrapper">
+      <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+        <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+      </svg>
+    </div>
+
+    <span class="badge">HTTP 429 • SESI DIKUNCI SEMENTARA</span>
+    <h1>Akses Aplikasi Terkunci</h1>
+    <p class="desc">Batas 20 aksi dalam 2 menit telah tercapai. Demi menjaga kestabilan sistem Tracves, seluruh navigasi dan fitur dikunci sementara hingga waktu tunggu selesai.</p>
+
+    <div class="timer-panel">
+      <div class="timer-label">Kunci terbuka otomatis dalam:</div>
+      <div id="countdown" class="timer-digits">--:--</div>
+      <div class="timer-footer">Jangan menutup atau memuat ulang halaman; akses akan pulih otomatis saat waktu habis.</div>
+    </div>
+
+    <div class="credit">tracves v1.0.2 — Zero-Escape Hard Lock</div>
   </main>
+
+  <script>
+    (function() {
+      var remaining = ${Math.max(1, retryAfterSeconds)};
+      var unlockTimestamp = Date.now() + (remaining * 1000);
+      try {
+        var existing = localStorage.getItem("tracves_rate_limit_v102");
+        if (existing) {
+          var parsed = JSON.parse(existing);
+          if (parsed && parsed.lockExpiresAt && parsed.lockExpiresAt > Date.now()) {
+            unlockTimestamp = parsed.lockExpiresAt;
+            remaining = Math.ceil((unlockTimestamp - Date.now()) / 1000);
+          }
+        } else {
+          localStorage.setItem("tracves_rate_limit_v102", JSON.stringify({
+            actions: [Date.now()],
+            isLocked: true,
+            lockExpiresAt: unlockTimestamp,
+            unlockTimestamp: unlockTimestamp
+          }));
+        }
+      } catch(e) {}
+
+      var el = document.getElementById("countdown");
+      function update() {
+        var now = Date.now();
+        var diff = Math.ceil((unlockTimestamp - now) / 1000);
+        if (diff <= 0) {
+          try {
+            localStorage.removeItem("tracves_rate_limit_v102");
+          } catch(e) {}
+          el.textContent = "00:00";
+          window.location.reload();
+          return;
+        }
+        var m = Math.floor(diff / 60);
+        var s = diff % 60;
+        el.textContent = (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+      }
+      update();
+      setInterval(update, 1000);
+    })();
+  </script>
 </body>
 </html>`;
+}
 
 export function proxy(request) {
   try {
@@ -124,7 +231,7 @@ export function proxy(request) {
         );
       }
 
-      return new NextResponse(RATE_LIMIT_HTML, {
+      return new NextResponse(getRateLimitHtml(result.retryAfterSec), {
         status: 429,
         headers: {
           ...rateHeaders,
