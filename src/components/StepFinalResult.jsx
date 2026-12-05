@@ -58,6 +58,7 @@ export default function StepFinalResult({
   } = liveSyncedState;
 
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
+  const [pdfProgress, setPdfProgress] = useState(null);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   const yearlySeries = generateYearlyProjection({
@@ -75,8 +76,17 @@ export default function StepFinalResult({
     if (!allowed) return;
 
     setIsGeneratingPDF(true);
+    setPdfProgress({
+      percent: 0,
+      currentPage: 0,
+      totalPages: 10,
+      stageLabel: "Memulai penyusunan Laporan Master 10 Halaman...",
+    });
     try {
-      await generateMasterPDF(liveSyncedState);
+      await generateMasterPDF(liveSyncedState, {
+        onProgress: (info) => setPdfProgress(info),
+      });
+      await new Promise((resolve) => setTimeout(resolve, 180));
       if (showToast) {
         showToast({
           id: Date.now(),
@@ -101,6 +111,7 @@ export default function StepFinalResult({
       }
     } finally {
       setIsGeneratingPDF(false);
+      setPdfProgress(null);
       setIsPreviewOpen(false);
     }
   };
@@ -403,6 +414,7 @@ export default function StepFinalResult({
         onClose={() => setIsPreviewOpen(false)}
         liveSyncedState={liveSyncedState}
         isGeneratingPDF={isGeneratingPDF}
+        pdfProgress={pdfProgress}
         onConfirmDownload={handleDownloadPDFClick}
       />
     </div>

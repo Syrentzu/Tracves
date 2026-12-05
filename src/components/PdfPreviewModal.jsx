@@ -14,7 +14,7 @@ import { formatIDR } from "@/utils/investmentMath";
 
 const A4_WIDTH_PX = 794;
 const A4_HEIGHT_PX = 1123;
-const MIN_ZOOM_PCT = 40;
+const MIN_ZOOM_PCT = 25;
 const MAX_ZOOM_PCT = 180;
 const ZOOM_STEP_PCT = 15;
 
@@ -25,6 +25,19 @@ function getInitialZoomForViewport() {
   if (w < 640) return 55;
   if (w < 900) return 75;
   return 90;
+}
+
+function getFitToScreenZoom(containerEl) {
+  if (!containerEl || typeof window === "undefined") {
+    return getInitialZoomForViewport();
+  }
+  const pad = window.innerWidth < 640 ? 32 : 48;
+  const availW = Math.max(240, containerEl.clientWidth - pad);
+  const availH = Math.max(240, containerEl.clientHeight - pad);
+  const scaleByW = availW / A4_WIDTH_PX;
+  const scaleByH = availH / A4_HEIGHT_PX;
+  const fitPct = Math.floor(Math.min(scaleByW, scaleByH) * 100);
+  return Math.max(MIN_ZOOM_PCT, Math.min(100, fitPct));
 }
 
 function SheetFrame({ pageNumber, totalPages = 10, children }) {
@@ -63,6 +76,7 @@ export default function PdfPreviewModal({
   onClose,
   liveSyncedState,
   isGeneratingPDF,
+  pdfProgress = null,
   onConfirmDownload,
 }) {
   const [zoomPct, setZoomPct] = useState(getInitialZoomForViewport);
@@ -94,6 +108,24 @@ export default function PdfPreviewModal({
     };
   }, [isOpen, onClose]);
 
+  // Sinkronisasi awal saat modal dibuka agar lebar mobile sesuai otomatis tanpa overflow
+  useEffect(() => {
+    if (!isOpen) return undefined;
+
+    const rafId = window.requestAnimationFrame(() => {
+      const el = scrollRef.current;
+      if (el && window.innerWidth < 640) {
+        const availW = Math.max(240, el.clientWidth - 32);
+        const fitWidthPct = Math.floor((availW / A4_WIDTH_PX) * 100);
+        setZoomPct(Math.max(MIN_ZOOM_PCT, Math.min(100, fitWidthPct)));
+      }
+    });
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [isOpen]);
+
   const handleZoomOut = useCallback(() => {
     setZoomPct((prev) => Math.max(MIN_ZOOM_PCT, prev - ZOOM_STEP_PCT));
   }, []);
@@ -103,10 +135,11 @@ export default function PdfPreviewModal({
   }, []);
 
   const handleZoomFit = useCallback(() => {
-    const containerWidth = scrollRef.current?.clientWidth || window.innerWidth;
-    const available = Math.max(280, containerWidth - 48);
-    const fitPct = Math.floor((available / A4_WIDTH_PX) * 100);
-    setZoomPct(Math.max(MIN_ZOOM_PCT, Math.min(100, fitPct)));
+    setZoomPct(getFitToScreenZoom(scrollRef.current));
+  }, []);
+
+  const handleZoomOneToOne = useCallback(() => {
+    setZoomPct(100);
   }, []);
 
   const handleJumpToPage = useCallback((pageNum) => {
@@ -144,6 +177,12 @@ export default function PdfPreviewModal({
   const scale = zoomPct / 100;
   const scaledW = Math.round(A4_WIDTH_PX * scale);
   const scaledH = Math.round(A4_HEIGHT_PX * scale);
+  const progressPct = isGeneratingPDF
+    ? Math.max(0, Math.min(100, pdfProgress?.percent ?? 5))
+    : 100;
+  const progressLabel = isGeneratingPDF
+    ? pdfProgress?.stageLabel || "Menyusun Laporan PDF (Halaman 1–10)..."
+    : "Pratinjau 10 halaman A4 siap · Klik Unduh untuk membuat PDF";
 
   const {
     totalPages,
@@ -481,12 +520,26 @@ export default function PdfPreviewModal({
               <button
                 type="button"
                 onClick={handleZoomFit}
-                aria-label="Sesuaikan lebar ke layar"
-                title="Pas Lebar Layar"
+                aria-label="Pas layar memuat satu halaman penuh"
+                title="Pas Layar (Muat 1 Halaman Penuh)"
                 className="min-h-[38px] inline-flex items-center gap-1 rounded-lg px-2.5 text-xs font-semibold text-[#0D7377] hover:bg-white transition cursor-pointer whitespace-nowrap"
               >
                 <Maximize2 className="h-3.5 w-3.5" />
                 <span>Pas Layar</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleZoomOneToOne}
+                aria-label="Tampilan ukuran asli 1:1 (100%)"
+                title="Ukuran Asli 1:1 (100%)"
+                className={`min-h-[38px] inline-flex items-center justify-center rounded-lg px-2.5 text-xs font-bold tabular-nums transition cursor-pointer whitespace-nowrap ${
+                  zoomPct === 100
+                    ? "bg-[#0D7377] text-white shadow-xs"
+                    : "text-[#475569] hover:bg-white hover:text-[#0D7377]"
+                }`}
+              >
+                1:1
               </button>
             </div>
 
@@ -512,6 +565,36 @@ export default function PdfPreviewModal({
               </select>
             </div>
           </div>
+
+          {/* Rendering & 10-Page PDF Generation Progress Indicator */}
+          <div className="pt-1 space-y-1.5" data-testid="pdf-progress-container">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-medium text-[#475569] truncate">
+                {progressLabel}
+              </span>
+              <span
+                aria-live="polite"
+                className="shrink-0 font-bold text-[#0D7377] tabular-nums"
+              >
+                {progressPct}%
+              </span>
+            </div>
+            <div
+              role="progressbar"
+              aria-label="Progres rendering laporan PDF 10 halaman"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progressPct}
+              className="h-2 w-full overflow-hidden rounded-full bg-[#E6F4F4] border border-[#D5E5E5]"
+            >
+              <div
+                className={`h-full rounded-full transition-all duration-200 ${
+                  isGeneratingPDF ? "bg-[#0D7377]" : "bg-[#14B8A6]"
+                }`}
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Scrollable Read-Only Document Container */}
@@ -519,9 +602,9 @@ export default function PdfPreviewModal({
           ref={scrollRef}
           onScroll={handleScroll}
           data-testid="pdf-preview-scroll-container"
-          className="flex-1 overflow-auto bg-[#DCE8E8] p-4 sm:p-6"
+          className="flex-1 overflow-auto bg-[#DCE8E8]"
         >
-          <div className="flex flex-col items-center gap-5 min-w-fit mx-auto">
+          <div className="w-max min-w-full flex flex-col items-center gap-5 p-4 sm:p-6">
             {pages.map((page) => (
               <div
                 key={page.num}

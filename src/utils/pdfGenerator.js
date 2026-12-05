@@ -347,8 +347,27 @@ export function buildMasterReportData(liveSyncedState = {}) {
   };
 }
 
-export async function generateMasterPDF(liveSyncedState = {}) {
+export async function generateMasterPDF(liveSyncedState = {}, options = {}) {
+  const onProgress =
+    typeof options?.onProgress === "function" ? options.onProgress : null;
+  const yieldPaint = () =>
+    new Promise((resolve) => {
+      setTimeout(resolve, 25);
+    });
+  const report = async (percent, currentPage, stageLabel) => {
+    if (!onProgress) return;
+    onProgress({
+      percent: Math.max(0, Math.min(100, Math.round(percent))),
+      currentPage,
+      totalPages: 10,
+      stageLabel,
+    });
+    await yieldPaint();
+  };
+
   try {
+    await report(5, 0, "Menyiapkan pustaka PDF & tata letak A4...");
+
     const { jsPDF } = await import("jspdf");
     const doc = new jsPDF({
       orientation: "portrait",
@@ -455,6 +474,7 @@ export async function generateMasterPDF(liveSyncedState = {}) {
       doc.setTextColor(primaryColor[0], primaryColor[1], primaryColor[2]);
       doc.text(String(kpi.val), col + 4, boxY + 11.5, { maxWidth: 79 });
     });
+    await report(10, 1, "Menyusun Halaman 1 dari 10: Sampul & Ringkasan KPI...");
 
     // =========================================================================
     // HALAMAN 2: Analisis Tujuan Finansial & Kapasitas Arus Kas
@@ -475,6 +495,7 @@ export async function generateMasterPDF(liveSyncedState = {}) {
       doc.text(`• ${line}`, 18, yPos, { maxWidth: 170 });
       yPos += 10;
     });
+    await report(20, 2, "Menyusun Halaman 2 dari 10: Analisis Arus Kas...");
 
     // =========================================================================
     // HALAMAN 3: Audit Profil Risiko & Psikologi Investor
@@ -495,6 +516,7 @@ export async function generateMasterPDF(liveSyncedState = {}) {
       doc.text(`• ${line}`, 18, yPos, { maxWidth: 170 });
       yPos += 10;
     });
+    await report(30, 3, "Menyusun Halaman 3 dari 10: Audit Profil Risiko...");
 
     // =========================================================================
     // HALAMAN 4: Strategi Alokasi Aset & Diversifikasi Portofolio
@@ -526,6 +548,7 @@ export async function generateMasterPDF(liveSyncedState = {}) {
     doc.setFontSize(10);
     doc.setTextColor(mutedColor[0], mutedColor[1], mutedColor[2]);
     doc.text(safeRiskSummary.profile.rebalanceRule, 18, yPos, { maxWidth: 170 });
+    await report(40, 4, "Menyusun Halaman 4 dari 10: Strategi Alokasi Aset...");
 
     // =========================================================================
     // HALAMAN 5: Spesifikasi Produk & Legalitas OJK
@@ -546,6 +569,7 @@ export async function generateMasterPDF(liveSyncedState = {}) {
       doc.text(`• ${line}`, 18, yPos, { maxWidth: 170 });
       yPos += 11;
     });
+    await report(50, 5, "Menyusun Halaman 5 dari 10: Spesifikasi Produk OJK...");
 
     // =========================================================================
     // HALAMAN 6: Analisis Pajak, Biaya & Return Riil
@@ -566,6 +590,7 @@ export async function generateMasterPDF(liveSyncedState = {}) {
       doc.text(`• ${line}`, 18, yPos, { maxWidth: 170 });
       yPos += 10;
     });
+    await report(60, 6, "Menyusun Halaman 6 dari 10: Analisis Pajak & Return Riil...");
 
     // =========================================================================
     // HALAMAN 7: Simulasi Multi-Skenario (Optimis vs Normal vs Pesimis)
@@ -586,6 +611,7 @@ export async function generateMasterPDF(liveSyncedState = {}) {
       doc.text(`• ${line}`, 18, yPos, { maxWidth: 170 });
       yPos += 10;
     });
+    await report(70, 7, "Menyusun Halaman 7 dari 10: Simulasi Multi-Skenario...");
 
     // =========================================================================
     // HALAMAN 8: Uji Ketahanan (Stress Test): Market Crash & Jeda Setoran
@@ -606,6 +632,7 @@ export async function generateMasterPDF(liveSyncedState = {}) {
       doc.text(`• ${line}`, 18, yPos, { maxWidth: 170 });
       yPos += 10;
     });
+    await report(80, 8, "Menyusun Halaman 8 dari 10: Uji Ketahanan Stres...");
 
     // =========================================================================
     // HALAMAN 9: Tabel Proyeksi Pertumbuhan Dana Tahun demi Tahun
@@ -648,6 +675,7 @@ export async function generateMasterPDF(liveSyncedState = {}) {
       doc.text(formatIDR(row.balance), 152, yPos);
       yPos += rowStep;
     });
+    await report(90, 9, "Menyusun Halaman 9 dari 10: Proyeksi Pertumbuhan Tahunan...");
 
     // =========================================================================
     // HALAMAN 10: Panduan Eksekusi, Checklist & Disclaimer
@@ -668,11 +696,14 @@ export async function generateMasterPDF(liveSyncedState = {}) {
       doc.text(line, 18, yPos, { maxWidth: 170 });
       yPos += 12;
     });
+    await report(95, 10, "Menyusun Halaman 10 dari 10: Panduan Eksekusi & Disclaimer...");
 
     // =========================================================================
     // DIRECT BLOB DOWNLOAD (Browser-Safe without popup blocking)
     // =========================================================================
     const pdfBlob = doc.output("blob");
+    await report(100, 10, "Laporan Master 10 halaman siap diunduh!");
+
     const blobUrl = URL.createObjectURL(pdfBlob);
     const link = document.createElement("a");
     link.href = blobUrl;
