@@ -3,8 +3,8 @@
 import { useState, useEffect } from "react";
 
 const DEFAULT_PHRASES = [
-  "mau invest, pelajari dan hitung di tracvest",
-  "tracvest adalah perencana investasi client-side yang masih dalam tahap pengembangan.",
+  "mau invest, pelajari dan hitung di tracves",
+  "tracves adalah perencana investasi client-side yang masih dalam tahap pengembangan.",
   "simulasikan target inflasi, profil risiko, dan stress test secara gratis & privat.",
 ];
 
@@ -63,15 +63,15 @@ export default function TypewriterAnimation({
 
   return (
     <div
-      className="w-full min-h-[100px] sm:min-h-[82px] flex items-center rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] px-4 py-3.5 sm:px-5 sm:py-4 shadow-[0_2px_12px_-4px_rgba(13,115,119,0.06)]"
+      className="w-full min-h-[88px] sm:min-h-[76px] flex items-center rounded-2xl border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-3 sm:px-5 sm:py-3.5 shadow-[0_2px_12px_-4px_rgba(13,115,119,0.06)]"
       aria-live="polite"
     >
-      <p className="w-full break-words text-[15px] sm:text-xl font-bold leading-relaxed text-[#1E293B]">
+      <p className="w-full break-words text-[14px] sm:text-lg lg:text-xl font-bold leading-relaxed text-[#1E293B]">
         <span className="text-[#0D7377] mr-2">&gt;</span>
         <span>{typedText}</span>
         <span
           aria-hidden="true"
-          className="ml-1 inline-block h-5 sm:h-6 w-[3px] align-middle bg-[#E06D53] animate-pulse"
+          className="ml-1 inline-block h-4 sm:h-5 w-[3px] align-middle bg-[#E06D53] animate-pulse"
         />
       </p>
     </div>

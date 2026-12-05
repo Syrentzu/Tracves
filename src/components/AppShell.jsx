@@ -47,20 +47,21 @@ export default function AppShell({ children }) {
   return (
     <div className="w-full max-w-full min-h-screen flex flex-col bg-[#F4F9F9] text-[#1E293B] overflow-x-hidden">
       {/* Sticky Top Header (Max height 56px) */}
-      <header className="sticky top-0 z-30 w-full max-w-full h-14 border-b border-[#D5E5E5] bg-white/95 backdrop-blur-md flex items-center justify-between gap-4 px-4 sm:px-6">
-        {/* Zone 1: Brand + Version */}
-        <div className="flex items-center gap-2.5 min-w-0 shrink-0">
-          <Link
-            href="/home"
-            title="Kembali ke Homepage tracves"
-            className="inline-flex items-center gap-2 rounded-lg py-1 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#0D7377]/30 shrink-0 whitespace-nowrap"
-          >
-            <BrandLogo size="sm" />
-            <span className="rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-2 py-0.5 text-[11px] font-extrabold text-[#0D7377]">
-              v1.1.0
-            </span>
-          </Link>
-        </div>
+      <header className="sticky top-0 z-30 w-full max-w-full h-14 border-b border-[#D5E5E5] bg-white/95 backdrop-blur-md">
+        <div className="w-full max-w-[1440px] mx-auto h-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-4">
+          {/* Zone 1: Brand + Version */}
+          <div className="flex items-center gap-2.5 min-w-0 shrink-0">
+            <Link
+              href="/home"
+              title="Kembali ke Homepage tracves"
+              className="inline-flex items-center gap-2 rounded-lg py-1 transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#0D7377]/30 shrink-0 whitespace-nowrap"
+            >
+              <BrandLogo size="sm" />
+              <span className="rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-2 py-0.5 text-[11px] font-extrabold text-[#0D7377]">
+                v1.1.0
+              </span>
+            </Link>
+          </div>
 
         {/* Zone 2: Desktop Navigation Links */}
         <nav
@@ -116,12 +117,13 @@ export default function AppShell({ children }) {
             </button>
           )}
         </div>
+        </div>
       </header>
 
       {/* Horizontal Stepper Bar Ringkas (Khusus Halaman Planner) */}
       {isPlannerActive && (
-        <div className="w-full bg-white border-b border-[#D5E5E5] px-4 py-2.5">
-          <div className="max-w-3xl mx-auto space-y-2">
+        <div className="w-full bg-white border-b border-[#D5E5E5] py-2.5">
+          <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 space-y-2">
             <nav
               aria-label="Stepper Planner v1.1.0"
               className="flex items-center gap-2 overflow-x-auto no-scrollbar whitespace-nowrap py-1"
@@ -161,8 +163,8 @@ export default function AppShell({ children }) {
         </div>
       )}
 
-      {/* Main Content (Max width 3xl, pb-28 sm:pb-16 to avoid overlapping bottom nav) */}
-      <main className="w-full max-w-3xl mx-auto flex-1 px-4 sm:px-6 py-6 pb-28 sm:pb-16 overflow-x-hidden">
+      {/* Main Content (Full-Viewport 1:1 proporsional max-w-[1440px], pb-28 sm:pb-16 untuk menghindari bottom nav mobile) */}
+      <main className="w-full max-w-[1440px] mx-auto flex-1 px-4 sm:px-6 lg:px-10 py-5 sm:py-6 lg:py-8 pb-28 sm:pb-16 overflow-x-hidden">
         {children}
       </main>
 
@@ -202,7 +204,7 @@ export default function AppShell({ children }) {
 
       {/* Footer Desktop */}
       <footer className="hidden md:block w-full border-t border-[#D5E5E5] bg-white py-5 mt-auto">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 flex items-center justify-between text-xs text-[#475569]">
+        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between text-xs text-[#475569]">
           <p>
             <strong className="text-[#1E293B]">tracves</strong> v1.1.0 — Perencana Investasi Pintar (100% Client-Side).
           </p>
