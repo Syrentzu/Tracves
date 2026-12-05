@@ -70,6 +70,11 @@ export default function StepFinalResult({
     years: goalData.years,
   });
 
+  const syncedStateWithChecklist = {
+    ...liveSyncedState,
+    checkedChecklist,
+  };
+
   const handleDownloadPDFClick = async () => {
     if (isGeneratingPDF) return;
     const allowed = onSaveAndDownloadPDF();
@@ -79,11 +84,11 @@ export default function StepFinalResult({
     setPdfProgress({
       percent: 0,
       currentPage: 0,
-      totalPages: 10,
-      stageLabel: "Memulai penyusunan Laporan Master 10 Halaman...",
+      totalPages: 7,
+      stageLabel: "Memulai penyusunan Laporan Master 7 Halaman...",
     });
     try {
-      await generateMasterPDF(liveSyncedState, {
+      await generateMasterPDF(syncedStateWithChecklist, {
         onProgress: (info) => setPdfProgress(info),
       });
       await new Promise((resolve) => setTimeout(resolve, 180));
@@ -92,7 +97,7 @@ export default function StepFinalResult({
           id: Date.now(),
           title: "Laporan PDF Berhasil Diunduh!",
           message:
-            "Laporan Master 10 Halaman tracves v1.1.0 telah berhasil dibuat dan disimpan ke perangkat Anda.",
+            "Laporan Master 7 Halaman tracves v1.1.0 telah berhasil dibuat dan disimpan ke perangkat Anda.",
           ctaLabel: "Selesai",
           nextStepPath: "",
         });
@@ -123,7 +128,7 @@ export default function StepFinalResult({
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div className="inline-flex flex-wrap items-center gap-2 rounded-2xl sm:rounded-full border border-[#B8DFDF] bg-[#E6F4F4] px-3.5 py-1.5 text-[14px] sm:text-base font-semibold text-[#0D7377]">
             <FileText className="h-4 w-4 shrink-0 text-[#0D7377]" />
-            <span>Langkah 5 dari 5 — Laporan Master &amp; PDF 10 Halaman</span>
+            <span>Langkah 5 dari 5 — Laporan Master &amp; PDF 7 Halaman</span>
           </div>
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5E5E5] bg-[#F4F9F9] px-3.5 py-1.5 text-[13px] sm:text-sm font-semibold text-[#475569]">
@@ -136,10 +141,10 @@ export default function StepFinalResult({
 
         <div className="min-w-0">
           <h2 className="text-2xl font-extrabold text-[#1E293B] sm:text-3xl break-words">
-            Dashboard Master &amp; Ekspor Laporan PDF 10 Halaman
+            Dashboard Master &amp; Ekspor Laporan PDF 7 Halaman
           </h2>
           <p className="mt-1.5 text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
-            Tinjau ringkasan rencana investasi Anda, lihat pratinjau 10 halaman, lalu unduh Laporan Master PDF resmi tracves v1.1.0.
+            Tinjau ringkasan rencana investasi Anda, lihat pratinjau 7 halaman, lalu unduh Laporan Master PDF resmi tracves v1.1.0.
           </p>
         </div>
 
@@ -161,7 +166,7 @@ export default function StepFinalResult({
             className="min-h-[44px] inline-flex items-center gap-2 rounded-xl border border-[#0D7377] bg-white px-4 py-2.5 text-[14px] sm:text-base font-bold text-[#0D7377] shadow-xs transition hover:bg-[#E6F4F4] cursor-pointer"
           >
             <Eye className="h-4 w-4 shrink-0" />
-            <span>Pratinjau Laporan (10 Hal)</span>
+            <span>Pratinjau Laporan (7 Hal)</span>
           </button>
 
           <button
@@ -172,7 +177,7 @@ export default function StepFinalResult({
           >
             <Download className="h-4 w-4 shrink-0" />
             <span>
-              {isGeneratingPDF ? "Menyusun Laporan PDF (Halaman 1-10)..." : "Unduh Laporan Master PDF (10 Hal)"}
+              {isGeneratingPDF ? "Menyusun Laporan PDF (Halaman 1-7)..." : "Unduh Laporan Master PDF (7 Hal)"}
             </span>
           </button>
         </div>
@@ -408,11 +413,11 @@ export default function StepFinalResult({
         </button>
       </div>
 
-      {/* Modal Pratinjau Read-Only 10 Halaman PDF */}
+      {/* Modal Pratinjau Read-Only 7 Halaman PDF */}
       <PdfPreviewModal
         isOpen={isPreviewOpen}
         onClose={() => setIsPreviewOpen(false)}
-        liveSyncedState={liveSyncedState}
+        liveSyncedState={syncedStateWithChecklist}
         isGeneratingPDF={isGeneratingPDF}
         pdfProgress={pdfProgress}
         onConfirmDownload={handleDownloadPDFClick}

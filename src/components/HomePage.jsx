@@ -151,8 +151,8 @@ export default function HomePage() {
                 {
                   num: "5",
                   href: "/kalkulator/hasil",
-                  title: "Hasil & PDF 10 Hal",
-                  desc: "Bento dashboard, proyeksi tahunan riil, checklist, & PDF 10 hal.",
+                  title: "Hasil & PDF 7 Hal",
+                  desc: "Bento dashboard, proyeksi tahunan riil, checklist, & PDF 7 hal.",
                 },
               ].map((item) => (
                 <li key={item.num} className="min-w-0">
@@ -220,7 +220,7 @@ export default function HomePage() {
             <FileText className="h-5 w-5" />
           </span>
           <h3 className="text-lg sm:text-xl font-extrabold text-[#1E293B]">
-            Laporan PDF 10 Halaman
+            Laporan PDF 7 Halaman
           </h3>
           <p className="text-[15px] sm:text-base leading-relaxed text-[#475569] break-words">
             Cetak ringkasan eksekutif, rincian kuesioner risiko, stress test,

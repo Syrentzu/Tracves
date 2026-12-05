@@ -37,14 +37,14 @@ export const HOME_JSON_LD = {
       browserRequirements: "Requires JavaScript",
       inLanguage: "id-ID",
       description:
-        "Kalkulator perencana investasi 5 menu terhubung 100% client-side untuk menghitung target dana setelah inflasi, kuesioner 8 pertanyaan profil risiko, simulasi stress test, katalog produk OJK, dan laporan PDF 10 halaman.",
+        "Kalkulator perencana investasi 5 menu terhubung 100% client-side untuk menghitung target dana setelah inflasi, kuesioner 8 pertanyaan profil risiko, simulasi stress test, katalog produk OJK, dan laporan PDF 7 halaman.",
       featureList: [
         "Perhitungan Target Dana Masa Depan (Future Value) berbasis inflasi",
         "7 Pilihan Jadwal Evaluasi Berkala (Mingguan hingga Tahunan)",
         "Kuesioner Profil Risiko 8 Pertanyaan & 3 Dimensi",
         "Simulasi Skenario Normal vs Stress Test Lanjutan",
         "Katalog Produk OJK Resmi Indonesia dengan Mix Portofolio & Head-to-Head Compare",
-        "Ekspor Laporan Rencana Investasi Master PDF 10 Halaman",
+        "Ekspor Laporan Rencana Investasi Master PDF 7 Halaman",
       ],
       offers: {
         "@type": "Offer",

@@ -15,7 +15,7 @@ import {
   simulateStressTest,
 } from "./investmentMath.js";
 import { getEvaluationSchedule, EVALUATION_SCHEDULES } from "./riskScoring.js";
-import { buildMasterReportData } from "./pdfGenerator.js";
+import { buildMasterReportData, sanitizePdfText } from "./pdfGenerator.js";
 
 test("toSafeNumber handles edge cases without throwing", () => {
   assert.equal(toSafeNumber(undefined, 10), 10);
@@ -137,16 +137,24 @@ test("getEvaluationSchedule resolves default when given invalid id", () => {
   assert.ok(sched.checklist.length > 0);
 });
 
-test("buildMasterReportData safely handles empty or partial state without NaN", () => {
+test("sanitizePdfText strips raw LaTeX tokens and normalizes non-WinAnsi symbols", () => {
+  assert.equal(sanitizePdfText("Skor $19/20$ dan 1 $Lot=100$ Lembar"), "Skor 19/20 dan 1 Lot=100 Lembar");
+  assert.equal(sanitizePdfText("Minimal ≥ 3 thn → T+2"), "Minimal >= 3 thn -> T+2");
+});
+
+test("buildMasterReportData safely handles empty or partial state without NaN for 7 pages", () => {
   const data = buildMasterReportData({});
-  assert.equal(data.totalPages, 10);
+  assert.equal(data.totalPages, 7);
   assert.equal(data.kpis.length, 8);
+  assert.equal(data.stepUpComparisonRows.length, 4);
+  assert.equal(data.questionnaireRows.length, 8);
+  assert.equal(data.mitigationTips.length, 3);
   assert.ok(data.safeGoalData.goalName.length > 0);
   assert.ok(!JSON.stringify(data).includes("NaN"));
   assert.ok(data.yearlySeries.length >= 2);
 });
 
-test("buildMasterReportData supports 40-year horizon without truncation", () => {
+test("buildMasterReportData supports 40-year horizon without truncation on 7-page layout", () => {
   const data = buildMasterReportData({
     goalData: {
       goalName: "Dana Pensiun 40 Tahun",
@@ -159,5 +167,6 @@ test("buildMasterReportData supports 40-year horizon without truncation", () => 
     },
   });
   assert.equal(data.yearlySeries.length, 41); // Th 0..40
-  assert.equal(data.totalPages, 10);
+  assert.equal(data.yearlyRowsFrom1.length, 40); // Th 1..40
+  assert.equal(data.totalPages, 7);
 });

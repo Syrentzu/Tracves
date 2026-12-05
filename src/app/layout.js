@@ -15,7 +15,7 @@ export const metadata = {
     template: "%s | tracves",
   },
   description:
-    "Aplikasi perencana investasi 3 pilar (Beranda, Planner, Edukasi) tracves v1.1.0 dengan audit stabilitas penuh, pratinjau laporan PDF 10 halaman, full-screen lock UI, dan ekspor PDF Blob aman.",
+    "Aplikasi perencana investasi 3 pilar (Beranda, Planner, Edukasi) tracves v1.1.0 dengan audit stabilitas penuh, pratinjau laporan PDF 7 halaman, full-screen lock UI, dan ekspor PDF Blob aman.",
   alternates: {
     canonical: "/home",
   },

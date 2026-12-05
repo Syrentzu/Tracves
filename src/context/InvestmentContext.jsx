@@ -136,8 +136,8 @@ export const WIZARD_STEPS = [
     path: "/planner/hasil",
     title: "Laporan & PDF",
     shortTitle: "Hasil & PDF",
-    fullTitle: "Laporan Master & PDF 10 Halaman",
-    subtitle: "Bento Grid, Proyeksi Riil & PDF 10 Halaman",
+    fullTitle: "Laporan Master & PDF 7 Halaman",
+    subtitle: "Bento Grid, Proyeksi Riil & PDF 7 Halaman",
     iconKey: "filedown",
   },
 ];
@@ -678,14 +678,14 @@ export function InvestmentProvider({ children }) {
         title: "Parameter Menu 4 Disimpan & Dikunci!",
         message:
           "Instrumen/portofolio OJK pilihan Anda telah dikunci dan langsung memperbarui proyeksi akhir di Menu 5.",
-        ctaLabel: "Buka Menu 5: Laporan & PDF 10 Hal",
+        ctaLabel: "Buka Menu 5: Laporan & PDF 7 Hal",
         nextStepPath: "/planner/hasil",
       });
     },
     [updateAppState, recordAction]
   );
 
-  // Handlers Menu 5 (Laporan Master & PDF 10 Halaman)
+  // Handlers Menu 5 (Laporan Master & PDF 7 Halaman)
   const handleFinalizeStep5 = useCallback(() => {
     if (!recordAction()) return;
     const nowLabel = new Date().toLocaleTimeString("id-ID", {
@@ -711,8 +711,8 @@ export function InvestmentProvider({ children }) {
       id: Date.now(),
       title: "Laporan Master Menu 5 Disimpan & Dikunci!",
       message:
-        "Seluruh parameter tersinkron telah dikunci. Anda kini siap mengunduh Laporan Master PDF 10 Halaman.",
-      ctaLabel: "Menuju Tombol Unduh PDF 10 Halaman",
+        "Seluruh parameter tersinkron telah dikunci. Anda kini siap mengunduh Laporan Master PDF 7 Halaman.",
+      ctaLabel: "Menuju Tombol Unduh PDF 7 Halaman",
       nextStepPath: "",
     });
   }, [updateAppState, recordAction]);
@@ -746,7 +746,7 @@ export function InvestmentProvider({ children }) {
       id: Date.now(),
       title: "Seluruh 5 Menu Berhasil Dikunci!",
       message:
-        "Laporan Master 10 halaman siap diekspor dengan data tersinkron penuh.",
+        "Laporan Master 7 halaman siap diekspor dengan data tersinkron penuh.",
       ctaLabel: "Menuju Tombol Unduh PDF",
       nextStepPath: "",
     });
