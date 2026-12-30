@@ -13,9 +13,17 @@
 # Testing
 /coverage
 
-# Next.js
+# Next.js build cache & temporary export folder
 /.next/
 /out/
+
+# GitHub Pages static files deployed to branch root (/) — MUST stay tracked
+!/_next/
+!/.nojekyll
+!/CNAME
+!/404.html
+!/index.html
+!/sitemap.xml
 
 # Production
 /build

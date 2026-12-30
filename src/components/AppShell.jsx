@@ -24,7 +24,8 @@ export default function AppShell({ children }) {
   const { finalizationStatus, handleResetAll } = useInvestment();
   const { remainingQuota, maxActions } = useRateLimit();
 
-  const isHomeActive = pathname === "/home" || pathname === "/";
+  const isHomeActive =
+    pathname === "/home" || pathname === "/home/" || pathname === "/";
   const isPlannerActive =
     pathname.startsWith("/planner") || pathname.startsWith("/kalkulator");
   const isEducationActive = pathname.startsWith("/edukasi");

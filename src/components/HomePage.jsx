@@ -126,31 +126,31 @@ export default function HomePage() {
               {[
                 {
                   num: "1",
-                  href: "/kalkulator/tujuan",
+                  href: "/planner/tujuan",
                   title: "Tujuan & Arus Kas",
                   desc: "Target dana + inflasi, saving ratio, dan 7 opsi jadwal evaluasi.",
                 },
                 {
                   num: "2",
-                  href: "/kalkulator/profil-risiko",
+                  href: "/planner/profil-risiko",
                   title: "Profil & Risiko",
                   desc: "Kuesioner 8 pertanyaan acakan Fisher-Yates & 3 dimensi risiko.",
                 },
                 {
                   num: "3",
-                  href: "/kalkulator/simulasi",
+                  href: "/planner/simulasi",
                   title: "Simulasi & Stres",
                   desc: "Uji ketahanan 3 skenario, market crash shock, & jeda setoran.",
                 },
                 {
                   num: "4",
-                  href: "/kalkulator/saran-investasi",
+                  href: "/planner/saran-investasi",
                   title: "Produk OJK & Mix",
                   desc: "Filter katalog OJK, bandingkan 2 produk, & mix 1–3 instrumen.",
                 },
                 {
                   num: "5",
-                  href: "/kalkulator/hasil",
+                  href: "/planner/hasil",
                   title: "Hasil & PDF 7 Hal",
                   desc: "Bento dashboard, proyeksi tahunan riil, checklist, & PDF 7 hal.",
                 },
